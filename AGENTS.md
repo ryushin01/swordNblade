@@ -92,7 +92,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - 릴리스: 병합 뒤 태그 `vX.Y.Z`, 제목 `vX.Y.Z`, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`.
 - 배포 뒤 운영·어드민·Storybook(`/storybook/`, `/admin/storybook/`) 주소가 200인지, 두 앱의 `/version.txt`가 병합 커밋인지 확인합니다(`live-check.yml`도 같은 것을 봄).
 - 보관함 계획 문서(`~/Documents/Obsidian Vault/`): `swordnblade v1.0.0 고도화 계획.md`, `swordnblade 가공의 도검 목록.md`, `swordnblade 가공의 도검 전체 수록 계획.md`, `swordnblade 도검 자료 확장 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
-- 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 프로젝트 표(내용·기술·실행 칸)를 고칩니다. 버전 숫자는 Actions가 자동으로 고칩니다.
+- 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 프로젝트 표(내용·기술·확인 칸)를 고칩니다. 버전 숫자는 Actions가 자동으로 고칩니다.
 
 ## 8. 보안·주의사항
 

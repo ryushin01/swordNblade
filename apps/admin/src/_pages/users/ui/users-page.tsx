@@ -17,9 +17,7 @@ export function UsersPage() {
 
   return (
     <>
-      <Typography.Title level={1} style={{ fontSize: 24 }}>
-        회원
-      </Typography.Title>
+      <Typography.Title level={1}>회원</Typography.Title>
       <ScrollRegion label="회원 목록 표">
         <Table<AdminUser>
           rowKey="id"

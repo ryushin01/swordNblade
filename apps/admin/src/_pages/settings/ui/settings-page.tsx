@@ -18,9 +18,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <Typography.Title level={1} style={{ fontSize: 24 }}>
-        관세·환율 설정
-      </Typography.Title>
+      <Typography.Title level={1}>관세·환율 설정</Typography.Title>
       <Alert
         type="info"
         showIcon

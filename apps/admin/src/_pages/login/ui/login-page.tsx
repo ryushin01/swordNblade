@@ -41,11 +41,9 @@ export function LoginPage() {
   };
 
   return (
-    <Flex component="main" justify="center" align="center" style={{ minHeight: '100dvh', padding: 16 }}>
-      <Card style={{ width: '100%', maxWidth: 400 }}>
-        <Typography.Title level={1} style={{ fontSize: 24 }}>
-          어드민 로그인
-        </Typography.Title>
+    <main className="admin-login">
+      <Card>
+        <Typography.Title level={1}>어드민 로그인</Typography.Title>
         <Alert
           type="info"
           showIcon
@@ -75,6 +73,6 @@ export function LoginPage() {
           </Flex>
         </Form>
       </Card>
-    </Flex>
+    </main>
   );
 }

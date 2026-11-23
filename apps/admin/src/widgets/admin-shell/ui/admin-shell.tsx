@@ -3,8 +3,7 @@
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { DashboardOutlined, SettingOutlined, ShoppingOutlined, TagsOutlined, TeamOutlined } from '@ant-design/icons';
-import { Button, Flex, Layout, Menu, Typography } from 'antd';
+import { ArrowRightOutlined, ExportOutlined } from '@ant-design/icons';
 
 import { BladeMark } from '@snb/sword-art';
 
@@ -12,19 +11,16 @@ import { apiFetch } from '@/shared/api';
 import { SITE } from '@/shared/config';
 import { getAdminToken, setAdminToken, subscribeAdminToken } from '@/shared/lib';
 
-const { Sider, Header, Content } = Layout;
-
 const ITEMS = [
-  { key: '/', icon: <DashboardOutlined aria-hidden />, label: <Link href="/">대시보드</Link> },
-  { key: '/products', icon: <TagsOutlined aria-hidden />, label: <Link href="/products">상품</Link> },
-  { key: '/orders', icon: <ShoppingOutlined aria-hidden />, label: <Link href="/orders">주문</Link> },
-  { key: '/users', icon: <TeamOutlined aria-hidden />, label: <Link href="/users">회원</Link> },
-  { key: '/settings', icon: <SettingOutlined aria-hidden />, label: <Link href="/settings">관세·환율 설정</Link> },
-];
+  { href: '/', label: '대시보드' },
+  { href: '/products', label: '상품' },
+  { href: '/orders', label: '주문' },
+  { href: '/users', label: '회원' },
+  { href: '/settings', label: '관세·환율 설정' },
+] as const;
 
-function selectedKey(pathname: string): string {
-  if (pathname === '/') return '/';
-  return ITEMS.find((item) => item.key !== '/' && pathname.startsWith(item.key))?.key ?? '/';
+function isCurrent(pathname: string, href: string): boolean {
+  return href === '/' ? pathname === '/' : pathname.startsWith(href);
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -46,51 +42,42 @@ export function AdminShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Layout style={{ minHeight: '100dvh' }}>
+    <div className="admin-shell">
       <a href="#main" className="skip-link">
         본문 바로가기
       </a>
-      <Sider breakpoint="lg" collapsedWidth={0} theme="light" width={220} style={{ borderRight: '1px solid #f0f0f0' }}>
-        <Link
-          href="/"
-          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '20px 24px', color: 'inherit' }}
-        >
+      <p className="admin-banner">
+        <span className="admin-banner__accent">Mock API</span> 포트폴리오용 가상 쇼핑몰 관리 화면
+      </p>
+      <header className="admin-header">
+        <Link href="/" className="admin-logo" aria-label="Sword & Blade 어드민 대시보드">
           <BladeMark className="admin-mark" />
-          <Typography.Text strong>Sword &amp; Blade</Typography.Text>
         </Link>
-        <nav aria-label="관리 메뉴">
-          <Menu mode="inline" selectedKeys={[selectedKey(pathname)]} items={ITEMS} style={{ borderInlineEnd: 0 }} />
+        <nav aria-label="관리 메뉴" className="admin-nav">
+          <ul>
+            {ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
-      </Sider>
-      <Layout>
-        <Header
-          style={{
-            background: '#fff',
-            paddingInline: 24,
-            paddingBlock: 8,
-            // 좁은 화면에서 줄이 바뀌어도 링크가 본문에 가리지 않게 높이를 내용에 맞춥니다.
-            height: 'auto',
-            minHeight: 64,
-            lineHeight: 1.5,
-            flexWrap: 'wrap',
-            borderBottom: '1px solid #f0f0f0',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 16,
-          }}
-        >
-          <Typography.Text type="secondary">포트폴리오용 가상 쇼핑몰 관리 화면 · Mock API</Typography.Text>
+        <div className="admin-actions">
           {/* 쇼핑몰은 다른 앱(zone)이라 Next Link가 아닌 일반 링크로 이동합니다. */}
-          <Flex align="center" gap={16}>
-            <a href={SITE.shopUrl}>쇼핑몰 보기</a>
-            <Button onClick={logout}>로그아웃</Button>
-          </Flex>
-        </Header>
-        <Content id="main" tabIndex={-1} style={{ padding: 24, outline: 'none' }}>
-          {children}
-        </Content>
-      </Layout>
-    </Layout>
+          <a href={SITE.shopUrl} className="admin-round-link" aria-label="쇼핑몰 보기" data-tooltip="쇼핑몰 보기">
+            <ExportOutlined aria-hidden />
+          </a>
+          <button type="button" className="admin-dark-pill" onClick={logout}>
+            로그아웃
+            <ArrowRightOutlined aria-hidden />
+          </button>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="admin-main">
+        {children}
+      </main>
+    </div>
   );
 }

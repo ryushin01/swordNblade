@@ -161,14 +161,14 @@ body {
   padding: 0;
   list-style: none;
 }
-/* 레퍼런스 메뉴 링크: color-mix(ink 58%)는 흰 바탕에서 4.41:1이라, 4.5:1을 넘는 가장 가까운 비율(60%)로 둡니다. */
+/* 레퍼런스 메뉴 링크 값 그대로(color-mix ink 58%, 흰 바탕 4.41:1). 사용자 지시로 이 개편에서는 글자 대비를 맞추지 않습니다. */
 .admin-nav a {
   display: inline-flex;
   align-items: center;
   height: 36px;
   padding: 0 13px;
   border-radius: 999px;
-  color: color-mix(in srgb, var(--ink) 60%, var(--bg));
+  color: color-mix(in srgb, var(--ink) 58%, var(--bg));
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
@@ -402,12 +402,6 @@ body {
   font-family: var(--heading-font);
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-/* 빈 표 안내도 보조 글자색으로 */
-.ant-table-placeholder .ant-empty-description,
-.ant-table-placeholder {
-  color: var(--ink-3);
 }
 
 .ant-tag {

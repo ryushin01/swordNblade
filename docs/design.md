@@ -60,6 +60,6 @@ shadcn/ui 변수(`--primary` 등)는 이 토큰을 가리킵니다.
 
 ## 3D 모델 출처
 
-첫 화면 인트로의 3D 검은 아래 작품을 그대로 씁니다(CC-BY-4.0). 모델은 `apps/shop/src/_pages/home/model/sword-model.ts` 한 곳에서 정하고, 파일은 `apps/shop/public/models/`에 둡니다(원본 라이선스 `excalibur-LICENSE.txt`). 모델을 바꾸면 이 문구와 README 출처 표, 바닥글도 함께 바꿉니다.
+첫 화면 인트로의 3D 검은 아래 작품을 그대로 씁니다(CC-BY-4.0). 모델은 `apps/shop/src/_pages/home/model/sword-model.ts` 한 곳에서 정하고, 파일은 `apps/shop/public/models/`에 둡니다(원본 라이선스 `excalibur-fgo/LICENSE.txt`). 모델을 바꾸면 이 문구와 README 출처 표, 바닥글도 함께 바꿉니다.
 
-> This work is based on "Excalibur" (https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) by MushyRoom (https://sketchfab.com/Stabtato) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+> This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

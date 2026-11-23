@@ -25,19 +25,37 @@ describe('loadSwordModel', () => {
   });
 });
 
-describe('Excalibur 모델 파일', () => {
-  it('저장소의 .gltf+.bin을 읽어 반투명 빛무리를 뺀 삼각형을 만든다', async () => {
-    const { readFileSync } = await import('node:fs');
+describe('Excalibur(FGO) 모델 파일', () => {
+  it('저장소의 .gltf+.bin을 읽어 삼각형과 텍스처 좌표를 만들고, 그림 경로를 알려 준다', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
-    const { gltfBufferUris, parseGltfText } = await import('../lib/parse-gltf');
-    const dir = join(process.cwd(), 'public/models');
-    const text = readFileSync(join(dir, 'excalibur.gltf'), 'utf8');
+    const { alignSwordUp } = await import('../lib/mesh');
+    const { gltfBufferUris, gltfTextureUris, parseGltfText } = await import('../lib/parse-gltf');
+    const dir = join(process.cwd(), 'public/models/excalibur-fgo');
+    const text = readFileSync(join(dir, 'excalibur-fgo.gltf'), 'utf8');
     const buffers = gltfBufferUris(text).map((uri) => {
       const bytes = readFileSync(join(dir, uri));
       return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
     });
     const mesh = parseGltfText(text, buffers);
-    // 칼 3개 메시의 삼각형(2724+180+201)/3 개. 반투명 메시(2565/3개)는 그리지 않습니다.
-    expect(mesh.positions.length / 9).toBe((2724 + 180 + 201) / 3);
+    expect(mesh.positions.length / 9).toBe(3954 / 3);
+    expect(mesh.uvs?.length).toBe((mesh.positions.length / 3) * 2);
+    expect(gltfTextureUris(text)).toEqual({ baseColor: 'baseColor.jpg', metalRough: 'metallicRoughness.jpg' });
+    for (const uri of Object.values(gltfTextureUris(text))) expect(existsSync(join(dir, uri))).toBe(true);
+
+    // 방향을 맞추면 칼 길이가 Y축, 칼끝이 위(날밑은 아래쪽)에 온다.
+    const upright = alignSwordUp(mesh);
+    const ys = Array.from({ length: upright.positions.length / 3 }, (_, i) => upright.positions[i * 3 + 1]!);
+    const xs = Array.from({ length: upright.positions.length / 3 }, (_, i) => upright.positions[i * 3]!);
+    const span = (values: number[]) => Math.max(...values) - Math.min(...values);
+    expect(span(ys)).toBeGreaterThan(span(xs) * 3);
+    let widestAt = 0;
+    let widest = -1;
+    ys.forEach((y, i) => {
+      const r = Math.hypot(xs[i]!, upright.positions[i * 3 + 2]!);
+      if (r > widest) [widest, widestAt] = [r, y];
+    });
+    const mid = (Math.max(...ys) + Math.min(...ys)) / 2;
+    expect(widestAt).toBeLessThan(mid);
   });
 });

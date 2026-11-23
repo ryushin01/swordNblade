@@ -1,7 +1,7 @@
 # Sword & Blade - 도검의 벽
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.14.0-112b46)
+![version](https://img.shields.io/badge/version-1.15.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -156,8 +156,8 @@ docs/          문서와 스크린샷
 | Nanum Brush Script(나눔손글씨 붓) 글꼴 (쓰는 글자만 남긴 `sword-brush.woff2`) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Brush+Script) |
 | Inter 글꼴 (라틴 400·500·600, Fontsource 5.3.0, 어드민) | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Inter), [Fontsource](https://fontsource.org/fonts/inter) |
 | Plus Jakarta Sans 글꼴 (라틴 600, Fontsource 5.3.0, 어드민) | The Plus Jakarta Sans Project Authors (Tokotype) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Fontsource](https://fontsource.org/fonts/plus-jakarta-sans) |
-| Excalibur 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur.*`, 원본 `scene.bin` 파일 이름만 바꿈) | [MushyRoom](https://sketchfab.com/Stabtato) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) |
+| Excalibur - Fate/Grand Order 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur-fgo/`, 파일 이름을 바꾸고 그림을 1024px JPEG로 줄이고 법선 맵을 뺌) | [Beto Alarcon](https://sketchfab.com/betabel) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) |
 
-> This work is based on "Excalibur" (https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) by MushyRoom (https://sketchfab.com/Stabtato) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+> This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸습니다.

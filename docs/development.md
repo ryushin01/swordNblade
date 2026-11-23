@@ -134,6 +134,14 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - 시드 도검 상세는 빌드할 때 정적으로 만듭니다(`generateStaticParams`). 어드민에서 새로 만든 도검은 브라우저에서 불러옵니다. 시드에 없는 주소는 서버 HTML이 빈 화면이라 `noindex`로 색인을 막습니다(응답은 200, 브라우저에서 찾지 못하면 '찾는 도검이 벽에 없습니다').
 - 찾기·정렬은 GET 폼(`next/form`)이라 결과가 주소(`?q=&sort=`)에 남습니다.
 
+## RSS 피드
+
+- 주소: 한국어 `/feed.xml`, 영어 `/en/feed.xml`(RSS 2.0). 쇼핑몰 모든 화면의 `<head>`에 `<link rel="alternate" type="application/rss+xml">`가 들어갑니다(`languageAlternates`의 `types`, Next.js Metadata `alternates.types`).
+- 항목: ① 버전별 변경 기록(`CHANGELOG.md`의 `## x.y.z - 날짜` 절, 1.0.0 이상, 링크는 GitHub 릴리스) ② 새로 들어온 도검(`seedAddedIn`이 같은 도검을 시드 버전별로 묶고, 그 시드 버전이 CHANGELOG에 처음 적힌 절의 날짜를 씀). 최신 30개만 냅니다.
+- 구현: `apps/shop/src/_app/seo/`의 `changelog.ts`(파서), `feed.ts`(RSS 만들기), `feed-route.ts`(빌드할 때 저장소 맨 위 `CHANGELOG.md`를 찾아 읽는 라우트 핸들러). 라우트는 `src/app/feed.xml/route.ts`, `src/app/en/feed.xml/route.ts`이고 `force-static`이라 빌드 때 한 번 만들어집니다. 서버 코드라 화면 JS 묶음(크기 예산)에 들어가지 않습니다.
+- 새 버전을 올릴 때 따로 할 일은 없습니다. CHANGELOG에 `## x.y.z - YYYY-MM-DD` 절과 첫 문단(없으면 첫 목록 항목)을 쓰면 다음 빌드의 피드에 실립니다. 도검 추가는 `seed-bundle.ts`의 `ADDED_IN`에 등록한 시드 버전을 CHANGELOG에도 "시드 버전 N"으로 적어야 날짜가 맞게 나옵니다(없으면 가장 오래된 릴리스 날짜).
+- 검사: 단위 테스트(`changelog.test.ts`, `feed.test.ts`, `metadata.test.ts`)와 E2E(`e2e/feed.spec.ts`).
+
 ## 도검별 공유 이미지
 
 `apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.

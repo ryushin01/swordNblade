@@ -58,13 +58,16 @@ export function SiteFooter() {
           </p>
           {/* 3D 모델 CC-BY-4.0 출처 표기(라이선스 의무) */}
           <p lang="en" className="text-[0.75rem] leading-relaxed text-[#c3cad4]">
-            This work is based on &quot;Excalibur&quot; (
-            <a className={creditLink} href="https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe">
-              https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe
+            This work is based on &quot;Excalibur - Fate/Grand Order&quot; (
+            <a
+              className={creditLink}
+              href="https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660"
+            >
+              https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660
             </a>
-            ) by MushyRoom (
-            <a className={creditLink} href="https://sketchfab.com/Stabtato">
-              https://sketchfab.com/Stabtato
+            ) by Beto Alarcon (
+            <a className={creditLink} href="https://sketchfab.com/betabel">
+              https://sketchfab.com/betabel
             </a>
             ) licensed under CC-BY-4.0 (
             <a className={creditLink} href="http://creativecommons.org/licenses/by/4.0/">

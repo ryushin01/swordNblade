@@ -1,21 +1,19 @@
-import { fitMesh, type SwordMesh } from '../lib/mesh';
-import { gltfBufferUris, parseGlb, parseGltfText } from '../lib/parse-gltf';
+import { alignSwordUp, fitMesh, type SwordMesh } from '../lib/mesh';
+import { gltfBufferUris, gltfTextureUris, parseGlb, parseGltfText } from '../lib/parse-gltf';
 import { buildProceduralSword } from '../lib/procedural-sword';
 
 /**
  * 첫 화면 3D 무대에 올릴 검 모델을 정하는 유일한 곳입니다.
  *
- * 지금은 "Excalibur"(MushyRoom, CC-BY-4.0, 출처는 README·바닥글·public/models/excalibur-LICENSE.txt)를 씁니다.
+ * 지금은 "Excalibur - Fate/Grand Order"(Beto Alarcon, CC-BY-4.0, 출처는 README·바닥글·public/models/excalibur-fgo/LICENSE.txt)를 씁니다.
+ * 그림(바탕색, 금속성·거칠기)은 1024px JPEG로 줄여 같은 폴더에 둡니다.
  * 다른 모델로 바꾸려면 .glb 또는 .gltf(+.bin)를 apps/shop/public/models/ 아래에 두고 아래 SWORD_MODEL_URL만 바꿉니다
  * (바꾼 모델의 저작자 표기도 함께). 파일은 같은 사이트에서 받으므로 인터넷이 끊겨도 동작하고, 받지 못하거나
  * 읽지 못하면 코드로 직접 모델링한 검(lib/procedural-sword.ts)으로 돌아갑니다. 읽는 범위는 lib/parse-gltf.ts에 있습니다.
  *
- * 모델의 칼끝이 어느 쪽이든 무대가 위로 세웁니다(SWORD_MODEL_TIP_UP이 false면 뒤집음).
+ * 모델의 방향은 파일마다 달라서, 칼 길이 방향을 찾아 칼끝이 위로 가게 무대가 직접 세웁니다(alignSwordUp).
  */
-export const SWORD_MODEL_URL: string | null = '/models/excalibur.gltf';
-
-/** 모델의 칼끝이 +Y(위)를 향하면 true, 반대(−Y)면 false. 지금 Excalibur 모델은 칼끝이 아래(−Y)를 향합니다. */
-const SWORD_MODEL_TIP_UP = false;
+export const SWORD_MODEL_URL: string | null = '/models/excalibur-fgo/excalibur-fgo.gltf';
 
 /** 무대 안 모델의 세로 길이(월드 단위). 무대의 카메라와 바닥이 이 크기에 맞춰져 있습니다. */
 export const SWORD_MODEL_HEIGHT = 1.7;
@@ -26,7 +24,7 @@ export async function loadSwordModel(onProgress?: (ratio: number) => void): Prom
     try {
       const mesh = await fetchModel(SWORD_MODEL_URL, onProgress);
       onProgress?.(1);
-      return fitMesh(SWORD_MODEL_TIP_UP ? mesh : flipUpsideDown(mesh), SWORD_MODEL_HEIGHT);
+      return fitMesh(alignSwordUp(mesh), SWORD_MODEL_HEIGHT);
     } catch (error) {
       console.warn('3D 모델 파일을 읽지 못해 기본 검을 보여 줍니다.', error);
     }
@@ -51,20 +49,26 @@ async function fetchModel(url: string, onProgress?: (ratio: number) => void): Pr
       return bytes;
     }),
   );
-  return parseGltfText(text, buffers);
+  const mesh = parseGltfText(text, buffers);
+  const uris = gltfTextureUris(text);
+  const [baseColor, metalRough] = await Promise.all([
+    uris.baseColor ? loadImage(new URL(uris.baseColor, base)) : undefined,
+    uris.metalRough ? loadImage(new URL(uris.metalRough, base)) : undefined,
+  ]);
+  if (!mesh.uvs || (!baseColor && !metalRough)) return mesh;
+  return { ...mesh, textures: { ...(baseColor ? { baseColor } : {}), ...(metalRough ? { metalRough } : {}) } };
 }
 
-/** 위아래를 뒤집습니다(칼끝이 아래를 향하는 모델용). (x·y를 함께 뒤집는 것은 z축 180도 회전이라 감김 방향이 그대로입니다). */
-function flipUpsideDown(mesh: SwordMesh): SwordMesh {
-  const positions = mesh.positions.slice();
-  const normals = mesh.normals.slice();
-  for (let i = 0; i < positions.length; i += 3) {
-    positions[i + 1] = -positions[i + 1]!;
-    positions[i] = -positions[i]!;
-    normals[i + 1] = -normals[i + 1]!;
-    normals[i] = -normals[i]!;
+/** 그림 파일을 받아 디코드합니다. 못 받거나 디코드할 수 없으면 그림 없이(재질 색으로) 그립니다. */
+async function loadImage(url: URL): Promise<ImageBitmap | undefined> {
+  try {
+    if (typeof createImageBitmap !== 'function') return undefined;
+    const response = await fetch(url);
+    if (!response.ok) return undefined;
+    return await createImageBitmap(await response.blob());
+  } catch {
+    return undefined;
   }
-  return { ...mesh, positions, normals };
 }
 
 async function readWithProgress(response: Response, onProgress?: (ratio: number) => void): Promise<ArrayBuffer> {

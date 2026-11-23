@@ -1,0 +1,11 @@
+Model Information:
+* title:	Excalibur - Fate/Grand Order
+* source:	https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660
+* author:	Beto Alarcon (https://sketchfab.com/betabel)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,10 +1,10 @@
-import { MeshBuilder, type MeshMaterial, type SwordMesh, type Vec3 } from './mesh';
+import { MeshBuilder, type MeshMaterial, type SwordMesh, type Uv, type Vec3 } from './mesh';
 
 /**
  * glTF 2.0(.glb 바이너리, 또는 .gltf+외부 .bin)에서 메시를 읽습니다. 3D 무대에 필요한 만큼만 읽는 작은 읽개입니다.
  * - 장면의 노드 변환(matrix 또는 위치·회전·크기)을 적용한 모든 삼각형 프리미티브(POSITION, 있으면 NORMAL, 인덱스)
  * - 재질: pbrMetallicRoughness와 KHR_materials_pbrSpecularGlossiness(반사색·광택). 반투명(BLEND) 재질의 메시는 그리지 않습니다.
- * - 텍스처·애니메이션·스킨은 읽지 않습니다. 크기와 위치는 무대가 맞춥니다.
+ * - 텍스처 좌표(TEXCOORD_0)는 읽고, 그림 파일은 gltfTextureUris로 알려 줍니다(받아서 붙이는 일은 model/sword-model.ts). 법선 맵·애니메이션·스킨은 읽지 않습니다. 크기와 위치는 무대가 맞춥니다.
  */
 export function parseGlb(buffer: ArrayBuffer): SwordMesh {
   const view = new DataView(buffer);
@@ -34,6 +34,19 @@ export function gltfBufferUris(text: string): string[] {
   return (parseJson(text).buffers ?? []).map((buffer) => buffer.uri ?? '');
 }
 
+/** 바탕색·금속성/거칠기 그림의 uri(.gltf 파일 기준 상대 경로). 없으면 빈 값 */
+export function gltfTextureUris(text: string): { baseColor?: string; metalRough?: string } {
+  const json = parseJson(text);
+  const pbr = json.materials?.find((material) => material.pbrMetallicRoughness)?.pbrMetallicRoughness;
+  const uriOf = (texture: { index?: number } | undefined) => {
+    const source = texture?.index === undefined ? undefined : json.textures?.[texture.index]?.source;
+    return source === undefined ? undefined : json.images?.[source]?.uri;
+  };
+  const baseColor = uriOf(pbr?.baseColorTexture);
+  const metalRough = uriOf(pbr?.metallicRoughnessTexture);
+  return { ...(baseColor ? { baseColor } : {}), ...(metalRough ? { metalRough } : {}) };
+}
+
 type Matrix = number[]; // 열 우선 4×4
 
 interface GltfNode {
@@ -47,7 +60,13 @@ interface GltfNode {
 
 interface GltfMaterial {
   alphaMode?: string;
-  pbrMetallicRoughness?: { baseColorFactor?: number[]; metallicFactor?: number; roughnessFactor?: number };
+  pbrMetallicRoughness?: {
+    baseColorFactor?: number[];
+    metallicFactor?: number;
+    roughnessFactor?: number;
+    baseColorTexture?: { index?: number };
+    metallicRoughnessTexture?: { index?: number };
+  };
   extensions?: {
     KHR_materials_pbrSpecularGlossiness?: { specularFactor?: number[]; glossinessFactor?: number };
   };
@@ -58,9 +77,11 @@ interface GltfJson {
   scenes?: Array<{ nodes?: number[] }>;
   nodes?: GltfNode[];
   buffers?: Array<{ uri?: string }>;
+  textures?: Array<{ source?: number }>;
+  images?: Array<{ uri?: string }>;
   meshes?: Array<{
     primitives?: Array<{
-      attributes?: { POSITION?: number; NORMAL?: number };
+      attributes?: { POSITION?: number; NORMAL?: number; TEXCOORD_0?: number };
       indices?: number;
       material?: number;
       mode?: number;
@@ -161,6 +182,8 @@ function drawMesh(gltf: GltfJson, buffers: ArrayBuffer[], builder: MeshBuilder, 
     const positions = readAccessor(gltf, buffers, positionIndex);
     const normalIndex = primitive.attributes?.NORMAL;
     const normals = normalIndex === undefined ? undefined : readAccessor(gltf, buffers, normalIndex);
+    const uvIndex = primitive.attributes?.TEXCOORD_0;
+    const uvs = uvIndex === undefined ? undefined : readAccessor(gltf, buffers, uvIndex);
     const indices =
       primitive.indices === undefined
         ? Array.from({ length: positions.length / 3 }, (_, i) => i)
@@ -170,6 +193,7 @@ function drawMesh(gltf: GltfJson, buffers: ArrayBuffer[], builder: MeshBuilder, 
       transformPoint(world, [positions[i * 3]!, positions[i * 3 + 1]!, positions[i * 3 + 2]!]);
     const normal = (n: Float32Array, i: number): Vec3 =>
       transformDirection(world, [n[i * 3]!, n[i * 3 + 1]!, n[i * 3 + 2]!]);
+    const uv = (t: Float32Array, i: number): Uv => [t[i * 2]!, t[i * 2 + 1]!];
     for (let i = 0; i + 2 < indices.length; i += 3) {
       const [a, b, c] = [indices[i]!, indices[i + 1]!, indices[i + 2]!];
       builder.triangle(
@@ -178,6 +202,7 @@ function drawMesh(gltf: GltfJson, buffers: ArrayBuffer[], builder: MeshBuilder, 
         point(c),
         surface,
         normals ? [normal(normals, a), normal(normals, b), normal(normals, c)] : undefined,
+        uvs ? [uv(uvs, a), uv(uvs, b), uv(uvs, c)] : undefined,
       );
     }
   }
@@ -227,5 +252,6 @@ function materialOf(material: GltfMaterial | undefined): MeshMaterial {
   }
   const pbr = material?.pbrMetallicRoughness;
   const [r = 0.8, g = 0.8, b = 0.8] = pbr?.baseColorFactor ?? [];
-  return { color: [r, g, b], metal: pbr?.metallicFactor ?? 1, rough: pbr?.roughnessFactor ?? 0.4 };
+  const textured = pbr?.metallicRoughnessTexture !== undefined;
+  return { color: [r, g, b], metal: pbr?.metallicFactor ?? 1, rough: pbr?.roughnessFactor ?? (textured ? 1 : 0.4) };
 }

@@ -8,10 +8,10 @@ describe('SiteFooter', () => {
   it('3D 모델의 CC-BY-4.0 출처(저작자·라이선스·원본)를 링크와 함께 적는다', () => {
     renderWithProviders(<SiteFooter />);
     const footer = screen.getByRole('contentinfo');
-    expect(footer).toHaveTextContent('This work is based on "Excalibur"');
-    expect(footer).toHaveTextContent('by MushyRoom');
+    expect(footer).toHaveTextContent('This work is based on "Excalibur - Fate/Grand Order"');
+    expect(footer).toHaveTextContent('by Beto Alarcon');
     expect(footer).toHaveTextContent('licensed under CC-BY-4.0');
-    expect(screen.getByRole('link', { name: 'https://sketchfab.com/Stabtato' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'https://sketchfab.com/betabel' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'http://creativecommons.org/licenses/by/4.0/' })).toBeInTheDocument();
   });
 

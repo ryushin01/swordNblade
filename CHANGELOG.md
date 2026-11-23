@@ -1,5 +1,14 @@
 # 버전 기록
 
+## 1.15.0 - 2026-11-23
+
+첫 화면 인트로의 3D 검을 바꿨습니다(사용자 요청). Sketchfab "Excalibur - Fate/Grand Order"(Beto Alarcon, CC-BY-4.0)로 교체하고, 모델의 그림(바탕색·금속성·거칠기)을 입히도록 렌더러를 넓혔습니다. 새 의존성은 없습니다.
+
+- 모델: `apps/shop/public/models/excalibur-fgo/`(`excalibur-fgo.gltf`·`.bin` 약 96 KB, 그림 JPEG 2장 약 205 KB, 1024px로 줄임, 법선 맵은 뺌). 이전 MushyRoom 모델 파일은 지움. 출처 표기는 바닥글·README 출처 표·`docs/design.md`·`excalibur-fgo/LICENSE.txt`에 바꿔 적음
+- 렌더러: `parse-gltf.ts`가 텍스처 좌표와 그림 경로를 읽고(`gltfTextureUris`), `sword-scene.ts`가 바탕색(sRGB)과 금속성(파랑)·거칠기(초록) 그림을 셰이더에서 읽음. 그림을 받지 못하면 재질 색만으로 그림
+- 방향: 파일마다 다른 방향을 `alignSwordUp`이 맞춤(칼 길이 방향을 +Y로, 날밑에서 먼 끝을 칼끝으로). `SWORD_MODEL_TIP_UP` 설정은 없어짐
+- 테스트: 새 모델 파일 읽기(삼각형 수·텍스처 좌표·그림 파일 존재)와 방향 맞추기(칼끝이 위, 날밑이 아래), 바닥글 출처
+
 ## 1.14.0 - 2026-11-23
 
 쇼핑몰에 RSS 피드를 더했습니다(사용자 결정 "RSS: swordNblade"). 새로 들어온 도검과 버전별 변경 기록을 RSS 2.0으로 냅니다. 화면과 데이터는 바뀌지 않습니다.

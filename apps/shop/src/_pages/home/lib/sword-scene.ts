@@ -30,6 +30,7 @@ attribute vec3 aPosition;
 attribute vec3 aNormal;
 attribute vec3 aColor;
 attribute vec2 aMaterial;
+attribute vec2 aUv;
 uniform mat4 uModel;
 uniform mat4 uViewProjection;
 uniform float uMirror;
@@ -37,6 +38,7 @@ varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vColor;
 varying vec2 vMaterial;
+varying vec2 vUv;
 varying float vMirror;
 void main() {
   vMirror = uMirror;
@@ -50,12 +52,18 @@ void main() {
   vNormal = normal;
   vColor = aColor;
   vMaterial = aMaterial;
+  vUv = aUv;
   gl_Position = uViewProjection * world;
 }`;
 
 const MODEL_FS = `
 precision mediump float;
 uniform vec3 uEye;
+uniform sampler2D uBase;
+uniform sampler2D uMetalRough;
+uniform float uHasBase;
+uniform float uHasMetalRough;
+varying vec2 vUv;
 varying float vMirror;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -83,6 +91,14 @@ void main() {
   vec3 r = reflect(-v, n);
   float metal = vMaterial.x;
   float rough = vMaterial.y;
+  // 모델 그림이 있으면 바탕색(sRGB→선형)과 금속성(파랑)·거칠기(초록)를 그림에서 읽습니다.
+  vec3 base = vColor;
+  if (uHasBase > 0.5) base *= pow(texture2D(uBase, vUv).rgb, vec3(2.2));
+  if (uHasMetalRough > 0.5) {
+    vec3 mr = texture2D(uMetalRough, vUv).rgb;
+    rough *= mr.g;
+    metal *= mr.b;
+  }
   vec3 keyDir = normalize(vec3(0.5, 0.9, 0.6));
   float diffuse = max(dot(n, keyDir), 0.0) * 0.8 + 0.12;
   float spec = pow(max(dot(n, normalize(keyDir + v)), 0.0), mix(160.0, 12.0, rough)) * (1.0 - rough);
@@ -90,8 +106,8 @@ void main() {
   // 평평한 면도 길이 방향으로 빛이 흐르게(무지개빛은 강철에만). 높이와 면 방향에 따라 반사 세기와 무지개빛을 조금씩 바꿉니다.
   float sheen = 0.5 + 0.5 * sin(vWorld.y * 2.6 + dot(n, vec3(2.4, 0.0, 1.2)) * 3.0);
   vec3 film = 0.5 + 0.5 * cos(6.2831 * (vWorld.y * 0.35 + dot(n, vec3(0.8, 0.3, 0.5)) + vec3(0.0, 0.33, 0.67)));
-  vec3 reflection = (env(r) + 0.1) * mix(0.55, 1.5, sheen) * mix(vec3(1.0), film, 0.25 * metal * step(0.7, vColor.b)) * mix(1.0, 0.4, rough);
-  vec3 color = mix(vColor * diffuse, vColor * reflection, metal);
+  vec3 reflection = (env(r) + 0.1) * mix(0.55, 1.5, sheen) * mix(vec3(1.0), film, 0.25 * metal * step(0.7, base.b)) * mix(1.0, 0.4, rough);
+  vec3 color = mix(base * diffuse, base * reflection, metal);
   color += vec3(spec) + fresnel * 0.25 * env(r);
   if (vMirror > 0.5) {
     float depth = clamp((${FLOOR_Y.toFixed(2)} - vWorld.y) / 1.1, 0.0, 1.0);
@@ -248,6 +264,29 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     id: buffer(gl, data),
     size,
   }));
+  // 텍스처 좌표(없으면 0)와 그림. 그림이 없으면 재질 색만 씁니다.
+  const uvLocation = gl.getAttribLocation(model, 'aUv');
+  const uvBuffer = buffer(gl, mesh.uvs ?? new Float32Array((mesh.positions.length / 3) * 2));
+  const makeTexture = (image: ImageBitmap | undefined, unit: number) => {
+    if (!image) return null;
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    const powerOfTwo = (n: number) => (n & (n - 1)) === 0;
+    const mips = powerOfTwo(image.width) && powerOfTwo(image.height);
+    if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+    const wrap = mips ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return texture;
+  };
+  const hasBase = Boolean(mesh.uvs && mesh.textures?.baseColor);
+  const hasMetalRough = Boolean(mesh.uvs && mesh.textures?.metalRough);
+  const baseTexture = hasBase ? makeTexture(mesh.textures?.baseColor, 0) : null;
+  const metalRoughTexture = hasMetalRough ? makeTexture(mesh.textures?.metalRough, 1) : null;
   const vertexCount = mesh.positions.length / 3;
   const rings = floorRings();
   const ringBuffer = buffer(gl, rings);
@@ -256,6 +295,10 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     viewProjection: gl.getUniformLocation(model, 'uViewProjection'),
     eye: gl.getUniformLocation(model, 'uEye'),
     mirror: gl.getUniformLocation(model, 'uMirror'),
+    base: gl.getUniformLocation(model, 'uBase'),
+    metalRough: gl.getUniformLocation(model, 'uMetalRough'),
+    hasBase: gl.getUniformLocation(model, 'uHasBase'),
+    hasMetalRough: gl.getUniformLocation(model, 'uHasMetalRough'),
     lineViewProjection: gl.getUniformLocation(line, 'uViewProjection'),
     lineAlpha: gl.getUniformLocation(line, 'uAlpha'),
   };
@@ -319,6 +362,17 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
     }
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+    gl.enableVertexAttribArray(uvLocation);
+    gl.vertexAttribPointer(uvLocation, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, baseTexture);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, metalRoughTexture);
+    gl.uniform1i(uniforms.base, 0);
+    gl.uniform1i(uniforms.metalRough, 1);
+    gl.uniform1f(uniforms.hasBase, baseTexture ? 1 : 0);
+    gl.uniform1f(uniforms.hasMetalRough, metalRoughTexture ? 1 : 0);
     gl.uniformMatrix4fv(uniforms.model, false, matrix);
     gl.uniformMatrix4fv(uniforms.viewProjection, false, viewProjection);
     gl.uniform3f(uniforms.eye, eye[0]!, eye[1]!, eye[2]!);
@@ -327,6 +381,7 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     gl.uniform1f(uniforms.mirror, 0);
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
     for (const { location } of modelBuffers) gl.disableVertexAttribArray(location);
+    gl.disableVertexAttribArray(uvLocation);
 
     gl.useProgram(line);
     gl.enable(gl.BLEND);

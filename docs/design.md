@@ -57,3 +57,9 @@ shadcn/ui 변수(`--primary` 등)는 이 토큰을 가리킵니다.
 | 모바일 신화·전설 | 모바일 상세 |
 |---|---|
 | <img src="images/shop-mobile-legend.jpg" alt="모바일 2열 벽에 엑스칼리버, 뒤랑달, 그람, 하르페" width="240"> | <img src="images/shop-mobile-detail.jpg" alt="모바일에서 붉은 끈 손잡이의 쌍수도 부조와 이름" width="240"> |
+
+## 3D 모델 출처
+
+첫 화면 인트로의 3D 검은 아래 작품을 그대로 씁니다(CC-BY-4.0). 모델은 `apps/shop/src/_pages/home/model/sword-model.ts` 한 곳에서 정하고, 파일은 `apps/shop/public/models/`에 둡니다(원본 라이선스 `excalibur-LICENSE.txt`). 모델을 바꾸면 이 문구와 README 출처 표, 바닥글도 함께 바꿉니다.
+
+> This work is based on "Excalibur" (https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) by MushyRoom (https://sketchfab.com/Stabtato) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

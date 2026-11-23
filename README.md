@@ -1,7 +1,7 @@
 # Sword & Blade - 도검의 벽
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.12.0-7a4a35)
+![version](https://img.shields.io/badge/version-1.13.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -16,7 +16,7 @@
 
 | 도검의 벽 | 쌍수도 상세 |
 |---|---|
-| ![석고색 정사각 칸에 비스듬히 새긴 도검의 벽, 위쪽의 분류 링크와 찾기·형태·정렬·할인 거르기 칸, 정가에 줄을 긋고 할인가를 적은 묘도 칸](docs/images/shop-home.jpg) | ![구리 덧쇠와 붉은 끈을 촘촘히 감은 손잡이의 쌍수도 부조, 아래 썸네일, 오른쪽 제원·허가 안내 패널](docs/images/shop-detail.jpg) |
+| ![검은 첫 화면: 가운데 글자 로고 머리글, 흐릿하다 또렷해지는 Sword & Blade 로고와 입장하기 링크(입장하면 3D 검이 도는 무대, 아래에 흰 바탕 4열 도검 목록)](docs/images/shop-home.jpg) | ![구리 덧쇠와 붉은 끈을 촘촘히 감은 손잡이의 쌍수도 부조, 아래 썸네일, 오른쪽 제원·허가 안내 패널](docs/images/shop-detail.jpg) |
 
 | 장바구니 관세 계산 | 주문서 오류 안내 |
 |---|---|
@@ -155,5 +155,8 @@ docs/          문서와 스크린샷
 | Nanum Brush Script(나눔손글씨 붓) 글꼴 (쓰는 글자만 남긴 `sword-brush.woff2`) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Brush+Script) |
 | Inter 글꼴 (라틴 400·500·600, Fontsource 5.3.0, 어드민) | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Inter), [Fontsource](https://fontsource.org/fonts/inter) |
 | Plus Jakarta Sans 글꼴 (라틴 600, Fontsource 5.3.0, 어드민) | The Plus Jakarta Sans Project Authors (Tokotype) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Fontsource](https://fontsource.org/fonts/plus-jakarta-sans) |
+| Excalibur 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur.*`, 원본 `scene.bin` 파일 이름만 바꿈) | [MushyRoom](https://sketchfab.com/Stabtato) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) |
+
+> This work is based on "Excalibur" (https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe) by MushyRoom (https://sketchfab.com/Stabtato) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸습니다.

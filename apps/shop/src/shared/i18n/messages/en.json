@@ -32,7 +32,15 @@
     "login": "Log in",
     "account": "My account",
     "wishlist": "Wishlist",
-    "wishlistCount": "{count, plural, one {# sword} other {# swords}}"
+    "wishlistCount": "{count, plural, one {# sword} other {# swords}}",
+    "menu": "Menu",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "menuNav": "Shop menu",
+    "search": "Search swords",
+    "home": "Home",
+    "shopSection": "Shop",
+    "serviceSection": "Orders & account"
   },
   "Footer": {
     "disclaimer": "This is a fictional store built for a portfolio. All products, workshops, prices and orders are made up; nothing is sold or shipped.",
@@ -40,7 +48,11 @@
     "adminLink": "Open the admin",
     "adminNote": " · Prices, stock and duty rates you change there show up in this shop right away. The admin is available in Korean only.",
     "tagline": "Illustrations drawn in code · No real blades were harmed",
-    "orderLookup": "Find your order"
+    "orderLookup": "Find your order",
+    "customsTitle": "Duties estimated before you order",
+    "ordersTitle": "Orders",
+    "adminTitle": "Admin",
+    "aboutTitle": "About"
   },
   "Home": {
     "eyebrow": "Carved in plaster, forged in steel",
@@ -77,7 +89,10 @@
     "resultPageStatus": "{from}–{to} of {count} results for “{q}”",
     "pagePrefix": "Page ",
     "pageSuffix": "",
-    "saleOnly": "On sale only"
+    "saleOnly": "On sale only",
+    "collection": "Collection",
+    "aboutTitle": "About us",
+    "aboutMore": "Read the timeline"
   },
   "Tile": {
     "soldOut": "Sold out"
@@ -432,5 +447,23 @@
     "button": "Share",
     "copied": "Link copied.",
     "failed": "We could not copy the link. Please copy it from the address bar."
+  },
+  "Intro": {
+    "label": "3D showcase",
+    "by": "by Armoury",
+    "enter": "Enter",
+    "skip": "Straight to the swords",
+    "loading": "Loading",
+    "drag": "Drag to rotate",
+    "caption": "Pick the one that calls to you. Then step up to the case.",
+    "cta": "View the collection",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "pause": "Pause rotation",
+    "play": "Resume rotation",
+    "canvas": "A 3D sword slowly turning. Drag it or use the buttons below to rotate and zoom.",
+    "unsupported": "This browser cannot show the 3D sword."
   }
 }

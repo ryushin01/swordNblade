@@ -4,9 +4,11 @@ import { categoryLabel, type Locale, SWORD_CATEGORIES, type SwordCategory } from
 import { SEED_SWORDS } from '@snb/mocks';
 
 import { filterSwords, localizeForLocale, paginate, toPage, toSale, toSwordKind, toSwordSort } from '@/entities/sword';
+import { Link } from '@/shared/i18n';
 import { firstParam } from '@/shared/lib';
 
 import { CategoryNav } from './category-nav';
+import { IntroStage } from './intro-stage';
 import { SearchForm } from './search-form';
 import { SwordWall } from './sword-wall';
 
@@ -69,29 +71,54 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
     })),
   };
 
+  // 조건 없이 첫 화면에 들어왔을 때만 3D 무대를 보여 줍니다. 분류·찾기·쪽을 고르면 바로 목록부터 보입니다.
+  const bare = Object.values(raw).every((value) => value === undefined);
+
   return (
     <>
-      <div className="mx-auto grid max-w-[90rem] justify-items-center gap-3 px-4 pb-8 pt-12 text-center sm:px-8 sm:pt-16">
-        <p lang="en" className="small-caps text-sm text-accent">
-          {category ? categoryLabel(category, 'en') : t('eyebrow')}
-        </p>
-        <h1 id="wall-title" className="text-carved text-3xl sm:text-4xl">
-          {category ? categoryLabel(category, locale as Locale) : t('title')}
-        </h1>
-        <p className="max-w-xl text-ink-muted">{t('intro')}</p>
+      {bare ? <IntroStage /> : null}
+      <div id="collection" className="scroll-mt-24 pt-12 sm:pt-[5.625rem]">
+        <div className="mx-auto grid max-w-[90rem] gap-1 px-4 pb-5 sm:px-9">
+          {category ? (
+            <p lang="en" className="text-[0.6875rem] text-ink-muted uppercase">
+              {categoryLabel(category, 'en')}
+            </p>
+          ) : null}
+          <h1 id="wall-title" className="text-xl font-medium uppercase sm:text-[1.375rem]">
+            {category ? categoryLabel(category, locale as Locale) : t('title')}
+          </h1>
+        </div>
+        <CategoryNav current={category} />
+        <SearchForm category={category} q={q} sort={sort} kind={kind} sale={sale} />
+        <SwordWall
+          category={category}
+          q={q}
+          sort={sort}
+          kind={kind}
+          sale={sale}
+          page={page}
+          initialView={initialView}
+          labelledBy="wall-title"
+        />
       </div>
-      <CategoryNav current={category} />
-      <SearchForm category={category} q={q} sort={sort} kind={kind} sale={sale} />
-      <SwordWall
-        category={category}
-        q={q}
-        sort={sort}
-        kind={kind}
-        sale={sale}
-        page={page}
-        initialView={initialView}
-        labelledBy="wall-title"
-      />
+      <section
+        aria-labelledby="about-title"
+        className="mx-auto grid max-w-[36rem] justify-items-center gap-5 px-4 pt-16 pb-24 text-center sm:pt-24 sm:pb-32"
+      >
+        <h2 id="about-title" className="text-xl font-medium uppercase sm:text-[1.375rem]">
+          {t('aboutTitle')}
+        </h2>
+        <p lang="en" className="text-[0.6875rem] text-ink-muted uppercase">
+          {t('eyebrow')}
+        </p>
+        <p className="text-base leading-[1.6] sm:text-[1.0625rem]">{t('intro')}</p>
+        <Link
+          href="/timeline"
+          className="inline-flex min-h-11 items-center text-[0.8125rem] font-medium uppercase hover:opacity-70"
+        >
+          {t('aboutMore')}
+        </Link>
+      </section>
     </>
   );
 }

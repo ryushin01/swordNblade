@@ -1,4 +1,5 @@
 export { Avatar } from './avatar';
+export { BladeEmblem } from './blade-emblem';
 export { Button, buttonVariants } from './button';
 export { ErrorSummary, useErrorFocus } from './error-summary';
 export { TextField } from './form-field';

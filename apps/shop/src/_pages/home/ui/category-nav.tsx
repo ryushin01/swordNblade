@@ -11,8 +11,8 @@ export function CategoryNav({ current }: { current?: SwordCategory }) {
   const locale = useLocale() as Locale;
   const items: Array<SwordCategory | undefined> = [undefined, ...SWORD_CATEGORIES];
   return (
-    <nav aria-label={t('categoryNav')} className="mx-auto max-w-[90rem] px-4 pb-4 sm:px-8">
-      <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1">
+    <nav aria-label={t('categoryNav')} className="mx-auto max-w-[90rem] px-4 pb-4 sm:px-9">
+      <ul className="-ml-2 flex flex-wrap items-center gap-x-1 gap-y-1 sm:-ml-3">
         {items.map((value) => {
           const active = value === current;
           return (
@@ -21,8 +21,8 @@ export function CategoryNav({ current }: { current?: SwordCategory }) {
                 href={value ? { pathname: '/', query: { category: value } } : '/'}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 items-center px-2 text-sm small-caps text-ink-muted transition-colors hover:text-ink sm:px-3',
-                  active && 'text-ink underline decoration-accent decoration-1 underline-offset-8',
+                  'inline-flex min-h-11 items-center px-2 text-[0.8125rem] uppercase text-ink-muted transition-colors hover:text-ink sm:px-3',
+                  active && 'text-ink underline decoration-1 underline-offset-8',
                 )}
               >
                 {value ? categoryLabel(value, locale) : t('all')}

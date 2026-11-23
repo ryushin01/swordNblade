@@ -245,10 +245,9 @@ test('서버가 상품 목록을 HTML로 먼저 그린다(자바스크립트 없
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
   // 언어 전환도 서버 HTML에 있어야 hydrate 뒤에 머리글이 넓어지며 본문을 밀지 않습니다.
-  await expect(page.getByRole('navigation', { name: '언어' }).getByRole('link', { name: 'English' })).toHaveAttribute(
-    'href',
-    '/en/swords/ssangsudo',
-  );
+  await expect(
+    page.getByRole('navigation', { name: '언어' }).last().getByRole('link', { name: 'English' }),
+  ).toHaveAttribute('href', '/en/swords/ssangsudo');
   await page.goto('/?q=쌍수');
   await expect(page.getByRole('link', { name: /쌍수도/ })).toBeVisible();
   await context.close();
@@ -269,24 +268,20 @@ test('상세 화면을 열 때 머리글이나 본문이 밀리지 않는다(CLS
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
 });
 
-test('글꼴: 도검의 벽은 화면 글자 파일만 받고, 설명 글자 파일은 상세 화면에서 받는다', async ({ page }) => {
+test('글꼴: 화면은 운영체제 산세리프를 쓰므로 도검의 벽도 상세도 웹 글꼴 파일을 받지 않는다', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fonts.push(new URL(request.url()).pathname);
   });
-  const loaded = (name: string) => fonts.some((url) => url.includes(`snb-batang-400-${name}`));
 
   await page.goto('/');
   await expect(tiles(page).first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
-  expect(loaded('ui')).toBe(true);
-  // 도검 설명·이야기에만 쓰인 글자는 첫 화면 글꼴에 넣지 않습니다(도검 자료가 늘어도 첫 화면 글꼴이 커지지 않게).
-  expect(loaded('detail')).toBe(false);
-
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
-  await expect.poll(() => loaded('detail')).toBe(true);
+  await page.waitForLoadState('networkidle');
+  expect(fonts).toEqual([]);
 });
 
 test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 넘치지 않는다', async ({ page }) => {
@@ -558,7 +553,7 @@ test.describe('화면 전환', () => {
   test('언어를 바꾸면 문서를 새로 받아 화면이 하나만 남는다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
-    await page.getByRole('navigation', { name: '언어' }).getByRole('link', { name: 'English' }).click();
+    await page.getByRole('navigation', { name: '언어' }).last().getByRole('link', { name: 'English' }).click();
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('[data-ssgoi-transition]')).toHaveCount(1);

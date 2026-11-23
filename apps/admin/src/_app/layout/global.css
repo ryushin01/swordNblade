@@ -1,29 +1,38 @@
 /*
- * 어드민 겉모습: 흰 바탕, 거의 검은 글자, 알약 모양 링크·버튼, 크게 둥근 회색 판.
+ * 어드민 겉모습: 레퍼런스(bencho.dev)에서 getComputedStyle로 읽은 색·간격·모션 값을 그대로 씁니다.
  * 색·둥글기 같은 Ant Design 값은 shared/config/theme.ts에 있고, 여기에는 셸(머리띠·메뉴)과 공통 손질만 둡니다.
  */
 :root {
+  --ink-rgb: 23, 24, 26;
   --ink: #17181a;
-  --ink-soft: #3c3b37;
-  --muted: #5c5b56;
-  --tint: rgba(23, 24, 26, 0.06);
-  --tint-strong: rgba(23, 24, 26, 0.1);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ink-2: #3c3b37;
+  --ink-3: #5c5b56;
+  --ink-4: #6f6e68;
+  --ink-5: #85847e;
+  --bg: #fff;
+  --on-ink: #fff;
+  --slab: #17181a;
+  --surface: #f7f7f6;
+  --surface-2: #f1f1f0;
+  --rule: #17181a29;
+  --wash: 0.06;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
   --heading-font:
-    'Plus Jakarta Sans', Inter, Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Helvetica Neue',
-    'Malgun Gothic', Arial, sans-serif;
+    'Plus Jakarta Sans', 'Google Sans', Inter, Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Helvetica Neue', 'Malgun Gothic', Arial, sans-serif;
 }
 
 html,
 body {
   margin: 0;
-  background: #fff;
+  background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
 :where(a, button, [tabindex]):focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 1.5px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -35,7 +44,7 @@ body {
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 .skip-link:focus {
   left: 8px;
@@ -56,13 +65,14 @@ body {
   height: 520px;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(23, 24, 26, 0.16) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgba(var(--ink-rgb), 0.16) 1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image:
     radial-gradient(ellipse 22% 60% at 0% 40%, #000 0%, transparent 100%),
     radial-gradient(ellipse 22% 60% at 100% 30%, #000 0%, transparent 100%);
 }
 
+/* 맨 위 검은 띠: 레퍼런스 안내 띠와 같은 바탕·글자 불투명도·그라디언트 */
 .admin-banner {
   margin: 0;
   min-height: 36px;
@@ -71,21 +81,46 @@ body {
   justify-content: center;
   gap: 8px;
   padding: 0 16px;
-  background: #0b0b0c;
-  color: rgba(255, 255, 255, 0.86);
+  background: rgb(11, 11, 12);
+  color: rgba(255, 255, 255, 0.72);
   font-size: 13px;
+  line-height: 18px;
   text-align: center;
 }
 .admin-banner__accent {
-  color: #c5b5ff;
+  font-weight: 500;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    rgb(212, 202, 255),
+    rgb(157, 132, 255),
+    rgb(122, 92, 255),
+    rgb(182, 164, 255),
+    rgb(140, 112, 255)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.admin-banner__accent + span {
+  color: rgb(255, 255, 255);
+}
+.admin-banner__badge {
+  padding: 3px 6px;
+  border-radius: 7px;
+  box-shadow: rgba(255, 255, 255, 0.22) 0 0 0 1px inset;
+  color: rgb(255, 255, 255);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: -0.24px;
 }
 
 .admin-header {
   display: flex;
   align-items: center;
-  gap: 24px;
-  min-height: 60px;
-  padding: 0 20px;
+  gap: 12px;
+  height: 60px;
+  padding: 4px 20px;
 }
 
 .admin-logo {
@@ -93,14 +128,21 @@ body {
   place-items: center;
   width: 32px;
   height: 32px;
+  margin-right: 12px;
   border-radius: 10px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   flex: none;
-  transition: scale 0.2s var(--ease-out);
+  transition: scale 0.2s var(--ease);
+}
+.admin-logo:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
 }
 .admin-logo:active {
-  scale: 0.94;
+  scale: 0.96;
 }
 .admin-mark {
   width: 24px;
@@ -119,15 +161,17 @@ body {
   padding: 0;
   list-style: none;
 }
+/* 레퍼런스 메뉴 링크: color-mix(ink 58%)는 흰 바탕에서 4.41:1이라, 4.5:1을 넘는 가장 가까운 비율(60%)로 둡니다. */
 .admin-nav a {
   display: inline-flex;
   align-items: center;
   height: 36px;
   padding: 0 13px;
   border-radius: 999px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--ink) 60%, var(--bg));
   font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
   transition:
     background-color 0.15s,
@@ -136,10 +180,10 @@ body {
 }
 .admin-nav a:hover {
   color: var(--ink);
-  background: var(--tint);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 .admin-nav a:active {
-  scale: 0.96;
+  scale: 0.985;
 }
 .admin-nav a[aria-current='page'] {
   color: var(--ink);
@@ -152,82 +196,139 @@ body {
   flex: none;
 }
 
+/* 둥근 아이콘 링크: 바탕 원이 0.86배에서 커지며 나타나고 아이콘이 살짝 커집니다. */
 .admin-round-link {
   position: relative;
-  display: inline-grid;
+  display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid rgba(23, 24, 26, 0.14);
-  background: #fff;
-  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink-3);
   font-size: 15px;
-  transition:
-    background-color 0.15s,
-    scale 0.12s;
+  transition: color 0.16s;
 }
-.admin-round-link:hover {
-  background: var(--tint);
+.admin-round-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(var(--ink-rgb), 0.08);
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.86;
+  transition:
+    opacity 0.15s,
+    scale 0.26s var(--ease-pop);
+}
+.admin-round-link:hover,
+.admin-round-link:focus-visible {
   color: var(--ink);
 }
-.admin-round-link:active {
-  scale: 0.94;
+.admin-round-link:hover::before,
+.admin-round-link:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+.admin-round-link:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+.admin-round-link > .anticon {
+  position: relative;
+  transition: scale 0.26s var(--ease-pop);
+}
+.admin-round-link:hover > .anticon {
+  scale: 1.04;
+}
+.admin-round-link:active > .anticon {
+  transition-duration: 90ms;
+  scale: 0.96;
 }
 
-/* 아이콘만 있는 링크의 이름을 마우스·키보드 초점에서 말풍선으로 보여 줍니다. */
-[data-tooltip]::after {
-  content: attr(data-tooltip);
+/* 말풍선: 레퍼런스 .bench-tip 값(0.42초 뒤에 나타남). 이름은 aria-label이 이미 알리므로 읽지 않게 숨깁니다. */
+.admin-tip {
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
-  z-index: 20;
-  padding: 6px 10px;
+  z-index: 30;
+  max-width: 116px;
+  padding: 5px 9px;
+  overflow: hidden;
   border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 12px;
-  line-height: 1.3;
+  background: var(--slab);
+  color: var(--on-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  text-overflow: ellipsis;
   pointer-events: none;
   opacity: 0;
   translate: -50% -4px;
   transition:
-    opacity 0.15s,
-    translate 0.2s var(--ease-out);
+    opacity 0.12s 40ms,
+    translate 0.2s var(--ease) 40ms;
 }
-[data-tooltip]:hover::after,
-[data-tooltip]:focus-visible::after {
+:is(.admin-round-link, .admin-split__side):is(:hover, :focus-visible) .admin-tip {
   opacity: 1;
-  translate: -50% 0;
+  translate: -50%;
+  transition-delay: 0.42s;
 }
 
-.admin-dark-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* 검은 나뉜 알약: 왼쪽 글자 버튼, 오른쪽 아이콘 링크, 사이에 22% 흰 선 */
+.admin-split {
+  display: flex;
+  align-items: stretch;
   height: 36px;
-  padding: 0 16px;
-  border: 0;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  transition: scale 0.2s cubic-bezier(0.28, 1.4, 0.36, 1);
+}
+.admin-split:active {
+  scale: 0.98;
+}
+.admin-split__main,
+.admin-split__side {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--on-ink);
   font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.admin-split__main {
+  padding: 0 12px 0 16px;
+  border-radius: 999px 0 0 999px;
   font-size: 14px;
   font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    scale 0.12s;
+  letter-spacing: -0.084px;
 }
-.admin-dark-pill:hover {
-  background: #000;
+.admin-split__side {
+  padding: 0 12px 0 9px;
+  border-radius: 0 999px 999px 0;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-ink) 22%, transparent);
+  font-size: 14px;
 }
-.admin-dark-pill:active {
-  scale: 0.96;
+.admin-split__main:hover,
+.admin-split__side:hover {
+  color: var(--on-ink);
+  background: color-mix(in srgb, var(--on-ink) 12%, transparent);
 }
-.admin-dark-pill .anticon {
-  font-size: 12px;
+.admin-split__main:focus-visible,
+.admin-split__side:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
 }
 
 .admin-main {
@@ -281,14 +382,13 @@ body {
 .admin-main .ant-card .ant-card-head {
   border-bottom: 0;
 }
-/* 회색 판 위의 기본 버튼·입력 칸은 흰색으로 띄웁니다. */
+/* 옅은 판 위의 기본 버튼은 레퍼런스 카드 속 배지처럼 흰색으로 띄웁니다. */
 .ant-card .ant-btn-variant-outlined:not(:disabled),
 .ant-card .ant-btn-color-default.ant-btn-variant-outlined:not(:disabled) {
   background: #fff;
-  border-color: #fff;
 }
 .ant-card .ant-btn-variant-outlined:not(:disabled):hover {
-  background: #fafafa;
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .ant-card .ant-card-head + .ant-card-body {
@@ -296,7 +396,6 @@ body {
 }
 .ant-card .ant-alert-info {
   background: #fff;
-  border-color: #fff;
 }
 
 .ant-statistic .ant-statistic-content {
@@ -305,10 +404,10 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* 빈 표 안내도 보조 글자색(4.5:1 이상)으로 */
+/* 빈 표 안내도 보조 글자색으로 */
 .ant-table-placeholder .ant-empty-description,
 .ant-table-placeholder {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 .ant-tag {
@@ -322,7 +421,7 @@ body {
 .admin-main .ant-typography a,
 .admin-main p a {
   text-decoration: underline;
-  text-decoration-color: rgba(23, 24, 26, 0.35);
+  text-decoration-color: rgba(var(--ink-rgb), 0.35);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.15s;
 }
@@ -334,14 +433,14 @@ body {
 }
 
 .ant-btn:not(:disabled):active {
-  scale: 0.97;
+  scale: 0.96;
 }
 .ant-btn {
   transition:
     background-color 0.16s,
     color 0.16s,
     border-color 0.16s,
-    scale 0.2s var(--ease-out);
+    scale 0.2s var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -353,10 +452,10 @@ body {
   }
   .admin-nav a:active,
   .admin-logo:active,
-  .admin-round-link:active,
-  .admin-dark-pill:active,
+  .admin-split:active,
+  .admin-round-link > .anticon,
   .ant-btn:not(:disabled):active {
-    scale: none;
+    scale: none !important;
   }
 }
 
@@ -376,7 +475,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(23, 24, 26, 0.18) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgba(var(--ink-rgb), 0.18) 1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, #000 60%, transparent 100%);
 }
@@ -414,7 +513,7 @@ body {
   overflow-x: auto;
 }
 .scroll-region:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 1.5px solid var(--ink);
   outline-offset: 2px;
 }
 .scroll-region .ant-table {

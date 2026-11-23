@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRightOutlined, ExportOutlined } from '@ant-design/icons';
+import { BookOutlined, ExportOutlined } from '@ant-design/icons';
 
 import { BladeMark } from '@snb/sword-art';
 
@@ -47,7 +47,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         본문 바로가기
       </a>
       <p className="admin-banner">
-        <span className="admin-banner__accent">Mock API</span> 포트폴리오용 가상 쇼핑몰 관리 화면
+        <span className="admin-banner__accent">Mock API</span>
+        <span>포트폴리오용 가상 쇼핑몰 관리 화면</span>
+        <span className="admin-banner__badge">데모</span>
       </p>
       <header className="admin-header">
         <Link href="/" className="admin-logo" aria-label="Sword & Blade 어드민 대시보드">
@@ -66,13 +68,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="admin-actions">
           {/* 쇼핑몰은 다른 앱(zone)이라 Next Link가 아닌 일반 링크로 이동합니다. */}
-          <a href={SITE.shopUrl} className="admin-round-link" aria-label="쇼핑몰 보기" data-tooltip="쇼핑몰 보기">
+          <a href={SITE.shopUrl} className="admin-round-link" aria-label="쇼핑몰 보기">
             <ExportOutlined aria-hidden />
+            <span className="admin-tip" aria-hidden>
+              쇼핑몰 보기
+            </span>
           </a>
-          <button type="button" className="admin-dark-pill" onClick={logout}>
-            로그아웃
-            <ArrowRightOutlined aria-hidden />
-          </button>
+          <div className="admin-split">
+            <button type="button" className="admin-split__main" onClick={logout}>
+              로그아웃
+            </button>
+            {/* Storybook은 next 라우트가 아닌 정적 파일이라 일반 링크로 엽니다. */}
+            <a href={`${SITE.basePath}/storybook/`} className="admin-split__side" aria-label="어드민 Storybook">
+              <BookOutlined aria-hidden />
+              <span className="admin-tip" aria-hidden>
+                Storybook
+              </span>
+            </a>
+          </div>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="admin-main">

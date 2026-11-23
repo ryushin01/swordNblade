@@ -140,8 +140,10 @@ docs/          문서와 스크린샷
 | Pirata One | 영어 화면의 큰 제목(h1·h2), 그 제목을 그릴 때 받음 | 400 |
 | KoPub바탕 (SIL OFL판, 줄인 파일 이름 SnbBatang) | 한글 (제목·본문) | 400 (굵은 글씨는 브라우저가 두껍게 그림) |
 | 나눔손글씨 붓 | 칼 이름의 한글 | 400 |
+| Inter | 어드민 영문·숫자 (본문) | 400·500·600 |
+| Plus Jakarta Sans | 어드민 영문·숫자 (제목·통계 숫자) | 600 |
 
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 씁니다. 화면에 쓰는 글자만 담은 파일(약 118 KB)을 첫 화면과 함께 받고, 도검 설명·이야기에만 쓰인 글자는 상세 글자 파일(약 55 KB)로 나눠 도검 상세에서만 받으며, 나머지 글자는 글자 묶음별 조각으로 나눠 페이지를 다 받은 뒤 필요한 조각만 받습니다(`pnpm --filter @snb/shop fonts`). OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
+저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. 어드민의 Inter·Plus Jakarta Sans도 같은 Fontsource 판 라틴 글자 묶음(`apps/admin/src/_app/fonts`)이고, 한글은 기기 글꼴로 그립니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 씁니다. 화면에 쓰는 글자만 담은 파일(약 118 KB)을 첫 화면과 함께 받고, 도검 설명·이야기에만 쓰인 글자는 상세 글자 파일(약 55 KB)로 나눠 도검 상세에서만 받으며, 나머지 글자는 글자 묶음별 조각으로 나눠 페이지를 다 받은 뒤 필요한 조각만 받습니다(`pnpm --filter @snb/shop fonts`). OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
 
 ## 출처
 
@@ -151,5 +153,7 @@ docs/          문서와 스크린샷
 | Pirata One 글꼴 (라틴 400, Fontsource 5.3.0) | Rodrigo Fuenzalida, Nicolas Massi | SIL OFL 1.1 (예약 이름 Pirata) | [Google Fonts](https://fonts.google.com/specimen/Pirata+One), [Fontsource](https://fontsource.org/fonts/pirata-one) |
 | KoPub바탕 글꼴 (화면·상세 글자 파일과 조각으로 줄여 SnbBatang으로 이름을 바꿈) | 문화체육관광부, 한국출판인회의 | SIL OFL 1.1 (예약 이름 KoPub Batang) | [google/fonts](https://github.com/google/fonts/tree/main/ofl/kopubbatang) |
 | Nanum Brush Script(나눔손글씨 붓) 글꼴 (쓰는 글자만 남긴 `sword-brush.woff2`) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Brush+Script) |
+| Inter 글꼴 (라틴 400·500·600, Fontsource 5.3.0, 어드민) | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Inter), [Fontsource](https://fontsource.org/fonts/inter) |
+| Plus Jakarta Sans 글꼴 (라틴 600, Fontsource 5.3.0, 어드민) | The Plus Jakarta Sans Project Authors (Tokotype) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Fontsource](https://fontsource.org/fonts/plus-jakarta-sans) |
 
 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸습니다.

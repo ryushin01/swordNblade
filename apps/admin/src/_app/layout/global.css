@@ -19,8 +19,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
   --heading-font:
-    'Plus Jakarta Sans', 'Google Sans', Inter, Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Helvetica Neue', 'Malgun Gothic', Arial, sans-serif;
+    var(--font-jakarta, 'Plus Jakarta Sans'), 'Plus Jakarta Sans', 'Google Sans', Inter, Pretendard, -apple-system,
+    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Malgun Gothic', Arial, sans-serif;
 }
 
 html,

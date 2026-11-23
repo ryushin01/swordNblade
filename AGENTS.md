@@ -26,6 +26,7 @@ packages/sword-art  도검 부조 SVG 렌더러, 칼날 로고
 - 슬라이스는 아래 층만, 공개 API(`index.ts`)로만 가져옵니다. 한 페이지에서만 쓰는 코드는 그 페이지 슬라이스에, 두 곳 이상이면 `features`·`widgets`로 올립니다. `pnpm lint`가 Steiger로 검사합니다(`fsd/typo-in-layer-name`만 끔).
 - 쇼핑몰과 어드민은 다른 앱이므로 서로 이동할 때 `next/link`가 아닌 일반 `<a>`를 씁니다. 쇼핑몰 안 이동은 `@/shared/i18n`의 `Link`·`useRouter`를 씁니다.
 - 화면 코드는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(`import type` 또는 `@snb/mocks/admin-account` 같은 하위 경로). 도검 목록이 번들에 들어가면 크기 검사(490 kB)가 실패합니다.
+- RSS 피드(`/feed.xml`, `/en/feed.xml`)는 `apps/shop/src/_app/seo`의 `changelog.ts`·`feed.ts`·`feed-route.ts`가 빌드할 때 `CHANGELOG.md`와 시드(`seedAddedIn`)로 만듭니다. CHANGELOG는 `## x.y.z - YYYY-MM-DD` 형식과 첫 문단 요약을 지키고, 도검을 더하면 CHANGELOG에도 "시드 버전 N"을 적습니다(`docs/development.md` 'RSS 피드').
 - 도검을 더하면 시드 버전을 올리고 새 id를 `seed-bundle.ts`의 `ADDED_IN`에 등록합니다. 시드 도검이 바뀌면 공유 이미지(`apps/shop/public/og/swords/<slug>.jpg`)를 `apps/shop`에서 `node scripts/generate-og.mjs http://localhost:3101 --missing`으로 만듭니다(파일이 빠지면 단위 테스트 실패).
 - 자세한 규칙: `docs/development.md`(Mock API, 서버 렌더링, SSGOI 패치, 품질 예산).
 

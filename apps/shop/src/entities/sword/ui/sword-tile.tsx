@@ -16,8 +16,8 @@ export type SwordTileData = Pick<
 >;
 
 /**
- * 석고 벽의 한 칸. 부조는 장식이고, 이름과 가격 글자가 링크 이름이 됩니다.
- * 마우스를 올리거나 초점을 받으면 따뜻한 빛이 번집니다. sword는 화면 언어로 바꾼 값을 받습니다.
+ * 진열대의 한 칸: 베이지 바탕 위 부조(장식), 아래 줄에 대문자 이름과 오른쪽 가격, 마우스를 올리면 보이는 부제.
+ * 이름·부제·가격 글자가 링크 이름이 됩니다. sword는 화면 언어로 바꾼 값을 받습니다.
  */
 export function SwordTile({
   sword,
@@ -36,37 +36,29 @@ export function SwordTile({
   const locale = useLocale() as Locale;
   const soldOut = sword.stock <= 0;
   return (
-    <Link
-      href={`/swords/${sword.slug}`}
-      className={cn(
-        'group relative flex aspect-square flex-col items-center overflow-hidden px-3 pb-3 pt-2 outline-offset-[-6px] sm:px-4 sm:pb-5',
-        'before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:transition-opacity before:duration-500',
-        'before:bg-[radial-gradient(closest-side,var(--glow)_0%,transparent_100%)]',
-        'hover:before:opacity-100 focus-visible:before:opacity-100',
-        className,
-      )}
-    >
-      <SwordRelief
-        art={sword.art}
-        // 상세 화면의 큰 부조로 날아가는 화면 전환의 출발점
-        transition={heroSource ? { side: 'exit', key: sword.slug } : undefined}
-        frame="catalog"
-        pigment={0.72}
-        className="relative min-h-0 w-full flex-1 transition-transform duration-700 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
-      />
-      <span className="relative grid justify-items-center gap-0.5 text-center">
-        <span className="font-sword text-carved text-sm sm:text-base">{sword.name}</span>
-        {locale === 'ko' ? (
-          <span lang="en" className="small-caps hidden text-xs text-ink-muted sm:block">
-            {sword.nameEn}
-          </span>
-        ) : (
-          <span className="small-caps hidden text-xs text-ink-muted sm:block">{sword.nameOriginal}</span>
-        )}
+    <Link href={`/swords/${sword.slug}`} className={cn('group grid content-start gap-3', className)}>
+      <span className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-wall-sunk px-[8%] py-[10%]">
+        <SwordRelief
+          art={sword.art}
+          // 상세 화면의 큰 부조로 날아가는 화면 전환의 출발점
+          transition={heroSource ? { side: 'exit', key: sword.slug } : undefined}
+          frame="catalog"
+          pigment={0.72}
+          className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+        />
+      </span>
+      <span className="grid gap-x-3 gap-y-1 text-[0.8125rem] leading-snug sm:grid-cols-[minmax(0,1fr)_auto]">
+        <span className="truncate font-medium uppercase sm:col-start-1 sm:row-start-1">{sword.name}</span>
+        <span
+          lang={locale === 'ko' ? 'en' : undefined}
+          className="truncate text-[0.6875rem] text-ink-muted uppercase transition-opacity sm:col-span-2 sm:row-start-2 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+        >
+          {locale === 'ko' ? sword.nameEn : sword.nameOriginal}
+        </span>
         {soldOut ? (
-          <span className="text-sm text-ink">{t('soldOut')}</span>
+          <span className="sm:col-start-2 sm:row-start-1 sm:text-right">{t('soldOut')}</span>
         ) : (
-          <SwordPrice sword={sword} className="justify-center text-sm text-ink" />
+          <SwordPrice sword={sword} className="sm:col-start-2 sm:row-start-1 sm:justify-end" />
         )}
       </span>
     </Link>

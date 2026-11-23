@@ -2,7 +2,7 @@ import { cn } from '@/shared/lib/utils';
 
 import type { ElementType, ReactNode } from 'react';
 
-/** 양옆에 선과 점을 둔 작은 제목: ── • 공방에서 • ── */
+/** 구역 작은 제목: 위에 가는 선을 두고 왼쪽에 대문자로 적습니다(예전 이름 그대로). */
 export function OrnamentHeading({
   as: Tag = 'h2',
   children,
@@ -15,12 +15,11 @@ export function OrnamentHeading({
   id?: string;
 }) {
   return (
-    <Tag id={id} className={cn('flex items-center gap-3 text-sm text-accent small-caps', className)}>
-      <span aria-hidden="true" className="h-px flex-1 bg-line" />
-      <span aria-hidden="true" className="size-1 rounded-full bg-accent" />
-      <span className="whitespace-nowrap">{children}</span>
-      <span aria-hidden="true" className="size-1 rounded-full bg-accent" />
-      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+    <Tag
+      id={id}
+      className={cn('border-t border-line pt-4 text-[0.8125rem] font-medium text-ink small-caps', className)}
+    >
+      {children}
     </Tag>
   );
 }

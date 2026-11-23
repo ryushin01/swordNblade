@@ -32,11 +32,11 @@ export function LocaleLinks({ query = {}, className }: { query?: Record<string, 
 
   return (
     <nav aria-label={t('languageNav')} className={className}>
-      <ul className="flex items-center text-sm small-caps">
+      <ul className="flex items-center text-[0.8125rem] small-caps">
         {routing.locales.map((value, index) => (
           <li key={value} className="flex items-center">
             {index > 0 ? (
-              <span aria-hidden="true" className="px-0.5 text-ink-muted">
+              <span aria-hidden="true" className="px-0.5 opacity-70">
                 ·
               </span>
             ) : null}
@@ -46,8 +46,8 @@ export function LocaleLinks({ query = {}, className }: { query?: Record<string, 
               hrefLang={value}
               aria-current={value === locale ? 'true' : undefined}
               className={cn(
-                'inline-flex min-h-11 items-center px-1.5 text-ink-muted hover:text-ink sm:px-2',
-                value === locale && 'text-ink underline decoration-accent decoration-1 underline-offset-8',
+                'inline-flex min-h-11 items-center px-1.5 text-current opacity-70 hover:opacity-100 sm:px-2',
+                value === locale && 'underline decoration-1 underline-offset-8 opacity-100',
               )}
             >
               {value === 'ko' ? t('korean') : t('english')}

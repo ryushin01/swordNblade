@@ -21,7 +21,8 @@ test('영어 화면: /en에서 영어로 보이고 lang이 en이다', async ({ p
 
 test('언어 전환: 주소와 검색 조건을 그대로 두고 언어만 바꾼다', async ({ page }) => {
   await page.goto('/?category=legend');
-  const languages = page.getByRole('navigation', { name: '언어' });
+  // 좁은 화면 머리글에는 언어 링크가 없으므로 모든 화면에 있는 바닥글의 것을 씁니다.
+  const languages = page.getByRole('navigation', { name: '언어' }).last();
   await expect(languages.getByRole('link', { name: '한국어' })).toHaveAttribute('aria-current', 'true');
   // 서버 HTML의 링크는 검색 조건 없이 언어만 바꾸고, hydrate 뒤에 검색 조건이 붙습니다.
   const english = languages.getByRole('link', { name: 'English' });
@@ -31,7 +32,7 @@ test('언어 전환: 주소와 검색 조건을 그대로 두고 언어만 바�
   await waitForPageTransition(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Myth & Legend' })).toBeVisible();
 
-  const korean = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: '한국어' });
+  const korean = page.getByRole('navigation', { name: 'Language' }).last().getByRole('link', { name: '한국어' });
   await expect(korean).toHaveAttribute('href', /category=legend/);
   await korean.click();
   await expect(page).toHaveURL(/\/\?category=legend$/);

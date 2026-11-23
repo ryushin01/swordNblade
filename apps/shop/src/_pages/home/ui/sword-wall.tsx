@@ -19,8 +19,8 @@ import { Pagination } from './pagination';
 
 import type { Locale, SwordCategory, SwordKind } from '@snb/domain';
 
-const GRID = 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4';
-const CELL = 'border-b border-r border-line';
+const GRID =
+  'mx-auto grid max-w-[90rem] grid-cols-2 gap-x-4 gap-y-8 px-4 sm:gap-x-9 sm:gap-y-12 sm:px-9 md:grid-cols-3 xl:grid-cols-4';
 
 /** 벽에 보여 줄 한 쪽 */
 export interface WallView {
@@ -32,7 +32,7 @@ export interface WallView {
   to: number;
 }
 
-/** 석고 벽처럼 정사각 칸을 이어 붙인 상품 목록 */
+/** 진열대처럼 칸 사이를 띄운 상품 목록(넓은 화면 4열) */
 interface SwordWallProps {
   category?: SwordCategory;
   q: string;
@@ -76,10 +76,10 @@ export function SwordWall({ category, q, sort, kind, sale, page, initialView, la
 
   if (!shown) {
     return (
-      <div role="status" aria-busy="true" className={`${GRID} border-l border-t border-line`}>
+      <div role="status" aria-busy="true" className={GRID}>
         <p className="sr-only">{t('loading')}</p>
         {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className={`${CELL} aspect-square animate-pulse bg-wall-sunk/40`} />
+          <div key={index} className="aspect-[4/5] animate-pulse bg-wall-sunk/60" />
         ))}
       </div>
     );
@@ -102,14 +102,14 @@ export function SwordWall({ category, q, sort, kind, sale, page, initialView, la
     <>
       {/* 최신 값을 못 받아 서버가 그린 목록을 보여 주는 중이면 알리고 다시 받을 수 있게 합니다. */}
       {isError && !data ? (
-        <div role="alert" className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-3 px-4 pb-3 text-sm sm:px-8">
+        <div role="alert" className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-3 px-4 pb-3 text-sm sm:px-9">
           <p>{t('loadError')}</p>
           <Button variant="outline" className="min-h-11 rounded-sm" onClick={() => void refetch()}>
             {t('retry')}
           </Button>
         </div>
       ) : null}
-      <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-4 px-4 pb-3 text-sm text-ink-muted sm:px-8">
+      <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-4 px-4 pb-4 text-[0.8125rem] text-ink-muted sm:px-9">
         <p role="status">
           {status}
           {q ? (
@@ -122,10 +122,10 @@ export function SwordWall({ category, q, sort, kind, sale, page, initialView, la
           ) : null}
         </p>
         <span className="flex flex-wrap gap-x-4">
-          <Link href="/timeline" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          <Link href="/timeline" className="inline-flex min-h-11 items-center uppercase hover:text-ink">
             {compare('timelineLink')}
           </Link>
-          <Link href="/compare" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          <Link href="/compare" className="inline-flex min-h-11 items-center uppercase hover:text-ink">
             {compare('navLink')}
           </Link>
         </span>
@@ -135,9 +135,9 @@ export function SwordWall({ category, q, sort, kind, sale, page, initialView, la
           {q ? t('emptyQuery', { q }) : sale ? t('emptySale') : t('emptyCategory')}
         </p>
       ) : (
-        <ul aria-labelledby={labelledBy} className={`${GRID} border-l border-t border-line`}>
+        <ul aria-labelledby={labelledBy} className={GRID}>
           {shown.items.map((sword) => (
-            <li key={sword.id} className={CELL}>
+            <li key={sword.id}>
               <SwordTile sword={sword} />
             </li>
           ))}

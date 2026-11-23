@@ -1,0 +1,305 @@
+{
+  "accessors": [
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 916,
+      "max": [0.8955699801445007, 0.20749999582767487, 2.6890900135040283],
+      "min": [-1.366729974746704, -0.2815900146961212, -6.380929946899414],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 10992,
+      "componentType": 5126,
+      "count": 916,
+      "max": [1.0, 1.0, 1.0],
+      "min": [-1.0, -1.0, -1.0],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 2724,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 21984,
+      "componentType": 5126,
+      "count": 68,
+      "max": [-0.06428000330924988, 0.12726999819278717, 2.6112101078033447],
+      "min": [-0.4069499969482422, -0.19812999665737152, 2.268549919128418],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 22800,
+      "componentType": 5126,
+      "count": 68,
+      "max": [9.999999747378752e-6, 1.0, 9.999999747378752e-6],
+      "min": [0.0, -1.0, 0.0],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 10896,
+      "componentType": 5125,
+      "count": 180,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 23616,
+      "componentType": 5126,
+      "count": 131,
+      "max": [0.053610000759363174, 0.028440000489354134, -0.353769987821579],
+      "min": [-0.5235599875450134, -0.10244999825954437, -6.380929946899414],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 25188,
+      "componentType": 5126,
+      "count": 131,
+      "max": [0.9999923706054688, 1.0, 0.0],
+      "min": [-0.9999923706054688, -1.0, -0.9474785327911377],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 11616,
+      "componentType": 5125,
+      "count": 201,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 26760,
+      "componentType": 5126,
+      "count": 1017,
+      "max": [3.9540300369262695, 0.24219000339508057, 1.9075499773025513],
+      "min": [-3.9552500247955322, -0.24690000712871552, -7.167200088500977],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 38964,
+      "componentType": 5126,
+      "count": 1017,
+      "max": [1.0, 1.0, 1.0],
+      "min": [-1.0, -1.0, -1.0],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 12420,
+      "componentType": 5125,
+      "count": 2565,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "MushyRoom (https://sketchfab.com/Stabtato)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/excalibur-5723ed4ae90943c6822b73fe8c3995fe",
+      "title": "Excalibur"
+    },
+    "generator": "Sketchfab-12.67.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 22680,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 51168,
+      "byteOffset": 22680,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 73848,
+      "uri": "excalibur.bin"
+    }
+  ],
+  "extensionsRequired": ["KHR_materials_pbrSpecularGlossiness"],
+  "extensionsUsed": ["KHR_materials_pbrSpecularGlossiness"],
+  "materials": [
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [0.0955973386764526, 0.1, 0.052099561691284116],
+      "extensions": {
+        "KHR_materials_pbrSpecularGlossiness": {
+          "diffuseFactor": [0.0, 0.0, 0.0, 0.15],
+          "glossinessFactor": 0.4,
+          "specularFactor": [1.0, 1.0, 1.0]
+        }
+      },
+      "name": "Material.009"
+    },
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_pbrSpecularGlossiness": {
+          "diffuseFactor": [0.0, 0.0, 0.0, 1.0],
+          "glossinessFactor": 0.7999999970197678,
+          "specularFactor": [0.896269381046295, 0.806952357292175, 0.27889430522918696]
+        }
+      },
+      "name": "Material"
+    },
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_pbrSpecularGlossiness": {
+          "diffuseFactor": [0.0, 0.0, 0.0, 1.0],
+          "glossinessFactor": 0.7999999970197678,
+          "specularFactor": [0.09530746936798094, 0.0666259378194809, 0.03560131788253784]
+        }
+      },
+      "name": "Material.007"
+    },
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_pbrSpecularGlossiness": {
+          "diffuseFactor": [0.0, 0.0, 0.0, 1.0],
+          "glossinessFactor": 0.7999999970197678,
+          "specularFactor": [0.904661238193512, 0.84687340259552, 0.4969330132007599]
+        }
+      },
+      "name": "Material.008"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cube.001_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0
+          },
+          "indices": 2,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Cube.001_1",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 4,
+            "POSITION": 3
+          },
+          "indices": 5,
+          "material": 2,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Cube.001_2",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 7,
+            "POSITION": 6
+          },
+          "indices": 8,
+          "material": 3,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Cube.000_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 10,
+            "POSITION": 9
+          },
+          "indices": 11,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [1],
+      "matrix": [
+        1.0, 0.0, 0.0, 0.0, 0.0, 2.220446049250313e-16, -1.0, 0.0, 0.0, 1.0, 2.220446049250313e-16, 0.0, 0.0, 0.0, 0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [2, 6, 8],
+      "name": "Root"
+    },
+    {
+      "children": [3, 4, 5],
+      "matrix": [
+        1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.2674600000000003, -0.09640000000000003, 4.41368,
+        1.0
+      ],
+      "name": "Cube.001"
+    },
+    {
+      "mesh": 0,
+      "name": "Cube.001_0"
+    },
+    {
+      "mesh": 1,
+      "name": "Cube.001_1"
+    },
+    {
+      "mesh": 2,
+      "name": "Cube.001_2"
+    },
+    {
+      "children": [7],
+      "matrix": [
+        1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.90789, -0.16312000000000001, 3.47778, 1.0
+      ],
+      "name": "Point"
+    },
+    {
+      "name": "Point"
+    },
+    {
+      "children": [9],
+      "matrix": [
+        1.8680400000000001, 0.0, 0.0, 0.0, 0.0, 1.8680400000000001, 0.0, 0.0, 0.0, 0.0, 1.8680400000000001, 0.0,
+        2.0321599999999997, -0.13109, 5.4930200000000005, 1.0
+      ],
+      "name": "Cube.000"
+    },
+    {
+      "mesh": 3,
+      "name": "Cube.000_0"
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [0]
+    }
+  ]
+}

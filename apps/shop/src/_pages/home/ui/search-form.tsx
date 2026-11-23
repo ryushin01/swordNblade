@@ -29,11 +29,12 @@ export function SearchForm({ category, q, sort, kind, sale }: SearchFormProps) {
       action={getPathname({ href: '/', locale })}
       role="search"
       aria-label={t('searchLabel')}
-      className="mx-auto flex max-w-[90rem] flex-wrap items-end gap-3 px-4 pb-6 sm:px-8"
+      id="search"
+      className="mx-auto flex max-w-[90rem] scroll-mt-28 flex-wrap items-end gap-3 px-4 pb-8 sm:px-9"
     >
       {category ? <input type="hidden" name="category" value={category} /> : null}
       <div className="grid min-w-0 flex-1 basis-56 gap-1.5">
-        <label htmlFor="sword-q" className="text-sm">
+        <label htmlFor="sword-q" className="text-[0.8125rem]">
           {t('queryLabel')}
         </label>
         <input
@@ -43,11 +44,11 @@ export function SearchForm({ category, q, sort, kind, sale }: SearchFormProps) {
           defaultValue={q}
           placeholder={t('queryPlaceholder')}
           autoComplete="off"
-          className="h-11 rounded-sm border border-input bg-wall-raised px-3 text-base placeholder:text-ink-muted"
+          className="h-11 border border-input bg-wall px-3 text-base placeholder:text-ink-muted"
         />
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="sword-kind" className="text-sm">
+        <label htmlFor="sword-kind" className="text-[0.8125rem]">
           {t('kindLabel')}
         </label>
         <select id="sword-kind" name="kind" defaultValue={kind ?? ''} className={selectClassName}>
@@ -60,7 +61,7 @@ export function SearchForm({ category, q, sort, kind, sale }: SearchFormProps) {
         </select>
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="sword-sort" className="text-sm">
+        <label htmlFor="sword-sort" className="text-[0.8125rem]">
           {t('sortLabel')}
         </label>
         <select id="sword-sort" name="sort" defaultValue={sort} className={selectClassName}>
@@ -80,11 +81,14 @@ export function SearchForm({ category, q, sort, kind, sale }: SearchFormProps) {
           defaultChecked={sale}
           className="size-5 shrink-0 accent-ink"
         />
-        <label htmlFor="sword-sale" className="text-sm">
+        <label htmlFor="sword-sale" className="text-[0.8125rem]">
           {t('saleOnly')}
         </label>
       </div>
-      <button type="submit" className="h-11 rounded-sm bg-ink px-6 text-primary-foreground small-caps hover:bg-ink/90">
+      <button
+        type="submit"
+        className="h-11 bg-ink px-8 text-[0.8125rem] text-primary-foreground uppercase hover:bg-ink/85"
+      >
         {t('submit')}
       </button>
     </Form>

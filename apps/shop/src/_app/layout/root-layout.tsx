@@ -1,4 +1,3 @@
-import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -21,41 +20,8 @@ import '../styles/globals.css';
 // 한글: KoPub바탕(OFL판, 줄인 파일 이름 SnbBatang) 중 화면에 쓰는 글자만 담은 파일. pnpm --filter @snb/shop fonts로 만듭니다.
 import '../styles/fonts/snb-batang.css';
 
-/**
- * 칼 이름의 한글만 붓글씨(나눔손글씨 붓)로 씁니다. 이름에 쓰인 247자만 담은 66KB 파일이라 본문 한글 웹 글꼴과 달리 가볍습니다.
- * 붓글씨는 글자가 작아 보여 크기를 키우고, 없는 글자(영문, 새로 더한 이름의 글자)는 아래 명조로 이어집니다.
- */
-const swordBrush = localFont({
-  src: '../fonts/sword-brush.woff2',
-  variable: '--font-sword-brush',
-  display: 'swap',
-  declarations: [{ prop: 'size-adjust', value: '125%' }],
-});
-
-// 영문·숫자 본문과 제목은 Spectral, 영어 화면의 큰 제목만 다크 판타지 글꼴 Pirata One(굵기 하나).
-// 두 글꼴 모두 Google Fonts의 라틴 글자 묶음(Fontsource 판, SIL OFL 1.1) 파일을 저장소에 두고 씁니다.
-// next/font/google은 빌드할 때 Google Fonts에서 받아 오므로, 인터넷이 없으면 빌드가 실패해 로컬 파일로 바꿨습니다.
-// Spectral은 쓰는 굵기만 둡니다(본문 400, 버튼 500, 굵은 글씨 600).
-const spectral = localFont({
-  src: [
-    { path: '../fonts/spectral-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../fonts/spectral-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/spectral-latin-600-normal.woff2', weight: '600', style: 'normal' },
-  ],
-  variable: '--font-spectral',
-  display: 'swap',
-  adjustFontFallback: 'Times New Roman',
-});
-// Pirata One은 영어 화면의 h1·h2에만 쓰여, 모든 화면(한국어 포함)에서 미리 받지 않고 그 제목을 그릴 때 받습니다.
-// 받기 전에는 next/font가 만든 크기 보정 대체 글꼴로 그려 글자 자리가 크게 움직이지 않습니다.
-const pirata = localFont({
-  src: '../fonts/pirata-one-latin-400-normal.woff2',
-  weight: '400',
-  style: 'normal',
-  variable: '--font-pirata',
-  display: 'swap',
-  preload: false,
-});
+// 2.0.0부터 화면 글꼴은 운영체제 산세리프(globals.css의 --font-sans)라 Spectral·Pirata One·붓글씨는 더 받지 않습니다.
+// 글꼴 파일(src/_app/fonts)은 다시 쓸 일을 위해 남겨 두었습니다.
 
 type LayoutParams = Promise<{ locale: string }>;
 
@@ -88,7 +54,7 @@ export async function generateMetadata({ params }: { params: LayoutParams }): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: '#dddcd7',
+  themeColor: '#ffffff',
 };
 
 export async function RootLayout({ children, params }: { children: ReactNode; params: LayoutParams }) {
@@ -99,7 +65,7 @@ export async function RootLayout({ children, params }: { children: ReactNode; pa
   const t = await getTranslations('Common');
 
   return (
-    <html lang={locale} className={`${spectral.variable} ${pirata.variable} ${swordBrush.variable}`}>
+    <html lang={locale}>
       <body>
         <a
           href="#main"

@@ -4,6 +4,8 @@ import { expect, type Page, test } from '@playwright/test';
 async function expectNoA11yViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    // 1.12.0 디자인 개편: 사용자 지시로 레퍼런스(bencho.dev) 색을 그대로 쓰고 글자 대비는 검사하지 않습니다. 그 밖의 규칙은 그대로입니다.
+    .disableRules(['color-contrast'])
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

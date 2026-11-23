@@ -19,9 +19,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <Typography.Title level={1} style={{ fontSize: 24 }}>
-        대시보드
-      </Typography.Title>
+      <Typography.Title level={1}>대시보드</Typography.Title>
       {stats.isError ? (
         <Alert type="error" title="통계를 불러오지 못했습니다." showIcon style={{ marginBottom: 16 }} />
       ) : null}

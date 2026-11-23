@@ -1,6 +1,39 @@
+/*
+ * 어드민 겉모습: 레퍼런스(bencho.dev)에서 getComputedStyle로 읽은 색·간격·모션 값을 그대로 씁니다.
+ * 색·둥글기 같은 Ant Design 값은 shared/config/theme.ts에 있고, 여기에는 셸(머리띠·메뉴)과 공통 손질만 둡니다.
+ */
+:root {
+  --ink-rgb: 23, 24, 26;
+  --ink: #17181a;
+  --ink-2: #3c3b37;
+  --ink-3: #5c5b56;
+  --ink-4: #6f6e68;
+  --ink-5: #85847e;
+  --bg: #fff;
+  --on-ink: #fff;
+  --slab: #17181a;
+  --surface: #f7f7f6;
+  --surface-2: #f1f1f0;
+  --rule: #17181a29;
+  --wash: 0.06;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
+  --heading-font:
+    var(--font-jakarta, 'Plus Jakarta Sans'), 'Plus Jakarta Sans', 'Google Sans', Inter, Pretendard, -apple-system,
+    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Malgun Gothic', Arial, sans-serif;
+}
+
 html,
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .skip-link {
@@ -9,19 +42,443 @@ body {
   top: 8px;
   z-index: 1000;
   padding: 8px 16px;
-  background: #000;
-  color: #fff;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
 }
 .skip-link:focus {
   left: 8px;
 }
 
+/* ─── 셸 ─── */
+.admin-shell {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+/* 머리띠 아래 양쪽에 옅게 퍼지는 점 무늬(장식) */
+.admin-shell::before {
+  content: '';
+  position: absolute;
+  inset: 36px 0 auto;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(var(--ink-rgb), 0.16) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image:
+    radial-gradient(ellipse 22% 60% at 0% 40%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 22% 60% at 100% 30%, #000 0%, transparent 100%);
+}
+
+/* 맨 위 검은 띠: 레퍼런스 안내 띠와 같은 바탕·글자 불투명도·그라디언트 */
+.admin-banner {
+  margin: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: rgb(11, 11, 12);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.admin-banner__accent {
+  font-weight: 500;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    rgb(212, 202, 255),
+    rgb(157, 132, 255),
+    rgb(122, 92, 255),
+    rgb(182, 164, 255),
+    rgb(140, 112, 255)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.admin-banner__accent + span {
+  color: rgb(255, 255, 255);
+}
+.admin-banner__badge {
+  padding: 3px 6px;
+  border-radius: 7px;
+  box-shadow: rgba(255, 255, 255, 0.22) 0 0 0 1px inset;
+  color: rgb(255, 255, 255);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: -0.24px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 4px 20px;
+}
+
+.admin-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  flex: none;
+  transition: scale 0.2s var(--ease);
+}
+.admin-logo:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+.admin-logo:active {
+  scale: 0.96;
+}
 .admin-mark {
   width: 24px;
   height: 24px;
-  --mark-groove: #fff;
+  --mark-groove: var(--ink);
 }
 
+.admin-nav {
+  flex: 1;
+  min-width: 0;
+}
+.admin-nav ul {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 레퍼런스 메뉴 링크 값 그대로(color-mix ink 58%, 흰 바탕 4.41:1). 사용자 지시로 이 개편에서는 글자 대비를 맞추지 않습니다. */
+.admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--ink) 58%, var(--bg));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    scale 0.12s;
+}
+.admin-nav a:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.admin-nav a:active {
+  scale: 0.985;
+}
+.admin-nav a[aria-current='page'] {
+  color: var(--ink);
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* 둥근 아이콘 링크: 바탕 원이 0.86배에서 커지며 나타나고 아이콘이 살짝 커집니다. */
+.admin-round-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink-3);
+  font-size: 15px;
+  transition: color 0.16s;
+}
+.admin-round-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(var(--ink-rgb), 0.08);
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.86;
+  transition:
+    opacity 0.15s,
+    scale 0.26s var(--ease-pop);
+}
+.admin-round-link:hover,
+.admin-round-link:focus-visible {
+  color: var(--ink);
+}
+.admin-round-link:hover::before,
+.admin-round-link:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+.admin-round-link:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+.admin-round-link > .anticon {
+  position: relative;
+  transition: scale 0.26s var(--ease-pop);
+}
+.admin-round-link:hover > .anticon {
+  scale: 1.04;
+}
+.admin-round-link:active > .anticon {
+  transition-duration: 90ms;
+  scale: 0.96;
+}
+
+/* 말풍선: 레퍼런스 .bench-tip 값(0.42초 뒤에 나타남). 이름은 aria-label이 이미 알리므로 읽지 않게 숨깁니다. */
+.admin-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 30;
+  max-width: 116px;
+  padding: 5px 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--slab);
+  color: var(--on-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -4px;
+  transition:
+    opacity 0.12s 40ms,
+    translate 0.2s var(--ease) 40ms;
+}
+:is(.admin-round-link, .admin-split__side):is(:hover, :focus-visible) .admin-tip {
+  opacity: 1;
+  translate: -50%;
+  transition-delay: 0.42s;
+}
+
+/* 검은 나뉜 알약: 왼쪽 글자 버튼, 오른쪽 아이콘 링크, 사이에 22% 흰 선 */
+.admin-split {
+  display: flex;
+  align-items: stretch;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: scale 0.2s cubic-bezier(0.28, 1.4, 0.36, 1);
+}
+.admin-split:active {
+  scale: 0.98;
+}
+.admin-split__main,
+.admin-split__side {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--on-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.admin-split__main {
+  padding: 0 12px 0 16px;
+  border-radius: 999px 0 0 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.084px;
+}
+.admin-split__side {
+  padding: 0 12px 0 9px;
+  border-radius: 0 999px 999px 0;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-ink) 22%, transparent);
+  font-size: 14px;
+}
+.admin-split__main:hover,
+.admin-split__side:hover {
+  color: var(--on-ink);
+  background: color-mix(in srgb, var(--on-ink) 12%, transparent);
+}
+.admin-split__main:focus-visible,
+.admin-split__side:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+
+.admin-main {
+  padding: 40px 20px 64px;
+  outline: none;
+}
+
+/* 좁은 화면: 메뉴를 둘째 줄로 내리고 옆으로 밀어 봅니다. */
+@media (max-width: 899px) {
+  .admin-header {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 12px 16px 8px;
+  }
+  .admin-actions {
+    margin-left: auto;
+  }
+  .admin-nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 12px;
+    scrollbar-width: none;
+  }
+  .admin-main {
+    padding: 24px 16px 48px;
+  }
+}
+
+/* ─── 페이지 공통 ─── */
+.admin-main h1.ant-typography,
+.admin-login h1.ant-typography {
+  font-family: var(--heading-font);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
+}
+
+.admin-main .ant-card-head-title h2,
+.admin-main .ant-card-head-title {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ant-card {
+  transition: background-color 0.2s;
+}
+.admin-main .ant-card .ant-card-head {
+  border-bottom: 0;
+}
+/* 옅은 판 위의 기본 버튼은 레퍼런스 카드 속 배지처럼 흰색으로 띄웁니다. */
+.ant-card .ant-btn-variant-outlined:not(:disabled),
+.ant-card .ant-btn-color-default.ant-btn-variant-outlined:not(:disabled) {
+  background: #fff;
+}
+.ant-card .ant-btn-variant-outlined:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ant-card .ant-card-head + .ant-card-body {
+  padding-top: 4px;
+}
+.ant-card .ant-alert-info {
+  background: #fff;
+}
+
+.ant-statistic .ant-statistic-content {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ant-tag {
+  border-radius: 999px;
+  padding-inline: 10px;
+}
+
+/* 링크는 글자색이 본문과 같아 밑줄로 구분합니다. */
+.admin-main .ant-table a,
+.admin-main .ant-card-extra a,
+.admin-main .ant-typography a,
+.admin-main p a {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--ink-rgb), 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.admin-main .ant-table a:hover,
+.admin-main .ant-card-extra a:hover,
+.admin-main .ant-typography a:hover,
+.admin-main p a:hover {
+  text-decoration-color: currentColor;
+}
+
+.ant-btn:not(:disabled):active {
+  scale: 0.96;
+}
+.ant-btn {
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    scale 0.2s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .admin-nav a:active,
+  .admin-logo:active,
+  .admin-split:active,
+  .admin-round-link > .anticon,
+  .ant-btn:not(:disabled):active {
+    scale: none !important;
+  }
+}
+
+/* ─── 로그인 ─── */
+.admin-login {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.admin-login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(var(--ink-rgb), 0.18) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, #000 60%, transparent 100%);
+}
+.admin-login .ant-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ─── 기존 손질 ─── */
 .admin-thumb {
   width: 56px;
   height: 56px;
@@ -50,7 +507,7 @@ body {
   overflow-x: auto;
 }
 .scroll-region:focus-visible {
-  outline: 2px solid #0958d9;
+  outline: 1.5px solid var(--ink);
   outline-offset: 2px;
 }
 .scroll-region .ant-table {

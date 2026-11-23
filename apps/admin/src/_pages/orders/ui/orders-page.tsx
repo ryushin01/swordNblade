@@ -16,9 +16,7 @@ export function OrdersPage() {
 
   return (
     <>
-      <Typography.Title level={1} style={{ fontSize: 24 }}>
-        주문
-      </Typography.Title>
+      <Typography.Title level={1}>주문</Typography.Title>
       <ScrollRegion label="주문 목록 표">
         <Table<Order>
           rowKey="id"

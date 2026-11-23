@@ -64,7 +64,7 @@ export function ProductsPage() {
   return (
     <>
       <Flex justify="space-between" align="center" wrap gap={12} style={{ marginBottom: 16 }}>
-        <Typography.Title level={1} style={{ fontSize: 24, margin: 0 }}>
+        <Typography.Title level={1} style={{ margin: 0 }}>
           상품
         </Typography.Title>
         {/* href를 주면 antd Button이 a 요소로 렌더됩니다(버튼 안에 링크를 넣지 않음). */}

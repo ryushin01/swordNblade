@@ -39,7 +39,7 @@ export function ImagesField() {
                       alt=""
                       width={96}
                       height={96}
-                      style={{ objectFit: 'cover', borderRadius: 4, border: '1px solid #f0f0f0' }}
+                      style={{ objectFit: 'cover', borderRadius: 12 }}
                     />
                   )}
                 </Form.Item>

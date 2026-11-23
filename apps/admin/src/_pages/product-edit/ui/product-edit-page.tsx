@@ -11,9 +11,7 @@ function Heading({ title }: { title: string }) {
   return (
     <>
       <Breadcrumb items={[{ title: <Link href="/products">상품</Link> }, { title }]} style={{ marginBottom: 8 }} />
-      <Typography.Title level={1} style={{ fontSize: 24 }}>
-        {title}
-      </Typography.Title>
+      <Typography.Title level={1}>{title}</Typography.Title>
     </>
   );
 }

@@ -9,24 +9,15 @@ import { renderWithProviders } from '@/shared/lib/test';
 import { CancelOrder } from './cancel-order';
 
 const { server, db } = createMockServer();
-let restoreFetch: () => void = () => {};
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
-  // jsdom의 fetch는 상대 경로를 해석하지 못하므로, MSW가 감싼 fetch 앞에 기준 주소를 붙입니다.
-  const mockedFetch = globalThis.fetch;
-  globalThis.fetch = (input, init) =>
-    mockedFetch(typeof input === 'string' && input.startsWith('/') ? `http://localhost${input}` : input, init);
-  restoreFetch = () => {
-    globalThis.fetch = mockedFetch;
-  };
 });
 afterEach(() => {
   server.resetHandlers();
   db.reset();
 });
 afterAll(() => {
-  restoreFetch();
   server.close();
 });
 

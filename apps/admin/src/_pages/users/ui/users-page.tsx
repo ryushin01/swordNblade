@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Table, Typography } from 'antd';
 import dayjs from 'dayjs';
 
-import { apiFetch } from '@/shared/api';
+import { api } from '@/shared/api';
 import { ScrollRegion } from '@/shared/ui';
 
 import type { AdminUser } from '@snb/mocks';
@@ -12,7 +12,7 @@ import type { AdminUser } from '@snb/mocks';
 export function UsersPage() {
   const { data, isPending } = useQuery({
     queryKey: ['users'],
-    queryFn: () => apiFetch<AdminUser[]>('/api/users'),
+    queryFn: () => api.getUsers(),
   });
 
   return (

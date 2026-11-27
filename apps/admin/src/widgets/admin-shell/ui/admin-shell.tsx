@@ -7,7 +7,7 @@ import { BookOutlined, ExportOutlined } from '@ant-design/icons';
 
 import { BladeMark } from '@snb/sword-art';
 
-import { apiFetch } from '@/shared/api';
+import { api } from '@/shared/api';
 import { SITE } from '@/shared/config';
 import { getAdminToken, setAdminToken, subscribeAdminToken } from '@/shared/lib';
 
@@ -38,7 +38,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (!token) return null;
 
   const logout = () => {
-    void apiFetch<void>('/api/admin/logout', { method: 'POST' }).finally(() => setAdminToken(null));
+    void api.adminLogout(undefined).finally(() => setAdminToken(null));
   };
 
   return (

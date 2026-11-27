@@ -3,7 +3,7 @@
 import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiRequestError } from './client';
+import { ApiRequestError } from '@snb/api';
 
 /**
  * 저장 요청 공통 훅. 보낼 데이터를 mutate(data)로 직접 넘기고,

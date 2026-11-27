@@ -4,10 +4,9 @@ import { useEffect, useRef } from 'react';
 
 import { useMe, useSessionHydrated, useSessionStore } from '@/entities/session';
 import { useWishlistHydrated, useWishlistStore } from '@/entities/wishlist';
-import { apiFetch } from '@/shared/api';
+import { api } from '@/shared/api';
 
-const saveWishlist = (ids: string[]) =>
-  apiFetch<string[]>('/api/me/wishlist', { method: 'PUT', body: JSON.stringify(ids) });
+const saveWishlist = (ids: string[]) => api.saveWishlist(ids);
 
 /**
  * 로그인하면 이 브라우저의 찜과 계정의 찜을 합치고, 그 뒤로 바뀌는 찜을 계정에 저장합니다.
@@ -29,7 +28,8 @@ export function WishlistSync() {
   useEffect(() => {
     if (!wishlistReady || !userId || syncedUser.current === userId) return;
     let stale = false;
-    void apiFetch<string[]>('/api/me/wishlist')
+    void api
+      .getWishlist()
       .then(async (remote) => {
         if (stale) return;
         const merged = [...new Set([...remote, ...useWishlistStore.getState().ids])];

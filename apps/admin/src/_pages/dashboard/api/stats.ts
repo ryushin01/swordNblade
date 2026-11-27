@@ -2,8 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { apiFetch } from '@/shared/api';
+import { api } from '@/shared/api';
 
-import type { DashboardStats } from '@snb/mocks';
-
-export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: () => apiFetch<DashboardStats>('/api/stats') });
+export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: () => api.getStats() });

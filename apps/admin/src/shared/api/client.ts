@@ -1,21 +1,19 @@
+import { createApiClient } from '@snb/api';
+
 import { SITE } from '../config';
 import { getAdminToken, setAdminToken } from '../lib/admin-session';
 
-import type { ApiError } from '@snb/mocks';
-
-export class ApiRequestError extends Error {
-  readonly status: number;
-  readonly fields: Record<string, string>;
-
-  constructor(status: number, body: Partial<ApiError>) {
-    super(body.message ?? '요청을 처리하지 못했습니다.');
-    this.name = 'ApiRequestError';
-    this.status = status;
-    this.fields = body.fields ?? {};
-  }
-}
-
 let mockReady: Promise<unknown> | null = null;
+
+/**
+ * Mock API 계약(@snb/api)을 따르는 Zodios 클라이언트(api)와 그 axios 인스턴스(http).
+ * 토큰을 보냈는데 401이면(Mock 데이터를 지운 경우 등) 토큰을 지워 로그인 화면으로 돌려보냅니다.
+ */
+export const { api, http } = createApiClient({
+  prepare: ensureMockApi,
+  getToken: getAdminToken,
+  onUnauthorized: () => setAdminToken(null),
+});
 
 /**
  * 쇼핑몰 주소의 /admin에서 열렸으면 쇼핑몰과 같은 워커(/mockServiceWorker.js)를 함께 씁니다.
@@ -24,10 +22,10 @@ let mockReady: Promise<unknown> | null = null;
 async function findServiceWorker(): Promise<{ serviceWorkerUrl: string; serviceWorkerScope?: string }> {
   const shared = '/mockServiceWorker.js';
   try {
-    const response = await fetch(shared, { method: 'HEAD' });
-    if (response.ok) return { serviceWorkerUrl: shared };
+    await http.head(shared);
+    return { serviceWorkerUrl: shared };
   } catch {
-    // 네트워크 오류면 아래 경로를 씁니다.
+    // 응답이 실패(404 등)했거나 네트워크 오류면 아래 경로를 씁니다.
   }
   // 범위를 /admin으로 넓혀 끝 슬래시 없는 /admin(대시보드)도 맡게 합니다(Service-Worker-Allowed 헤더 필요).
   return { serviceWorkerUrl: `${SITE.basePath}/mockServiceWorker.js`, serviceWorkerScope: SITE.basePath };
@@ -51,26 +49,4 @@ async function ensureMockApi() {
     mockReady = null;
     throw error;
   }
-}
-
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  await ensureMockApi();
-  const token = getAdminToken();
-  const response = await fetch(path, {
-    ...init,
-    // FormData(사진 올리기)는 브라우저가 경계값을 넣은 Content-Type을 직접 붙입니다.
-    headers: {
-      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
-  });
-  // 로그인이 풀렸으면(Mock 데이터를 지운 경우 등) 로그인 화면으로 돌려보냅니다.
-  if (response.status === 401 && token) setAdminToken(null);
-  if (!response.ok) {
-    const body = (await response.json().catch(() => ({}))) as Partial<ApiError>;
-    throw new ApiRequestError(response.status, body);
-  }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
 }

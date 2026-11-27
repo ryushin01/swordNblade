@@ -1,0 +1,26 @@
+{
+  "name": "@snb/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@snb/domain": "workspace:*",
+    "@zodios/core": "^10.9.6",
+    "axios": "^1.21.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@snb/mocks": "workspace:*",
+    "jsdom": "^31.0.0",
+    "msw": "^3.0.4"
+  }
+}

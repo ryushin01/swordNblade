@@ -1,3 +1,5 @@
+import { http } from '@/shared/api';
+
 import { alignSwordUp, fitMesh, type SwordMesh } from '../lib/mesh';
 import { gltfBufferUris, gltfTextureUris, parseGlb, parseGltfText } from '../lib/parse-gltf';
 import { buildProceduralSword } from '../lib/procedural-sword';
@@ -33,18 +35,19 @@ export async function loadSwordModel(onProgress?: (ratio: number) => void): Prom
   return fitMesh(buildProceduralSword(), SWORD_MODEL_HEIGHT);
 }
 
+/**
+ * 모델 파일은 API 계약 밖의 정적 파일이라 Zodios 대신 같은 axios 인스턴스(http)로 받습니다.
+ * 실패 응답(4xx·5xx)은 axios가 오류로 던지므로, 받지 못하면 loadSwordModel이 기본 검으로 돌아갑니다.
+ */
 async function fetchModel(url: string, onProgress?: (ratio: number) => void): Promise<SwordMesh> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`모델 파일 응답 ${response.status}`);
-  if (url.endsWith('.glb')) return parseGlb(await readWithProgress(response, onProgress));
+  if (url.endsWith('.glb')) return parseGlb(await getBytes(url, onProgress));
   // .gltf: JSON 글자와, 그 안에 적힌 .bin 파일을 같은 폴더에서 받습니다.
-  const text = await response.text();
+  const { data: text } = await http.get<unknown>(url, { responseType: 'text' });
+  if (typeof text !== 'string') throw new Error('모델 파일이 글자가 아닙니다.');
   const base = new URL(url, window.location.href);
   const buffers = await Promise.all(
     gltfBufferUris(text).map(async (uri, index, all) => {
-      const part = await fetch(new URL(uri, base));
-      if (!part.ok) throw new Error(`모델 버퍼 응답 ${part.status}`);
-      const bytes = await part.arrayBuffer();
+      const bytes = await getBytes(new URL(uri, base).href);
       onProgress?.(Math.min((index + 1) / all.length, 0.99));
       return bytes;
     }),
@@ -63,32 +66,24 @@ async function fetchModel(url: string, onProgress?: (ratio: number) => void): Pr
 async function loadImage(url: URL): Promise<ImageBitmap | undefined> {
   try {
     if (typeof createImageBitmap !== 'function') return undefined;
-    const response = await fetch(url);
-    if (!response.ok) return undefined;
-    return await createImageBitmap(await response.blob());
+    const { data } = await http.get<unknown>(url.href, { responseType: 'blob' });
+    if (!(data instanceof Blob)) return undefined;
+    return await createImageBitmap(data);
   } catch {
     return undefined;
   }
 }
 
-async function readWithProgress(response: Response, onProgress?: (ratio: number) => void): Promise<ArrayBuffer> {
-  const total = Number(response.headers.get('content-length')) || 0;
-  if (!response.body || !total || !onProgress) return response.arrayBuffer();
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    onProgress(Math.min(received / total, 0.99));
-  }
-  const out = new Uint8Array(received);
-  let at = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, at);
-    at += chunk.length;
-  }
-  return out.buffer;
+/** 바이너리 파일을 받습니다. 전체 크기(content-length)를 알면 받은 비율을 알려 줍니다. */
+async function getBytes(url: string, onProgress?: (ratio: number) => void): Promise<ArrayBuffer> {
+  const { data } = await http.get<unknown>(url, {
+    responseType: 'arraybuffer',
+    onDownloadProgress: onProgress
+      ? ({ loaded, total }) => {
+          if (total) onProgress(Math.min(loaded / total, 0.99));
+        }
+      : undefined,
+  });
+  if (!(data instanceof ArrayBuffer)) throw new Error('모델 파일이 바이너리가 아닙니다.');
+  return data;
 }

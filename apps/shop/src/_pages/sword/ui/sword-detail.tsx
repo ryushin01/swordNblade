@@ -37,9 +37,10 @@ export function SwordDetail({ slug, initialSword }: { slug: string; initialSword
   const common = useTranslations('Common');
   const errors = useTranslations('Error');
   const { data: sword, isPending, error, refetch } = useSword(slug, initialSword);
+  const notFound = error instanceof ApiRequestError && error.status === 404;
 
-  if (error) {
-    const notFound = error instanceof ApiRequestError && error.status === 404;
+  // 다시 받지 못했어도(Mock API 시작 실패 등) 서버가 시드로 먼저 그린 상세가 있으면 지우지 않고 그대로 보여 줍니다.
+  if (error && (notFound || !sword)) {
     return (
       <div className="grid justify-items-center gap-4 px-4 py-32 text-center">
         <h1 className="text-2xl text-carved">{notFound ? t('notFound') : t('loadError')}</h1>
@@ -66,7 +67,19 @@ export function SwordDetail({ slug, initialSword }: { slug: string; initialSword
     );
   }
 
-  return <SwordDetailView sword={sword} />;
+  return (
+    <>
+      {error ? (
+        <div role="alert" className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-3 px-4 pt-4 sm:px-9 text-sm">
+          <p>{t('loadError')}</p>
+          <Button type="button" variant="outline" className="min-h-11 rounded-sm" onClick={() => void refetch()}>
+            {errors('retry')}
+          </Button>
+        </div>
+      ) : null}
+      <SwordDetailView sword={sword} />
+    </>
+  );
 }
 
 function SwordDetailView({ sword: source }: { sword: Sword }) {

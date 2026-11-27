@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { createDb, createHandlers, createInPageFetch } from '@snb/mocks';
 import { createMockServer } from '@snb/mocks/node';
 
 import { createApiClient } from './client';
@@ -29,6 +30,32 @@ describe('createApiClient', () => {
     expect(order).toEqual(['prepare', 'request']);
     expect(swords.length).toBeGreaterThan(0);
     expect(swords.every((sword) => sword.category === 'east')).toBe(true);
+  });
+
+  it('준비가 페이지 안 fetch를 돌려주면 네트워크로 보내지 않고 그 함수가 답한다(서비스 워커를 못 쓸 때)', async () => {
+    const inPage = createInPageFetch(createHandlers(createDb()));
+    const calls: string[] = [];
+    const network: string[] = [];
+    server.events.on('request:start', ({ request }) => network.push(request.url));
+    const { api } = createApiClient({
+      prepare: async () => async (input, init) => {
+        calls.push(input instanceof Request ? input.url : String(input));
+        return inPage(input, init);
+      },
+      getToken: () => 'token-1',
+    });
+    const swords = await api.getSwords({ queries: { category: 'metal' } });
+    // 없는 도검은 axios가 상태를 검사해 예전처럼 ApiRequestError(404)로 던집니다.
+    const error = await api.getSword({ params: { slug: 'no-such-sword' } }).catch((caught: unknown) => caught);
+    server.events.removeAllListeners();
+    expect(swords).toHaveLength(35);
+    expect(error).toBeInstanceOf(ApiRequestError);
+    expect(error).toMatchObject({ status: 404 });
+    expect(calls).toEqual([
+      expect.stringContaining('/api/swords?category=metal'),
+      expect.stringContaining('/api/swords/no-such-sword'),
+    ]);
+    expect(network).toEqual([]);
   });
 
   it('토큰이 있으면 Bearer로 보낸다', async () => {

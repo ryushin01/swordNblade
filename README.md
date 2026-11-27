@@ -1,7 +1,7 @@
 # Sword & Blade - 도검의 벽
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.16.0-112b46)
+![version](https://img.shields.io/badge/version-1.16.1-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -98,7 +98,7 @@ pnpm install
 pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/admin
 ```
 
-`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값). 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 글꼴은 저장소 파일이라 인터넷이 없어도 설치를 마친 뒤에는 `pnpm dev`와 `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`)으로 쇼핑몰과 어드민을 모두 볼 수 있습니다. 로컬 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘기고, 운영 어드민 주소는 Vercel에서 빌드할 때만 씁니다. 바깥 주소는 링크와 공유 미리보기 주소뿐입니다.
+`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값). 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 글꼴은 저장소 파일이라 인터넷이 없어도 설치를 마친 뒤에는 `pnpm dev`와 `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`)으로 쇼핑몰과 어드민을 모두 볼 수 있습니다. 로컬 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘기고, 운영 어드민 주소는 Vercel에서 빌드할 때만 씁니다. 바깥 주소는 링크와 공유 미리보기 주소뿐입니다. 서비스 워커를 쓸 수 없는 브라우저(쿠키 차단 등)에서는 Mock API가 페이지 안에서 답하고, Mock API를 켜지 못해도 서버가 그린 목록·상세는 그대로 보입니다. 오프라인 E2E(`apps/*/e2e/offline.spec.ts`)가 바깥 요청을 모두 끊고 모든 화면을 확인합니다.
 
 | 명령 | 설명 |
 |---|---|

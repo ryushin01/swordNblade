@@ -17,5 +17,6 @@ export {
   ImageStoreUnavailableError,
   type StoredImage,
 } from './image-store';
+export { createInPageFetch, type InPageFetch } from './in-page-fetch';
 export { SEED_ORDERS, SEED_SWORDS } from './seed';
 export { createDb, SEED_BUNDLE } from './seed-bundle';

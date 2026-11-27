@@ -61,7 +61,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - CI(`.github/workflows/ci.yml`, PR·main 푸시): 바뀐 파일 분류 → [Lint·Format·Typecheck·Test(`lint` → `format:check` → `typecheck` → `test:coverage`)] · [Storybook] · [Build·Size]를 동시에 → 빌드 결과물로 E2E(쇼핑몰) · E2E(어드민) · Lighthouse. Markdown만 바뀌면 Storybook·E2E·Lighthouse를 건너뜁니다.
 - `live-check.yml`: main 푸시 뒤 Vercel 배포를 기다렸다가 운영 주소에 E2E를 돌립니다.
 - husky pre-commit: lint-staged(ESLint·Prettier) → `pnpm typecheck` → `pnpm test`.
-- 오프라인 E2E는 사이트 밖 요청을 모두 끊고 쇼핑몰·어드민이 내용과 함께 뜨는지, 바깥 요청이 0건인지 봅니다. 글꼴(`apps/shop/src/_app/fonts/`, `next/font/local`)을 포함해 자료는 모두 저장소 파일이므로 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다.
+- 오프라인 E2E는 사이트 밖 요청을 모두 끊고 쇼핑몰·어드민의 모든 화면·주요 상태가 내용과 함께 뜨는지(axe 포함), 바깥 요청이 0건인지 봅니다. 서비스 워커를 쓸 수 없으면 Mock API가 페이지 안에서 답하고(`InPageFetch`), Mock API를 못 켜도 서버가 그린 목록·상세는 남습니다. 새 화면을 더하면 오프라인 E2E에도 넣습니다. 글꼴(`apps/shop/src/_app/fonts/`, `next/font/local`)을 포함해 자료는 모두 저장소 파일이므로 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 도구: 단위·컴포넌트는 Vitest + Testing Library(`renderWithProviders`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`로 E2E 매 페이지 WCAG 2.2 AA 태그, Storybook addon-a11y로 스토리마다).
 
 ## 5. 코드 스타일

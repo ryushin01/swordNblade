@@ -10,7 +10,7 @@
 - 호출부: 쇼핑몰·어드민의 `apiFetch<T>(경로, …)`를 `api.getSwords()`·`api.createOrder(body)` 같은 이름 있는 호출로 바꿈. 3D 모델(`.gltf`·`.bin`·그림)은 계약 밖 정적 파일이라 같은 axios 인스턴스로 받음(`responseType` text·arraybuffer·blob). 어드민 서비스 워커 찾기(HEAD)도 같은 인스턴스
 - 그대로 둔 fetch: `@snb/mocks/browser`의 시드 JSON 받기(MSW를 켜기 전에 도는 Mock 인프라 코드), 테스트·scripts·E2E
 - 테스트: `@snb/api` 클라이언트(준비 순서, Bearer, 오류 변환, JSON 아닌 오류 본문, 401 알림, 네트워크 오류, 204, 모양이 다른 응답 거절, FormData)를 jsdom의 XHR과 MSW로 확인. 모델 받기는 MSW가 저장소 파일을 돌려주는 경우와 404인 경우. 앱 테스트의 `fetch` 주소 고치기 코드는 필요 없어져 지움
-- 번들: 쇼핑몰 JS가 약 40 kB(gzip) 늘어 515.8 kB가 됨(예산 490 kB)
+- 번들: Zodios가 axios·zod 3을 함께 들여 쇼핑몰 JS가 약 40 kB(gzip) 늘어 515.8 kB가 됨. 크기 예산을 490 kB에서 520 kB로 올림(사용자 승인, `apps/shop/.size-limit.json`·`docs/development.md`)
 
 ## 1.15.0 - 2026-11-23
 

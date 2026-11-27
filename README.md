@@ -1,7 +1,7 @@
 # Sword & Blade - 도검의 벽
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.16.1-112b46)
+![version](https://img.shields.io/badge/version-1.16.2-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -102,6 +102,7 @@ pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000
 
 | 명령 | 설명 |
 |---|---|
+| `pnpm check` | CI와 같은 검사를 한 번에(린트·서식·타입·커버리지 → 스토리 → 빌드·크기 → E2E → 시각 회귀(Linux) → Lighthouse). `pnpm check quality`처럼 단계만 골라도 됨 |
 | `pnpm build` | 두 앱 프로덕션 빌드 |
 | `pnpm test` / `test:coverage` | 단위·컴포넌트 테스트 (도메인, Mock API, 일러스트, 두 앱) / 커버리지와 패키지별 하한까지 |
 | `pnpm test:storybook` | 모든 스토리를 실제 브라우저에서 렌더링하고 접근성 검사 |
@@ -109,6 +110,7 @@ pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000
 | `pnpm format` | Prettier로 서식 정리 (커밋할 때 바뀐 파일은 자동 정리) |
 | `pnpm --filter @snb/shop size` / `lhci` | 쇼핑몰 번들 크기 / Lighthouse 기준 검사 (먼저 `build` 필요) |
 | `pnpm --filter @snb/shop e2e` | 쇼핑몰 프로덕션 빌드 E2E (먼저 `build` 필요, `E2E_BASE_URL`을 주면 배포된 사이트 검사) |
+| `pnpm --filter @snb/shop visual` / `pnpm visual:docker [--update]` | 시각 회귀: 주요 화면(데스크톱·모바일, 한·영)과 모든 스토리를 기준 이미지와 비교 (Linux만, macOS는 Docker로) |
 | `pnpm --filter @snb/shop screenshots` | README 화면과 사이트 공유 그림(`public/og.jpg`) 다시 찍기 (먼저 `ADMIN_ORIGIN=http://localhost:3102 pnpm build`, 브라우저 안 Mock 데이터) |
 | `pnpm --filter @snb/shop storybook` | 쇼핑몰 Storybook (`http://localhost:6006`) |
 | `pnpm --filter @snb/shop fonts` | 한글 웹 폰트(화면·상세 글자 파일과 나머지 조각) 다시 만들기 (화면 글자를 바꾼 뒤, `pip install fonttools brotli` 필요) |
@@ -139,6 +141,8 @@ docs/          문서와 스크린샷
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트
+
+쇼핑몰 화면은 2.0.0 디자인 개편부터 운영체제 산세리프(Helvetica Neue·Apple SD 산돌고딕 Neo, Arial·맑은 고딕, Roboto·Noto Sans CJK)로 그려 웹 글꼴을 받지 않습니다. 1.16.2부터는 쓰지 않던 KoPub바탕(SnbBatang) 선언도 화면 CSS에서 뺐습니다. 아래 쇼핑몰 글꼴은 Storybook 미리보기와 다시 쓸 일을 위해 저장소에 남겨 둔 파일입니다. 어드민은 아래 글꼴을 그대로 씁니다.
 
 | 글꼴 | 쓰는 곳 | 굵기 |
 |---|---|---|

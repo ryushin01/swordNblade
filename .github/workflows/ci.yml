@@ -4,20 +4,31 @@ on:
   push:
     branches: [main]
   pull_request:
+  # 시각 회귀 기준 이미지를 Linux에서 새로 만들 때 손으로 돌립니다(결과물 visual-baseline을 받아 커밋).
+  workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: 시각 회귀 기준 이미지를 새로 만들어 결과물로 올림
+        type: boolean
+        default: false
 
 # 같은 브랜치에 새 커밋이 올라오면 이전 실행은 취소
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# 서로 기다릴 필요 없는 검사는 작업을 나눠 동시에 돌립니다.
+# 모든 검사는 `pnpm check <단계>`(scripts/check.mjs)로 부르므로, 로컬에서 같은 명령으로 똑같이 돌릴 수 있습니다.
 # - 린트·타입·단위 테스트, 스토리 테스트, 빌드·용량은 바로 시작
-# - E2E(쇼핑몰·어드민)와 Lighthouse는 빌드 작업의 결과물을 받아 동시에 실행
-# 문서(Markdown)만 바뀐 변경은 스토리 테스트·E2E·Lighthouse를 건너뜁니다.
+# - E2E(쇼핑몰 3조각·어드민), 시각 회귀, Lighthouse는 빌드 작업의 결과물을 받아 동시에 실행
+# - 문서(Markdown)만 바뀌면 스토리 테스트·E2E·시각 회귀·Lighthouse를 건너뛰고,
+#   PR에서는 Turborepo affected로 바뀐 패키지와 그 패키지에 기대는 앱만 검사합니다.
+# - 원격 캐시(토큰 필요)는 쓰지 않고 GitHub 캐시에 pnpm 저장소·.turbo·.next/cache·Playwright 브라우저를 둡니다.
 
 env:
   # E2E에서 쇼핑몰의 /admin을 로컬 어드민 서버(3102)로 넘기도록 빌드합니다.
   ADMIN_ORIGIN: http://localhost:3102
+  NEXT_TELEMETRY_DISABLED: 1
+  TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
   changes:
@@ -25,6 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      shop: ${{ steps.filter.outputs.shop }}
+      admin: ${{ steps.filter.outputs.admin }}
+      base: ${{ steps.filter.outputs.base }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,43 +47,66 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
-          # 비교할 커밋이 없으면(새 브랜치 등) 전체 검사
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
+          all() { { echo "code=true"; echo "shop=true"; echo "admin=true"; } >> "$GITHUB_OUTPUT"; }
+          # 비교할 커밋이 없으면(새 브랜치, 손으로 돌림 등) 전체 검사
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all; exit 0; fi
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
           files=$(git diff --name-only "$BASE...$GITHUB_SHA")
           echo "$files"
-          # Markdown이 아닌 파일(코드·설정·데이터·이미지)이 하나라도 있으면 전체 검사
-          if [ -z "$files" ] || echo "$files" | grep -qvE '\.md$'; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
+          # Markdown이 아닌 파일(코드·설정·데이터·이미지)이 하나도 없으면 브라우저 검사를 건너뜀
+          if [ -n "$files" ] && ! echo "$files" | grep -qvE '\.md$'; then
+            { echo "code=false"; echo "shop=false"; echo "admin=false"; } >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          # Turborepo affected: 바뀐 패키지와 그것에 기대는 앱. 루트 파일(lockfile·설정)이 바뀌면 모두가 됩니다.
+          if ! affected=$(TURBO_SCM_BASE="$BASE" TURBO_SCM_HEAD="$GITHUB_SHA" npx -y turbo@2.11.10 ls --affected --output=json); then
+            { echo "shop=true"; echo "admin=true"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$affected"
+          for app in shop admin; do
+            if echo "$affected" | grep -q "\"@snb/$app\""; then echo "$app=true"; else echo "$app=false"; fi >> "$GITHUB_OUTPUT"
+          done
 
   quality:
     name: Lint · Format · Typecheck · Test
+    needs: changes
     runs-on: ubuntu-latest
+    env:
+      # PR은 바뀐 패키지만(main 푸시는 전체를 돌려 커버리지 표를 모두 채움)
+      CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && needs.changes.outputs.base != '' && '1' || '0' }}
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+      TURBO_SCM_HEAD: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup
-      # ESLint(Next.js 규칙, import 정렬) + FSD 규칙(Steiger)
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      # 단위·컴포넌트 테스트와 커버리지 하한(패키지마다 vitest.config.ts의 coverage.thresholds)
-      - run: pnpm test:coverage
+        with:
+          turbo-cache: quality
+      # lint → format:check → typecheck → test:coverage → 커버리지 표($GITHUB_STEP_SUMMARY)·로직 계층 80%
+      - run: pnpm check quality
 
   storybook:
     name: Storybook
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    env:
+      CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && needs.changes.outputs.base != '' && '1' || '0' }}
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+      TURBO_SCM_HEAD: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @snb/shop exec playwright install --with-deps chromium
-      # 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 접근성 검사(axe)까지 실행
-      - run: pnpm test:storybook
+        with:
+          turbo-cache: storybook
+      - uses: ./.github/actions/playwright
+      # 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 접근성 검사(axe, 위반이면 실패)까지 실행
+      - run: pnpm check storybook
 
   build:
     name: Build · Size
@@ -78,11 +115,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
-      # Storybook(public/storybook)을 포함한 프로덕션 빌드
-      - run: pnpm build
-      # 쇼핑몰의 번들 크기
-      - run: pnpm --filter @snb/shop size
-      # E2E·Lighthouse 작업이 같은 빌드를 쓰도록 결과물을 넘깁니다(캐시는 빼고 파일 하나로).
+        with:
+          turbo-cache: build
+      # Next.js 증분 빌드 캐시(.next/cache). Turborepo 캐시가 맞지 않을 때도 빌드 시간을 줄입니다.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            apps/shop/.next/cache
+            apps/admin/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      # Storybook(public/storybook)을 포함한 프로덕션 빌드 → 쇼핑몰 번들 크기
+      - run: pnpm check build
+      # E2E·시각 회귀·Lighthouse 작업이 같은 빌드를 쓰도록 결과물을 넘깁니다(캐시는 빼고 파일 하나로).
       - if: needs.changes.outputs.code == 'true'
         run: >-
           tar -cf build.tar --exclude='.next/cache'
@@ -95,10 +140,14 @@ jobs:
           retention-days: 1
 
   e2e-shop:
-    name: E2E (쇼핑몰)
+    name: E2E (쇼핑몰 ${{ matrix.shard }}/3)
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.shop == 'true' || needs.changes.outputs.admin == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
@@ -106,13 +155,15 @@ jobs:
         with:
           name: build
       - run: tar -xf build.tar && rm build.tar
-      - run: pnpm --filter @snb/shop exec playwright install --with-deps chromium
-      # 프로덕션 빌드(next start)에서 업무 흐름, 접근성(axe), 화면 넘침을 검사
-      - run: pnpm --filter @snb/shop e2e
+      - uses: ./.github/actions/playwright
+      # 프로덕션 빌드(next start)에서 업무 흐름, 오프라인, 접근성(axe), 화면 넘침을 3조각으로 나눠 검사
+      - run: pnpm check e2e-shop
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: reports-shop
+          name: reports-shop-${{ matrix.shard }}
           path: |
             apps/shop/playwright-report/
             apps/shop/test-results/
@@ -121,7 +172,7 @@ jobs:
   e2e-admin:
     name: E2E (어드민)
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.admin == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -130,8 +181,8 @@ jobs:
         with:
           name: build
       - run: tar -xf build.tar && rm build.tar
-      - run: pnpm --filter @snb/shop exec playwright install --with-deps chromium
-      - run: pnpm --filter @snb/admin e2e
+      - uses: ./.github/actions/playwright
+      - run: pnpm check e2e-admin
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -141,10 +192,53 @@ jobs:
             apps/admin/test-results/
           retention-days: 7
 
+  visual:
+    name: 시각 회귀
+    needs: [changes, build]
+    if: needs.changes.outputs.shop == 'true' || needs.changes.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    # 기준 이미지와 같은 환경(글꼴·Chromium)에서 찍도록 Playwright 공식 이미지 안에서 돌립니다(버전은 package.json과 같게).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+      - run: tar -xf build.tar && rm build.tar
+      # 기준 이미지가 있으면 비교하고, 없거나(처음) 손으로 돌리며 새로 만들라고 했으면 만들어 결과물로 올립니다.
+      - id: mode
+        run: |
+          if [ "${{ inputs.update-snapshots }}" = "true" ] || [ ! -d apps/shop/e2e/__screenshots__ ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.mode.outputs.update != 'true'
+        run: pnpm check visual
+      - if: steps.mode.outputs.update == 'true'
+        run: pnpm --filter @snb/shop visual:update
+      - if: steps.mode.outputs.update == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline
+          path: apps/shop/e2e/__screenshots__/
+          retention-days: 7
+      # 실패했을 때만 리포트와 차이 이미지(기대·실제·차이)를 올립니다.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reports-visual
+          path: |
+            apps/shop/playwright-report/
+            apps/shop/test-results/
+          retention-days: 7
+
   lighthouse:
     name: Lighthouse
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.shop == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -153,8 +247,8 @@ jobs:
         with:
           name: build
       - run: tar -xf build.tar && rm build.tar
-      # 쇼핑몰 주요 화면의 Lighthouse 점수(apps/shop/lighthouserc.json)
-      - run: pnpm --filter @snb/shop lhci
+      # 쇼핑몰 주요 화면의 Lighthouse 점수(apps/shop/lighthouserc.json), 결과는 파일로만 남김
+      - run: pnpm check lighthouse
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

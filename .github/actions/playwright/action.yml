@@ -1,0 +1,19 @@
+name: Playwright 브라우저
+description: Chromium을 Playwright 버전별로 캐시하고, 캐시가 있으면 시스템 의존성만 설치합니다(설치 단계 다음에).
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "version=$(pnpm --filter @snb/shop exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.version.outputs.version }}-chromium
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm --filter @snb/shop exec playwright install --with-deps chromium
+    - if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: pnpm --filter @snb/shop exec playwright install-deps chromium

@@ -48,17 +48,19 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 | 명령 | 내용 |
 |---|---|
+| `pnpm check [단계…]` | CI와 같은 검사(`scripts/check.mjs`). 단계: `quality`·`storybook`·`build`·`e2e-shop`·`e2e-admin`·`visual`·`lighthouse`, 비우면 전부 |
 | `pnpm lint` | ESLint(Next.js·jsx-a11y·import 정렬) + Steiger |
 | `pnpm format:check` / `pnpm format` | Prettier 검사 / 정리 |
 | `pnpm typecheck` | 타입 검사 |
-| `pnpm test` / `pnpm test:coverage` | 단위·컴포넌트 테스트 / 커버리지 하한까지 |
+| `pnpm test` / `pnpm test:coverage` | 단위·컴포넌트 테스트 / 커버리지 하한까지(로직 계층 80%는 `pnpm check quality`) |
 | `pnpm test:storybook` | 모든 스토리를 Chromium에서 렌더링 + axe(위반 시 실패) |
 | `pnpm build` | 두 앱 빌드(Storybook 포함) |
-| `pnpm --filter @snb/shop size` | 번들 크기(JS 520 kB, CSS 12 kB) |
+| `pnpm --filter @snb/shop size` | 번들 크기(JS 520 kB, CSS 12 kB). 예산은 올리지 않습니다 |
 | `pnpm --filter @snb/shop e2e` / `pnpm --filter @snb/admin e2e` | 프로덕션 빌드 E2E(데스크톱·모바일, axe). 쇼핑몰 E2E는 `ADMIN_ORIGIN=http://localhost:3102 pnpm build` 후. 오프라인 검사(`apps/*/e2e/offline.spec.ts`) 포함 |
-| `pnpm --filter @snb/shop lhci` | Lighthouse 기준(빌드 후) |
+| `pnpm --filter @snb/shop visual` | 시각 회귀(빌드 후, Linux만). 기준 이미지 `apps/shop/e2e/__screenshots__`는 CI(`workflow_dispatch`, update-snapshots) 결과물이나 `pnpm visual:docker --update`로 만듦 |
+| `pnpm --filter @snb/shop lhci` | Lighthouse 기준(빌드 후, 로컬은 `--upload.target=filesystem`) |
 
-- CI(`.github/workflows/ci.yml`, PR·main 푸시): 바뀐 파일 분류 → [Lint·Format·Typecheck·Test(`lint` → `format:check` → `typecheck` → `test:coverage`)] · [Storybook] · [Build·Size]를 동시에 → 빌드 결과물로 E2E(쇼핑몰) · E2E(어드민) · Lighthouse. Markdown만 바뀌면 Storybook·E2E·Lighthouse를 건너뜁니다.
+- CI(`.github/workflows/ci.yml`, PR·main 푸시): 작업마다 `pnpm check <단계>`를 부릅니다. 바뀐 파일 분류(Markdown만이면 브라우저 검사 건너뜀, Turborepo affected로 쇼핑몰·어드민 판정) → [quality] · [storybook] · [build]를 동시에 → 빌드 결과물로 E2E(쇼핑몰 3조각) · E2E(어드민) · 시각 회귀(Playwright Docker 이미지 안) · Lighthouse. PR은 `--affected`로 바뀐 패키지만 린트·테스트합니다. 캐시: pnpm 저장소·`.turbo/cache`·`.next/cache`·Playwright 브라우저(원격 캐시 없음). 커버리지 표는 작업 요약에, 리포트·차이 이미지는 실패할 때만 올립니다(7일).
 - `live-check.yml`: main 푸시 뒤 Vercel 배포를 기다렸다가 운영 주소에 E2E를 돌립니다.
 - husky pre-commit: lint-staged(ESLint·Prettier) → `pnpm typecheck` → `pnpm test`.
 - 오프라인 E2E는 사이트 밖 요청을 모두 끊고 쇼핑몰·어드민의 모든 화면·주요 상태가 내용과 함께 뜨는지(axe 포함), 바깥 요청이 0건인지 봅니다. 서비스 워커를 쓸 수 없으면 Mock API가 페이지 안에서 답하고(`InPageFetch`), Mock API를 못 켜도 서버가 그린 목록·상세는 남습니다. 새 화면을 더하면 오프라인 E2E에도 넣습니다. 글꼴(`apps/shop/src/_app/fonts/`, `next/font/local`)을 포함해 자료는 모두 저장소 파일이므로 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다.

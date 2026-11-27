@@ -1,6 +1,6 @@
 {
   "name": "@snb/shop",
-  "version": "1.16.1",
+  "version": "1.16.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,6 +17,8 @@
     "build-storybook": "storybook build -o public/storybook --quiet",
     "e2e": "playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test --project=screenshots",
+    "visual": "VISUAL=1 playwright test",
+    "visual:update": "VISUAL=1 playwright test --update-snapshots",
     "test:storybook": "vitest run --project storybook",
     "size": "size-limit",
     "lhci": "lhci autorun"

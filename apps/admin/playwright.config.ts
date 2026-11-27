@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // CI는 GitHub 주석(github)과 함께, 실패했을 때 올릴 HTML 리포트를 남깁니다.
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: BASE_URL ?? `http://localhost:${PORT}`, trace: 'retain-on-failure', locale: 'ko-KR' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

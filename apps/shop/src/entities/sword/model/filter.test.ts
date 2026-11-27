@@ -28,6 +28,31 @@ describe('filterSwords', () => {
     );
   });
 
+  it('전설 금속은 금속 이름(한·영·원어)과 분류 이름으로 찾고, 형태로 거를 수 있다', () => {
+    expect(filterSwords(SEED_SWORDS, { q: '미스릴' }).map((s) => s.slug)).toEqual([
+      'mithril-longsword',
+      'mithril-dagger',
+      'mithril-rapier',
+      'mithril-greatsword',
+      'mithril-curved',
+    ]);
+    expect(filterSwords(SEED_SWORDS, { q: 'orichalcum' })).toHaveLength(5);
+    expect(filterSwords(SEED_SWORDS, { q: '緋緋色金' })).toHaveLength(4);
+    expect(filterSwords(SEED_SWORDS, { q: '전설 금속' })).toHaveLength(35);
+    expect(filterSwords(SEED_SWORDS, { q: '아다만트', kind: 'great' }).map((s) => s.slug)).toEqual([
+      'adamant-greatsword',
+    ]);
+  });
+
+  it('칠지도를 한글·한자·영어 이름으로 찾는다', () => {
+    for (const q of ['칠지도', '七支刀', 'seven-branched']) {
+      expect(
+        filterSwords(SEED_SWORDS, { q }).map((s) => s.slug),
+        q,
+      ).toEqual(['chiljido']);
+    }
+  });
+
   it('가격·길이로 정렬하고, 원본 배열은 바꾸지 않는다', () => {
     const before = SEED_SWORDS.map((s) => s.id);
     const asc = filterSwords(SEED_SWORDS, { sort: 'price-asc', now: NOW });

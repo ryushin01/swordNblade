@@ -141,7 +141,9 @@ function SwordDetailView({ sword: source }: { sword: Sword }) {
                       ? t('originalTitle')
                       : sword.category === 'fiction'
                         ? t('fanTitle')
-                        : t('bluntTitle')}
+                        : sword.category === 'metal'
+                          ? t('metalTitle')
+                          : t('bluntTitle')}
                   </strong>{' '}
                   · {t('bluntBody')}
                 </>

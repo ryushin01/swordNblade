@@ -147,6 +147,49 @@ describe('SwordRelief 칼날 장식', () => {
     expect(localBounds(art({ keyBit: true })).maxX).toBeGreaterThan(localBounds(art({})).maxX + 40);
   });
 
+  it('전설 금속 칼날은 금속마다 다른 바탕 빛깔로 칠하고, 표면 무늬를 두 층에 새긴다', () => {
+    const steel = draw({ edge: 'double', tip: 'spear' });
+    const colors: Array<[NonNullable<SwordArt['blade']['material']>, string]> = [
+      ['mithril', '#a9c5de'],
+      ['orichalcum', '#c46a36'],
+      ['adamantite', '#26323f'],
+      ['damascus', '#949ba2'],
+      ['meteoric', '#6b655d'],
+      ['hihiirokane', '#b5301e'],
+      ['uru', '#4a5570'],
+    ];
+    const drawn = new Set<string>();
+    for (const [material, color] of colors) {
+      const markup = draw({ edge: 'double', tip: 'spear', material });
+      expect(markup, material).toContain(color);
+      expect(steel).not.toContain(color);
+      // 표면 무늬가 강철보다 도형을 더 그립니다(두 층).
+      const shapes = (text: string) => count(text, 'path') + count(text, 'polyline') + count(text, 'circle');
+      expect(shapes(markup) - shapes(steel), material).toBeGreaterThanOrEqual(2 * 2);
+      expect(markup, material).not.toMatch(BROKEN);
+      drawn.add(markup);
+    }
+    expect(drawn.size).toBe(7);
+  });
+
+  it('가지(branches)는 한쪽에 n개씩 두 층으로 그리고, 그림 범위를 양옆으로 넓힌다', () => {
+    const plain = draw({ edge: 'double', tip: 'spear' });
+    const seven = draw({ edge: 'double', tip: 'spear', branches: 3 });
+    expect(count(seven, 'path') - count(plain, 'path')).toBe(3 * 2 * 2);
+    expect(count(draw({ edge: 'double', tip: 'spear', branches: 9 }), 'path') - count(plain, 'path')).toBe(4 * 2 * 2);
+    expect(seven).not.toMatch(BROKEN);
+    const art = (blade: Partial<SwordArt['blade']>) => ({ ...base, blade: { ...base.blade, ...blade } });
+    expect(localBounds(art({ branches: 3 })).maxX).toBeGreaterThan(localBounds(art({})).maxX + 80);
+    expect(localBounds(art({ branches: 3 })).minX).toBeLessThan(localBounds(art({})).minX - 80);
+  });
+
+  it('금상감 명문(inlay)은 칼날 가운데에 글자 획을 두 층으로 새긴다', () => {
+    const plain = draw({});
+    const inlay = draw({ inscription: 'inlay' });
+    expect(count(inlay, 'path') - count(plain, 'path')).toBeGreaterThanOrEqual(4 * 2);
+    expect(inlay).not.toMatch(BROKEN);
+  });
+
   it('날 띠(edgeBand)와 이음매 홈(notches)은 칼날 외곽선 안에 두 층으로 그린다', () => {
     const plain = draw({});
     const banded = draw({ edgeBand: { width: 0.2, color: '#eef0f2' } });

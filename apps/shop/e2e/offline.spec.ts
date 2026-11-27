@@ -32,7 +32,7 @@ test.afterEach(() => {
 test('오프라인: 쇼핑몰 도검의 벽·상세·영어 화면이 내용과 함께 뜬다', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: '334점 가운데 1–24번째' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
   await expectNoA11yViolations(page);
 
   await page.goto('/swords/ssangsudo');
@@ -50,7 +50,7 @@ test('오프라인: 어드민(/admin) 데모 로그인·대시보드·상품·�
   await page.goto('/admin/login');
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '대시보드' })).toBeVisible();
-  await expect(page.getByText('334', { exact: true })).toBeVisible();
+  await expect(page.getByText('374', { exact: true })).toBeVisible();
 
   await page.goto('/admin/products');
   await expect(page.getByRole('heading', { level: 1, name: '상품' })).toBeVisible();

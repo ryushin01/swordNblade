@@ -9,7 +9,7 @@ import {
 } from './support';
 
 const tiles = (page: Page) =>
-  page.getByRole('list', { name: /도검의 벽|신화·전설|동양 도검|서양 도검/ }).getByRole('link');
+  page.getByRole('list', { name: /도검의 벽|신화·전설|전설 금속|동양 도검|서양 도검/ }).getByRole('link');
 
 resetStorageEachTest();
 
@@ -17,14 +17,14 @@ test('도검의 벽: 한 쪽에 24점씩 보이고 분류로 거를 수 있다',
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(24);
-  await expect(page.getByRole('status').filter({ hasText: '334점 가운데 1–24번째' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
 
   const categories = page.getByRole('navigation', { name: '도검 분류' });
-  await expect(categories.getByRole('link')).toHaveCount(8);
+  await expect(categories.getByRole('link')).toHaveCount(9);
   await categories.getByRole('link', { name: '신화·전설' }).click();
   await expect(page).toHaveURL(/category=legend/);
   await expect(page.getByRole('heading', { level: 1, name: '신화·전설' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: '112점 가운데 1–24번째' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '114점 가운데 1–24번째' })).toBeVisible();
   await expect(categories.getByRole('link', { name: '신화·전설' })).toHaveAttribute('aria-current', 'page');
 
   await expectNoA11yViolations(page);
@@ -66,6 +66,42 @@ test('게임·작품 속 검: 원작 이름과 출전을 보여 주고, 비공�
   await expectNoHorizontalOverflow(page);
 });
 
+test('전설 금속: 분류로 거르고, 금속 이름으로 찾고, 상세에 전승 유래와 장식품 안내를 보여 준다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: '도검 분류' }).getByRole('link', { name: '전설 금속' }).click();
+  await expect(page).toHaveURL(/category=metal/);
+  await expect(page.getByRole('heading', { level: 1, name: '전설 금속' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '35점 가운데 1–24번째' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /미스릴 장검/ })).toBeVisible();
+
+  const search = page.getByRole('search', { name: '도검 찾기' });
+  await search.getByRole('searchbox').fill('오리하르콘');
+  await search.getByRole('button', { name: '찾기' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '‘오리하르콘’ 검색 결과 5점' })).toBeVisible();
+  await search.getByLabel('형태').selectOption('dagger');
+  await search.getByRole('button', { name: '찾기' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '‘오리하르콘’ 검색 결과 1점' })).toBeVisible();
+  await page.getByRole('link', { name: /오리하르콘 단검/ }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: '오리하르콘 단검' })).toBeVisible();
+  await expect(page.getByText('전설 금속 장식품', { exact: true })).toBeVisible();
+  await expect(page.getByText(/크리티아스/).first()).toBeVisible();
+  await expectNoA11yViolations(page);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('칠지도: 동양 도검으로 찾을 수 있고, 연표 4세기 칸에서 상세로 이어진다', async ({ page }) => {
+  await page.goto('/?q=칠지도');
+  await expect(page.getByRole('status').filter({ hasText: '‘칠지도’ 검색 결과 1점' })).toBeVisible();
+  await page.goto('/timeline');
+  await page.getByRole('link', { name: '칠지도' }).click();
+  await expect(page).toHaveURL(/\/swords\/chiljido$/);
+  await expect(page.getByRole('heading', { level: 1, name: '칠지도' })).toBeVisible();
+  await expect(page.getByText('七支刀', { exact: false })).toBeVisible();
+  await expect(page.getByText(/이소노카미 신궁/).first()).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
 test('상세: 날이 선 15cm 미만 칼(장도)은 장식용이 아니라 15cm 미만 진검이라고 알린다', async ({ page }) => {
   await page.goto('/swords/jangdo');
   await expect(page.getByText('15cm 미만 진검', { exact: true })).toBeVisible();
@@ -79,10 +115,10 @@ test('쪽 이동과 형태 거르기: 조건이 주소에 남는다', async ({ p
   await expect(pages.getByRole('link', { name: /^1 ?쪽$/ })).toHaveAttribute('aria-current', 'page');
   await pages.getByRole('link', { name: '다음 쪽' }).click();
   await expect(page).toHaveURL(/category=legend.*page=2|page=2.*category=legend/);
-  await expect(page.getByRole('status').filter({ hasText: '112점 가운데 25–48번째' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '114점 가운데 25–48번째' })).toBeVisible();
   await expect(pages.getByRole('link', { name: /^2 ?쪽$/ })).toHaveAttribute('aria-current', 'page');
   await pages.getByRole('link', { name: /^5 ?쪽$/ }).click();
-  await expect(tiles(page)).toHaveCount(16);
+  await expect(tiles(page)).toHaveCount(18);
   await expect(pages.getByRole('link', { name: '다음 쪽' })).toHaveCount(0);
   await expectNoA11yViolations(page);
   await expectNoHorizontalOverflow(page);
@@ -204,8 +240,8 @@ test('찾기와 정렬: 주소에 남고 결과 수를 알려 준다', async ({ 
   await search.getByLabel('이름으로 찾기').fill('LongSword');
   await search.getByRole('button', { name: '찾기' }).click();
   await expect(page).toHaveURL(/q=LongSword/);
-  // 영문 이름(Longsword)으로 찾고, 대소문자는 가리지 않습니다.
-  await expect(page.getByRole('status').filter({ hasText: '검색 결과 1점' })).toBeVisible();
+  // 영문 이름(Longsword)으로 찾고, 대소문자는 가리지 않습니다. 롱소드와 전설 금속 장검 7점이 나옵니다.
+  await expect(page.getByRole('status').filter({ hasText: '검색 결과 8점' })).toBeVisible();
   await expect(page.getByRole('link', { name: /롱소드/ })).toBeVisible();
 
   await page.goto('/?sort=price-desc');
@@ -360,6 +396,26 @@ test('도검 비교: 상세에서 넘어와 도검을 더 고르면 주소에 �
   await expect(page).toHaveTitle(/도검 비교/);
   await expectNoA11yViolations(page);
   await expectNoHorizontalOverflow(page);
+});
+
+test('전설 금속과 칠지도: 찜하고 비교할 수 있다', async ({ page }) => {
+  await page.goto('/swords/mithril-rapier');
+  await page.getByRole('button', { name: '찜하기' }).click();
+  await page
+    .getByRole('banner')
+    .getByRole('link', { name: /찜 목록/ })
+    .click();
+  await expect(page.getByRole('link', { name: /미스릴 레이피어/ })).toBeVisible();
+
+  await page.goto('/compare?a=mithril-rapier');
+  await expect(page.getByLabel('1번째 도검')).toHaveValue('mithril-rapier');
+  await page.getByLabel('2번째 도검').selectOption('chiljido');
+  await page.getByRole('button', { name: '비교하기' }).click();
+  const table = page.getByRole('table', { name: '고른 도검의 제원 비교' });
+  await expect(table.getByRole('columnheader', { name: '미스릴 레이피어' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: '칠지도' })).toBeVisible();
+  await expect(table.getByRole('cell', { name: '전설 금속' })).toBeVisible();
+  await expectNoA11yViolations(page);
 });
 
 test('검색 엔진: sitemap, robots, 공유 정보, 상품 구조화 데이터', async ({ page, request }) => {

@@ -49,7 +49,16 @@ export const countryCodeSchema = z.enum([
 
 export const currencyCodeSchema = z.enum(['KRW', 'USD', 'JPY', 'CNY', 'GBP', 'EUR', 'AUD', 'CAD']);
 
-export const swordCategorySchema = z.enum(['east', 'west', 'middle', 'americas', 'legend', 'fantasy', 'fiction']);
+export const swordCategorySchema = z.enum([
+  'east',
+  'west',
+  'middle',
+  'americas',
+  'legend',
+  'metal',
+  'fantasy',
+  'fiction',
+]);
 
 const swordKindSchema = z.enum(['straight', 'curved', 'great', 'dagger', 'exotic', 'training']);
 
@@ -63,12 +72,29 @@ const swordArtSchema = z.object({
     fuller: z.boolean().optional(),
     ridge: z.boolean().optional(),
     hamon: z.boolean().optional(),
-    inscription: z.enum(['stars', 'runes']).optional(),
+    inscription: z.enum(['stars', 'runes', 'inlay']).optional(),
     wave: z.number().optional(),
     waves: z.number().optional(),
     flare: z.number().optional(),
     bulge: z.number().optional(),
-    material: z.enum(['steel', 'bronze', 'wood', 'bamboo', 'foam', 'crystal']).optional(),
+    material: z
+      .enum([
+        'steel',
+        'bronze',
+        'wood',
+        'bamboo',
+        'foam',
+        'crystal',
+        'mithril',
+        'orichalcum',
+        'adamantite',
+        'damascus',
+        'meteoric',
+        'hihiirokane',
+        'uru',
+      ])
+      .optional(),
+    branches: z.number().optional(),
     color: color.optional(),
     teeth: z.boolean().optional(),
     sleeve: z.object({ length: z.number(), color }).optional(),

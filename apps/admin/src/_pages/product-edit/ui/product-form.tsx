@@ -100,6 +100,7 @@ const TIP_LABEL: Record<SwordArt['blade']['tip'], string> = {
 const INSCRIPTION_OPTIONS = [
   { value: 'stars', label: '별자리 상감' },
   { value: 'runes', label: '룬 문양 새김' },
+  { value: 'inlay', label: '금상감 명문' },
 ];
 const POMMEL_LABEL: Record<SwordArt['pommel']['type'], string> = {
   cap: '캡',

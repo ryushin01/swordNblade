@@ -5,6 +5,7 @@ import {
   CATALOG_V14_IDS,
   CATALOG_V15_IDS,
   CATALOG_V18_IDS,
+  CATALOG_V20_IDS,
 } from './catalog';
 import { createDbWithSeed, type Db, seedAddedInFrom, type SeedBundle } from './db';
 import { SEED_ORDERS, SEED_SWORDS, SEED_VERSION } from './seed';
@@ -31,6 +32,8 @@ const ADDED_IN: Record<string, number> = {
   ...Object.fromEntries(CATALOG_V15_IDS.map((id) => [id, 15])),
   // 1.10.0: 생김새를 확인하지 못해 미뤘던 검 5점(키블레이드·모나드·기적의 검·라이트브링어·블랙파이어)
   ...Object.fromEntries(CATALOG_V18_IDS.map((id) => [id, 18])),
+  // 1.16.0: 전설 금속 35점(미스릴·오리하르콘·아다만트·다마스쿠스강·운철·히히이로카네·우루)과 칠지도 등 5점
+  ...Object.fromEntries(CATALOG_V20_IDS.map((id) => [id, 20])),
 };
 
 /**

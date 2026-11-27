@@ -48,6 +48,15 @@ test.describe('데스크톱', () => {
     await shoot(page, 'shop-en-detail', 1500);
   });
 
+  test('전설 금속 목록·칠지도 상세', async ({ page }) => {
+    await page.goto('/?category=metal');
+    await expect(page.getByRole('heading', { level: 1, name: '전설 금속' })).toBeVisible();
+    await page.getByRole('list', { name: '전설 금속' }).scrollIntoViewIfNeeded();
+    await shoot(page, 'shop-metals', 1500);
+    await page.goto('/swords/chiljido');
+    await shoot(page, 'shop-chiljido', 1500);
+  });
+
   test('장바구니·주문서 오류·찜 목록·회원가입·어드민', async ({ page }) => {
     test.setTimeout(180_000);
     // 국내 출고와 영국 출고 상품을 함께 담습니다.

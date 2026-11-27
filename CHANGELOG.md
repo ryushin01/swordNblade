@@ -1,5 +1,17 @@
 # 버전 기록
 
+## 1.16.2 - 2026-11-27
+
+품질 검사를 넓히고 CI를 빠르게 했습니다(사용자 요청, 유료 도구 없음). `pnpm check` 하나로 CI와 같은 검사를 로컬에서 돌리고 CI가 그것을 부르며, 시각 회귀(Playwright)와 로직 계층 커버리지 80% 확인을 더했습니다. 화면에 쓰지 않던 한글 글꼴 선언을 빼 CSS가 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로).
+
+- `pnpm check [단계]`(`scripts/check.mjs`): `quality`(lint → format:check → typecheck → test:coverage → 커버리지 표·로직 계층 80%) · `storybook` · `build`(빌드 → 크기) · `e2e-shop` · `e2e-admin` · `visual` · `lighthouse`(`--upload.target=filesystem`). CI의 작업마다 한 단계씩 부름
+- 커버리지: 패키지별 하한은 그대로. `coverage-summary.json`을 모아 표를 CI 작업 요약(`$GITHUB_STEP_SUMMARY`)에 쓰고, 로직 계층(앱 `shared/lib`·`*/model`·`*/api`, `@snb/api`)이 문장 80% 미만이면 실패. 모자라던 쇼핑몰 `shared/lib`(77.1%)·`*/api`(71.4%), 어드민 `shared/lib`(3.7%)·`*/api`(0%)에 테스트를 더해 97.1%·95.5%·100%·100%(어드민 전체 11.1 → 39.2%)
+- 시각 회귀: `apps/shop/e2e/pages.visual.ts`(주요 화면 15개 × 데스크톱·모바일, 한국어·영어·어드민)와 `stories.visual.ts`(쇼핑몰 42·어드민 4 스토리)를 `toHaveScreenshot`으로 비교. 동작 줄이기 + `animations: 'disabled'`로 SSGOI 전환·부조 연출을 멈추고 브라우저 시계를 고정. 기준 이미지는 CI와 같은 Playwright 공식 Docker 이미지(Linux)에서 만듦(CI 결과물 `visual-baseline`, 또는 `pnpm visual:docker --update`)
+- 접근성: 메뉴 서랍을 연 상태(한·영, Escape로 닫고 초점 복귀), 빈 찾기 결과, 장바구니 수량 변경 뒤, 어드민 삭제 확인 말풍선을 axe로 검사. Storybook a11y는 이미 두 앱 모두 위반이면 실패(`a11y: { test: 'error' }`)임을 확인
+- CSS: 루트 레이아웃에서 쓰지 않던 SnbBatang `@font-face`(unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 뺌. 화면 글꼴은 2.0.0부터 운영체제 산세리프라 그림은 같음. 글꼴 파일과 `pnpm fonts`는 Storybook 미리보기용으로 남김. 쇼핑몰 JS 518.47 → 518.23 kB
+- CI: 같은 브랜치의 이전 실행 취소, Markdown만 바뀌면 브라우저 검사 건너뜀, PR은 Turborepo `--affected`로 바뀐 패키지만 검사하고 영향받지 않은 앱의 E2E·Lighthouse를 건너뜀, 빌드 결과물을 E2E·시각 회귀·Lighthouse가 다시 씀, 쇼핑몰 E2E 3조각(shard). 캐시: pnpm 저장소, `.turbo/cache`, `.next/cache`, Playwright 브라우저(원격 캐시 없음). 실패할 때만 HTML 리포트·차이 이미지·Lighthouse 결과를 올림(7일)
+- 테스트: 프로필 사진·상품 사진 줄이기(캔버스 흉내), 저장소 오류·메모리 대체, 쇼핑몰·어드민 API 클라이언트(Mock API 시작·워커 경로·재시도·페이지 안 모드·401), 회원 세션 흐름(가입·로그인·로그아웃·내 주문·취소·프로필 사진), 어드민 세션 토큰·분 단위 시계·상품·주문·설정·통계 쿼리와 저장 메시지
+
 ## 1.16.1 - 2026-11-27
 
 바깥이 끊기거나 서비스 워커를 쓸 수 없어도 쇼핑몰·어드민의 모든 화면이 내용과 함께 뜨게 고치고, 오프라인 E2E를 모든 화면·주요 상태로 넓혔습니다(사용자 요청). 바깥 요청을 모두 끊고 둘러보니 바깥 의존은 없었지만, 서비스 워커 등록이 거부되는 브라우저(쿠키 차단 등)에서는 목록 위에 오류가 뜨고 상세·장바구니·주문·찜·어드민 전체가 비었습니다. 이제 같은 Mock API가 페이지 안에서 답합니다.

@@ -13,6 +13,8 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "e2e": "turbo run e2e --concurrency=1",
+    "check": "node scripts/check.mjs",
+    "visual:docker": "bash scripts/visual-docker.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky || true",

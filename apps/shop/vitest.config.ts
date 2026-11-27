@@ -13,7 +13,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**'],
       exclude: ['src/**/*.test.*', 'src/**/*.stories.tsx', 'src/app/**'],
-      reporter: ['text-summary'],
+      reporter: ['text-summary', 'json-summary'],
       thresholds: { statements: 51, branches: 48, functions: 45, lines: 51 },
     },
     projects: [

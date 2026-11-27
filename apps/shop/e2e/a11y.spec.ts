@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { resetStorageEachTest } from './support';
+import { expectNoA11yViolations, resetStorageEachTest } from './support';
 
 resetStorageEachTest();
 
@@ -80,4 +80,36 @@ test('보안 헤더가 쇼핑몰·어드민·Storybook 응답에 한 번씩 붙�
   await expect(page.frameLocator('#storybook-preview-iframe').locator('#storybook-root')).not.toBeEmpty({
     timeout: 30_000,
   });
+});
+
+test('메뉴 서랍: 연 상태도 axe를 통과하고, Escape로 닫으면 연 버튼으로 초점이 돌아온다(한국어·영어)', async ({
+  page,
+}) => {
+  for (const [path, open, nav] of [
+    ['/', '메뉴 열기', '쇼핑몰 메뉴'],
+    ['/en', 'Open menu', 'Shop menu'],
+  ] as const) {
+    await page.goto(path);
+    const trigger = page.getByRole('banner').getByRole('button', { name: open });
+    await trigger.click();
+    await expect(page.getByRole('dialog').getByRole('navigation', { name: nav })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('찾기 결과가 없을 때와 장바구니 수량을 바꾼 뒤에도 axe를 통과한다', async ({ page }) => {
+  await page.goto('/?q=없는도검이름');
+  await expect(page.getByText('‘없는도검이름’에 맞는 도검이 없습니다. 다른 이름으로 찾아보세요.')).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  await page.goto('/swords/hwando');
+  await page.getByRole('button', { name: '장바구니에 담기' }).click();
+  await expect(page.getByText('환도 1점을 장바구니에 담았습니다.')).toBeVisible();
+  await page.goto('/cart');
+  await page.getByLabel('환도 수량').selectOption('2');
+  await expect(page.getByLabel('환도 수량')).toHaveValue('2');
+  await expectNoA11yViolations(page);
 });

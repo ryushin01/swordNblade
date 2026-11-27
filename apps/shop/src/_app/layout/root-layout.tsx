@@ -11,17 +11,15 @@ import { SiteHeader } from '@/widgets/site-header';
 import { Providers } from '../query-client/providers';
 import { PageTransitions } from '../transitions/page-transitions';
 import { RouteBoundary } from '../transitions/route-boundary';
-import { RestFonts } from './rest-fonts';
 
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import '../styles/globals.css';
-// 한글: KoPub바탕(OFL판, 줄인 파일 이름 SnbBatang) 중 화면에 쓰는 글자만 담은 파일. pnpm --filter @snb/shop fonts로 만듭니다.
-import '../styles/fonts/snb-batang.css';
 
-// 2.0.0부터 화면 글꼴은 운영체제 산세리프(globals.css의 --font-sans)라 Spectral·Pirata One·붓글씨는 더 받지 않습니다.
-// 글꼴 파일(src/_app/fonts)은 다시 쓸 일을 위해 남겨 두었습니다.
+// 2.0.0부터 화면 글꼴은 운영체제 산세리프(globals.css의 --font-sans)라 Spectral·Pirata One·붓글씨·SnbBatang은 받지 않습니다.
+// 1.16.2에서 쓰지 않던 SnbBatang 선언(@font-face, gzip 약 3.5 kB)과 나머지 글자 조각 CSS 붙이기(RestFonts)도 화면에서 뺐습니다.
+// 글꼴 파일(src/_app/fonts, styles/fonts)은 Storybook 미리보기와 다시 쓸 일을 위해 남겨 두었습니다(pnpm --filter @snb/shop fonts).
 
 type LayoutParams = Promise<{ locale: string }>;
 
@@ -87,8 +85,6 @@ export async function RootLayout({ children, params }: { children: ReactNode; pa
             </PageTransitions>
           </Providers>
         </NextIntlClientProvider>
-        {/* 화면 글자 파일에 없는 한글은 나머지 조각으로(첫 화면 뒤에 붙임) */}
-        <RestFonts href="/fonts/snb-batang-rest.css" />
       </body>
     </html>
   );

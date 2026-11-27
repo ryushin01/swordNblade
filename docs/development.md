@@ -112,6 +112,33 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 
 스토리 테스트는 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 axe를 돌립니다. 접근성 위반이 하나라도 있으면 실패합니다(`a11y: { test: 'error' }`).
 
+### 시각 회귀 (1.16.2)
+
+`apps/shop/e2e/pages.visual.ts`(주요 화면 15개를 데스크톱·모바일로, 한국어·영어·어드민)와 `stories.visual.ts`(쇼핑몰·어드민 Storybook의 모든 스토리, 데스크톱)가 Playwright `toHaveScreenshot`으로 기준 이미지(`apps/shop/e2e/__screenshots__`)와 비교합니다. `VISUAL=1`일 때만 들어가는 프로젝트(`visual-desktop`·`visual-mobile`)라 보통 E2E에는 들어가지 않습니다.
+
+- 움직임 멈춤: 동작 줄이기(`reducedMotion: 'reduce'`, SSGOI 전환과 부조 스크롤 연출이 꺼짐) + `animations: 'disabled'` + 글자 커서 숨김. 할인 기간처럼 날짜에 따라 바뀌는 표시는 브라우저 시계를 2026-11-27 12:00(KST)로 고정합니다. 허용 차이는 픽셀의 1%입니다.
+- 화면 글꼴이 운영체제 글꼴이라 기준 이미지는 Linux에서만 만들고 비교합니다(파일 이름에 운영체제를 붙이지 않음). CI는 Playwright 공식 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`) 컨테이너 안에서 돌립니다. macOS에서 `pnpm check visual`은 건너뜁니다.
+- 기준 이미지 만들기: CI를 손으로 돌려(`gh workflow run ci.yml --ref <브랜치> -f update-snapshots=true`) 결과물 `visual-baseline`을 받아 `apps/shop/e2e/__screenshots__`에 넣고 커밋합니다. 로컬에서는 colima로 Docker를 켜고 `pnpm visual:docker --update`(amd64 이미지, Apple Silicon에서는 느림)를 씁니다. 화면을 일부러 바꿨으면 같은 방법으로 다시 만듭니다.
+- 실패하면 CI가 리포트와 차이 이미지(기대·실제·차이)를 `reports-visual` 결과물로 올립니다(7일).
+
+### CI와 `pnpm check` (1.16.2)
+
+`scripts/check.mjs`가 CI와 같은 검사를 같은 순서로 돌립니다. CI(`.github/workflows/ci.yml`)의 작업은 이 스크립트의 단계 하나씩을 부릅니다.
+
+| 단계 | 내용 | CI 작업 |
+|---|---|---|
+| `quality` | `lint` → `format:check` → `typecheck` → `test:coverage` → 커버리지 표·로직 계층 80% | Lint · Format · Typecheck · Test |
+| `storybook` | 모든 스토리 렌더링 + axe | Storybook |
+| `build` | 두 앱 빌드(Storybook 포함, `ADMIN_ORIGIN` 기본 `http://localhost:3102`) → 번들 크기 | Build · Size |
+| `e2e-shop` / `e2e-admin` | 프로덕션 빌드 E2E(`E2E_SHARD=1/3`처럼 나눔) | E2E (쇼핑몰 1/3~3/3) / E2E (어드민) |
+| `visual` | 시각 회귀(Linux만) | 시각 회귀 |
+| `lighthouse` | Lighthouse 기준(`--upload.target=filesystem`, 결과는 `.lighthouseci`) | Lighthouse |
+
+- 커버리지 표(`scripts/coverage-summary.mjs`): 패키지마다 vitest의 `coverage-summary.json`을 모아 CI 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다. 로직 계층(앱의 `shared/lib`(테스트 도우미 제외)·`*/model`·`*/api`, `@snb/api`)은 문장 80% 미만이면 실패합니다. 패키지별 하한(`vitest.config.ts`)은 그대로입니다.
+- 빌드 시간: 같은 브랜치의 이전 실행은 취소(`concurrency`), Markdown만 바뀌면 브라우저 검사를 건너뜀, PR은 Turborepo `--affected`로 바뀐 패키지만 린트·타입·테스트·스토리 검사, 쇼핑몰이 영향받지 않으면 쇼핑몰 E2E·Lighthouse를, 어드민이 영향받지 않으면 어드민 E2E를 건너뜀. 빌드는 한 번 하고 결과물(`build.tar`)을 E2E·시각 회귀·Lighthouse가 다시 씁니다. 쇼핑몰 E2E는 3조각으로 나눠 동시에 돌립니다.
+- 캐시(모두 GitHub 캐시, 토큰이 필요한 Turborepo 원격 캐시는 쓰지 않음): pnpm 저장소(`setup-node`), `.turbo/cache`(작업별, PR은 main의 캐시를 읽음), `.next/cache`, Playwright 브라우저(`~/.cache/ms-playwright`, 버전별. 캐시가 있으면 시스템 의존성만 설치).
+- 리포트: E2E·시각 회귀는 실패할 때만 HTML 리포트와 `test-results`(추적·차이 이미지)를, Lighthouse는 `.lighthouseci`를 올립니다(보관 7일).
+
 ## 코드 스타일
 
 - ESLint(`eslint.config.mjs`): Next.js 권장 규칙(Core Web Vitals, TypeScript, jsx-a11y, React Hooks)과 import 정렬. 순서는 react → next → 외부 패키지 → `@snb/` → `@/` → 상대 경로 → `import type` → CSS입니다. `pnpm lint`는 ESLint와 Steiger를 함께 돌립니다.
@@ -202,7 +229,7 @@ VoiceOver로 직접 들어 보는 점검은 사람이 해야 합니다. 다음�
 ## 품질 예산
 
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 루트 `eslint.config.mjs`에서 이미 등록된 플러그인의 recommended 규칙을 모두 켭니다. 가로 스크롤용 `role="region"` + `tabIndex={0}`은 허용합니다.
-- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 520 kB, CSS 12 kB(gzip)를 넘으면 실패합니다. 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS에는 한글 글꼴의 unicode-range(글자 목록)가 들어 있어 도검 설명의 새 글자가 늘면 조금씩 커집니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
+- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 520 kB, CSS 12 kB(gzip)를 넘으면 실패합니다. 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS는 1.16.2에서 화면에 쓰지 않던 SnbBatang `@font-face`(한글 글꼴의 unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 루트 레이아웃에서 빼 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로). 화면 글꼴은 운영체제 산세리프라 그림은 같습니다. 글꼴 파일과 `pnpm fonts`는 Storybook 미리보기용으로 남아 있습니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
 - **화면 전환(SSGOI):** 제공자는 `_app/transitions/page-transitions.tsx`, 규칙은 `config.ts`, 경계(`RouteBoundary`)는 루트 레이아웃의 `main` 안에 둡니다.
   - 경계는 Suspense 없이 직접 만듭니다. `@ssgoi/react/nextjs`의 `SsgoiRouteBoundary`는 Suspense를 품어, 자바스크립트 없이 열면 비동기로 그리는 화면이 숨은 채로 남고, 경계 안에서 `notFound()`가 스트리밍 뒤에 나면 404 대신 200이 됩니다(이 앱은 `cacheComponents`를 쓰지 않아 `usePathname`이 멈추지 않음).
   - 404 화면도 경계 안에 둡니다. 경계 밖에 두면 앱 안에서 없는 주소로 이동할 때 떠나는 화면이 지워지지 않고 남습니다.

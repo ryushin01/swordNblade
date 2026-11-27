@@ -167,3 +167,13 @@ test('로그인: 로그인하지 않으면 어드민을 볼 수 없고, 틀린 �
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: '이메일 또는 비밀번호가 맞지 않습니다.' })).toBeVisible();
 });
+
+test('상품 삭제: 확인 말풍선을 연 상태도 axe를 통과하고, 그대로 두면 목록에 남는다', async ({ page }) => {
+  await page.goto('/admin/products');
+  await page.getByRole('button', { name: '환도 삭제' }).click();
+  await expect(page.getByText('환도을(를) 삭제할까요?')).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole('button', { name: '취소' }).click();
+  await expect(page.getByText('환도을(를) 삭제할까요?')).toBeHidden();
+  await expect(page.getByRole('link', { name: '환도 수정' })).toBeVisible();
+});

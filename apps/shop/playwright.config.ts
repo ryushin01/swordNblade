@@ -5,21 +5,46 @@ const BASE_URL = process.env.E2E_BASE_URL;
 const PORT = Number(process.env.E2E_PORT ?? 3101);
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 3102);
 
+/**
+ * 시각 회귀(pnpm visual, VISUAL=1): *.visual.ts만 돌리고 기준 이미지(e2e/__screenshots__)와 비교합니다.
+ * 기준 이미지는 Linux(Playwright 공식 Docker 이미지, CI와 같음)에서만 만들므로 파일 이름에 운영체제를 붙이지 않습니다.
+ * 움직임은 멈춥니다: 동작 줄이기(SSGOI 전환·부조 스크롤 연출이 꺼짐) + animations: 'disabled'.
+ */
+const VISUAL = process.env.VISUAL === '1';
+
 /** 프로덕션 빌드(next start)를 띄워 검사합니다. 먼저 `pnpm build`가 필요합니다. */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // CI는 GitHub 주석(github)과 함께, 실패했을 때 올릴 HTML 리포트(차이 이미지 포함)를 남깁니다.
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: BASE_URL ?? `http://localhost:${PORT}`, trace: 'retain-on-failure', locale: 'ko-KR' },
-  projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    // README 화면 촬영(pnpm screenshots). 화면 파일을 덮어쓰므로 SCREENSHOTS=1일 때만 넣습니다.
-    ...(process.env.SCREENSHOTS === '1'
-      ? [{ name: 'screenshots', testMatch: /readme\.screenshots\.ts/, use: { ...devices['Desktop Chrome'] } }]
-      : []),
-  ],
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}{ext}',
+  expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } },
+  // 시각 회귀에서 기준 이미지가 없으면 만들지 않고 실패합니다(만들 때는 --update-snapshots).
+  updateSnapshots: VISUAL ? 'none' : 'missing',
+  projects: VISUAL
+    ? [
+        {
+          name: 'visual-desktop',
+          testMatch: /\.visual\.ts$/,
+          use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
+        },
+        {
+          name: 'visual-mobile',
+          testMatch: /pages\.visual\.ts$/,
+          use: { ...devices['Pixel 7'], reducedMotion: 'reduce' },
+        },
+      ]
+    : [
+        { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+        { name: 'mobile', use: { ...devices['Pixel 7'] } },
+        // README 화면 촬영(pnpm screenshots). 화면 파일을 덮어쓰므로 SCREENSHOTS=1일 때만 넣습니다.
+        ...(process.env.SCREENSHOTS === '1'
+          ? [{ name: 'screenshots', testMatch: /readme\.screenshots\.ts/, use: { ...devices['Desktop Chrome'] } }]
+          : []),
+      ],
   // 쇼핑몰과 어드민(/admin)을 함께 띄웁니다. 쇼핑몰은 ADMIN_ORIGIN=http://localhost:3102로 빌드해야 합니다.
   webServer: BASE_URL
     ? undefined

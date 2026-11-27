@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { apiFetch } from '@/shared/api';
+import { api } from '@/shared/api';
 
 import type { Sword, SwordCategory } from '@snb/domain';
 
@@ -22,7 +22,7 @@ const fromServer = <T>(initialData: T | undefined) =>
 export function useSwords(category?: SwordCategory, initialData?: Sword[]) {
   return useQuery({
     queryKey: swordKeys.list(category),
-    queryFn: () => apiFetch<Sword[]>(category ? `/api/swords?category=${category}` : '/api/swords'),
+    queryFn: () => api.getSwords(category ? { queries: { category } } : undefined),
     ...fromServer(initialData),
   });
 }
@@ -30,7 +30,7 @@ export function useSwords(category?: SwordCategory, initialData?: Sword[]) {
 export function useSword(slug: string, initialData?: Sword) {
   return useQuery({
     queryKey: swordKeys.detail(slug),
-    queryFn: () => apiFetch<Sword>(`/api/swords/${encodeURIComponent(slug)}`),
+    queryFn: () => api.getSword({ params: { slug: encodeURIComponent(slug) } }),
     ...fromServer(initialData),
   });
 }

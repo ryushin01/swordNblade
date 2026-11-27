@@ -18,16 +18,9 @@ function Probe() {
 }
 
 const { server, db } = createMockServer();
-let restoreFetch: () => void = () => {};
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
-  const mockedFetch = globalThis.fetch;
-  globalThis.fetch = (input, init) =>
-    mockedFetch(typeof input === 'string' && input.startsWith('/') ? `http://localhost${input}` : input, init);
-  restoreFetch = () => {
-    globalThis.fetch = mockedFetch;
-  };
 });
 afterEach(() => {
   server.resetHandlers();
@@ -35,7 +28,6 @@ afterEach(() => {
   useCartStore.setState({ lines: [], destination: 'KR' });
 });
 afterAll(() => {
-  restoreFetch();
   server.close();
 });
 

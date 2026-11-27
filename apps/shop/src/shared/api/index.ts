@@ -1,1 +1,2 @@
-export { apiFetch, ApiRequestError, setApiAuthToken } from './client';
+export { api, http, setApiAuthToken } from './client';
+export { ApiRequestError } from '@snb/api';

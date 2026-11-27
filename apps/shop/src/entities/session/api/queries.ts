@@ -2,12 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiFetch, ApiRequestError } from '@/shared/api';
+import { api, ApiRequestError } from '@/shared/api';
 
 import { useSessionStore } from '../model/store';
 import { useSessionHydrated } from '../model/use-session-hydration';
 
-import type { Order, User } from '@snb/domain';
 import type { AuthResponse, LoginBody, SignupBody } from '@snb/mocks';
 
 const sessionKeys = {
@@ -26,7 +25,7 @@ export function useMe() {
     retry: false,
     queryFn: async () => {
       try {
-        return await apiFetch<User>('/api/auth/me');
+        return await api.getMe();
       } catch (error) {
         // 세션이 만료됐을 때(401)만 토큰을 지웁니다. 페이지를 떠나며 끊긴 요청이나 네트워크 오류로는 로그아웃하지 않습니다.
         if (error instanceof ApiRequestError && error.status === 401) setToken(null);
@@ -41,7 +40,7 @@ export function useMyOrders() {
   return useQuery({
     queryKey: sessionKeys.orders(token),
     enabled: Boolean(token),
-    queryFn: () => apiFetch<Order[]>('/api/me/orders'),
+    queryFn: () => api.getMyOrders(),
   });
 }
 
@@ -49,7 +48,7 @@ export function useMyOrders() {
 export function useCancelOrder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiFetch<Order>(`/api/me/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+    mutationFn: (id: string) => api.cancelMyOrder(undefined, { params: { id: encodeURIComponent(id) } }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['session'] });
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
@@ -68,9 +67,9 @@ export function useUpdateAvatar() {
       if (file) {
         const form = new FormData();
         form.append('file', file, 'avatar.jpg');
-        ({ url: avatarUrl } = await apiFetch<{ url: string }>('/api/images', { method: 'POST', body: form }));
+        ({ url: avatarUrl } = await api.uploadImage(form));
       }
-      return apiFetch<User>('/api/me/profile', { method: 'PUT', body: JSON.stringify({ avatarUrl }) });
+      return api.updateProfile({ avatarUrl });
     },
     onSuccess: (user) => {
       queryClient.setQueryData(sessionKeys.me(token), user);
@@ -79,11 +78,11 @@ export function useUpdateAvatar() {
   });
 }
 
-function useStartSession<TBody>(path: string) {
+function useStartSession<TBody>(start: (body: TBody) => Promise<AuthResponse>) {
   const setToken = useSessionStore((state) => state.setToken);
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: TBody) => apiFetch<AuthResponse>(path, { method: 'POST', body: JSON.stringify(body) }),
+    mutationFn: start,
     onSuccess: ({ token, user }) => {
       setToken(token);
       queryClient.setQueryData(sessionKeys.me(token), user);
@@ -91,14 +90,14 @@ function useStartSession<TBody>(path: string) {
   });
 }
 
-export const useLogin = () => useStartSession<LoginBody>('/api/auth/login');
-export const useSignup = () => useStartSession<SignupBody>('/api/auth/signup');
+export const useLogin = () => useStartSession((body: LoginBody) => api.login(body));
+export const useSignup = () => useStartSession((body: SignupBody) => api.signup(body));
 
 export function useLogout() {
   const setToken = useSessionStore((state) => state.setToken);
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => apiFetch<void>('/api/auth/logout', { method: 'POST' }),
+    mutationFn: () => api.logout(undefined),
     onSettled: () => {
       setToken(null);
       queryClient.removeQueries({ queryKey: ['session'] });

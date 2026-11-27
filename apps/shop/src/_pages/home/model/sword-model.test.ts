@@ -1,10 +1,47 @@
-import { describe, expect, it, vi } from 'vitest';
+import { http as mock, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { loadSwordModel, SWORD_MODEL_HEIGHT } from './sword-model';
+import { loadSwordModel, SWORD_MODEL_HEIGHT, SWORD_MODEL_URL } from './sword-model';
+
+// 모델 파일은 axios(jsdom에서는 XMLHttpRequest)로 받으므로, MSW가 XHR 요청을 가로채 저장소 파일을 돌려줍니다.
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => {
+  server.resetHandlers();
+  vi.restoreAllMocks();
+});
+afterAll(() => server.close());
+
+const modelDir = join(process.cwd(), 'public/models/excalibur-fgo');
 
 describe('loadSwordModel', () => {
+  it('저장소의 모델 파일을 받아 칼끝이 위로 선 모델을 무대 크기에 맞춰 돌려준다', async () => {
+    server.use(
+      mock.get('*/models/excalibur-fgo/:file', ({ params }) => {
+        const file = String(params.file);
+        if (file.endsWith('.jpg')) return new HttpResponse(null, { status: 404 });
+        const bytes = readFileSync(join(modelDir, file));
+        return new HttpResponse(bytes, { headers: { 'Content-Type': 'application/octet-stream' } });
+      }),
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const progress: number[] = [];
+    const mesh = await loadSwordModel((ratio) => progress.push(ratio));
+    expect(SWORD_MODEL_URL).not.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    // 직접 만든 검이 아니라 받은 모델(삼각형 3954/3개, 텍스처 좌표 포함)이다.
+    expect(mesh.positions.length / 9).toBe(3954 / 3);
+    expect(mesh.uvs).toBeDefined();
+    expect(progress.at(-1)).toBe(1);
+    const ys = Array.from({ length: mesh.positions.length / 3 }, (_, i) => mesh.positions[i * 3 + 1]!);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(SWORD_MODEL_HEIGHT, 5);
+  });
+
   it('모델 파일을 받지 못하면 직접 만든 검을 무대 크기에 맞춰 돌려준다', async () => {
-    vi.stubGlobal('fetch', () => Promise.resolve(new Response('없음', { status: 404 })));
+    server.use(mock.get('*/models/*', () => new HttpResponse('없음', { status: 404 })));
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const progress: number[] = [];
     const mesh = await loadSwordModel((ratio) => progress.push(ratio));

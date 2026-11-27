@@ -2,14 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { apiFetch } from '@/shared/api';
-
-import type { CustomsConfig } from '@snb/domain';
+import { api } from '@/shared/api';
 
 export function useCustomsConfig() {
   return useQuery({
     queryKey: ['customs-config'],
-    queryFn: () => apiFetch<CustomsConfig>('/api/customs-config'),
+    queryFn: () => api.getCustomsConfig(),
     staleTime: 5 * 60 * 1000,
   });
 }

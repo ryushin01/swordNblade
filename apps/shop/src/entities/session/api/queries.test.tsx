@@ -13,26 +13,15 @@ function Probe() {
   return <p>{me.status}</p>;
 }
 
+// API 요청은 axios(jsdom에서는 XMLHttpRequest)로 나가고, Node용 Mock 서버(MSW)가 가로챕니다.
 const { server } = createMockServer();
-let restoreFetch: () => void = () => {};
 
-beforeAll(() => {
-  server.listen({ onUnhandledFrame: 'error' });
-  const mockedFetch = globalThis.fetch;
-  globalThis.fetch = (input, init) =>
-    mockedFetch(typeof input === 'string' && input.startsWith('/') ? `http://localhost${input}` : input, init);
-  restoreFetch = () => {
-    globalThis.fetch = mockedFetch;
-  };
-});
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   useSessionStore.getState().setToken(null);
 });
-afterAll(() => {
-  restoreFetch();
-  server.close();
-});
+afterAll(() => server.close());
 
 describe('useMe', () => {
   it('세션이 만료되면(401) 토큰을 지운다', async () => {

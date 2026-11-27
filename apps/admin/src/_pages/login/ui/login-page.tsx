@@ -6,7 +6,7 @@ import { Alert, Button, Card, Flex, Form, Input, Typography } from 'antd';
 
 import { ADMIN_DEMO_ACCOUNT } from '@snb/mocks/admin-account';
 
-import { apiFetch, ApiRequestError } from '@/shared/api';
+import { api, ApiRequestError } from '@/shared/api';
 import { setAdminToken } from '@/shared/lib';
 
 interface Credentials {
@@ -27,10 +27,7 @@ export function LoginPage() {
     setPending(true);
     setError(null);
     try {
-      const { token } = await apiFetch<{ token: string }>('/api/admin/login', {
-        method: 'POST',
-        body: JSON.stringify(values),
-      });
+      const { token } = await api.adminLogin(values);
       setAdminToken(token);
       router.replace('/');
     } catch (cause) {

@@ -1,9 +1,16 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import { renderWithProviders } from '@/shared/lib/test';
 
 import { IntroStage } from './intro-stage';
+
+// 모델 파일 요청(axios, jsdom에서는 XMLHttpRequest)이 실제 네트워크로 나가지 않게 MSW가 404로 답합니다(기본 검으로 돌아감).
+const server = setupServer(http.get('*/models/*', () => new HttpResponse(null, { status: 404 })));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterAll(() => server.close());
 
 describe('IntroStage', () => {
   beforeEach(() => {
@@ -23,7 +30,10 @@ describe('IntroStage', () => {
     const user = userEvent.setup();
     renderWithProviders(<IntroStage />);
     await user.click(screen.getByRole('button', { name: '입장하기' }));
-    expect(await screen.findByText('이 브라우저에서는 3D 검을 보여 줄 수 없습니다.')).toBeInTheDocument();
+    // 무대·모델 코드(axios·Zodios 포함)를 처음 불러오는 데 기본 대기(1초)보다 오래 걸릴 수 있어 넉넉히 기다립니다.
+    expect(
+      await screen.findByText('이 브라우저에서는 3D 검을 보여 줄 수 없습니다.', {}, { timeout: 10_000 }),
+    ).toBeInTheDocument();
     expect(window.sessionStorage.getItem('snb-intro-entered')).toBe('1');
   });
 

@@ -4,6 +4,7 @@
 
 | 패키지 | 역할 |
 |---|---|
+| `@snb/api` | Mock API 계약(`contract.ts`, zod 스키마 + Zodios `makeApi`), 클라이언트 `createApiClient`(axios 인스턴스 `http`와 Zodios `api`), `ApiRequestError`. 스키마가 도메인 타입과 같은지는 `type-checks.ts`가 타입 검사로 확인 |
 | `@snb/domain` | 타입(`Sword`, `Order`, `CustomsConfig`), 관세 계산 `estimateCustoms`, 소지허가 판단, 금액·길이 표시 형식 |
 | `@snb/mocks` | 334점 시드 데이터(`seed.ts`의 16점과 `catalog/`의 318점)와 시드 묶음(`/seed-bundle`), 메모리 DB(`createDbWithSeed`, 서버·테스트용 `createDb`), MSW 핸들러, 브라우저(`/browser`)·Node(`/node`) 진입점 |
 | `@snb/sword-art` | 도검 부조 `SwordRelief`, 칼날 로고 `BladeMark` |
@@ -30,9 +31,9 @@
 
 ## Mock API
 
-- 브라우저: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`). 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
+- 브라우저: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`). 앱은 `fetch` 대신 `@snb/api`의 Zodios 클라이언트(`api.getSwords()` 등, axios XHR)로 요청하고, MSW 서비스 워커가 XHR 요청도 가로챕니다. 응답은 계약의 zod 스키마로 검사하고(요청 본문 검사는 Mock 서버가 함), 실패 응답은 `ApiRequestError`로 던집니다. 3D 모델처럼 계약 밖의 파일은 같은 axios 인스턴스(`http`)로 받습니다. 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
 - 시드 JSON은 정적 라우트(`src/app/mock-seed.json/route.ts`)가 빌드할 때 `SEED_BUNDLE`(시드 버전·도검·주문·도검이 들어온 버전 표)로 만듭니다. 그래서 도검 목록이 화면 자바스크립트에 들어가지 않고, 도검을 더해도 화면 JS가 커지지 않습니다(1.4.0). 서버 렌더링·Node Mock 서버·테스트는 모듈에서 바로 읽습니다.
-- 화면 코드(클라이언트 컴포넌트와 그것이 불러오는 모듈)는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(도검 목록 전체가 따라 들어옴). 타입만 불러오거나(`import type`), `@snb/mocks/admin-account`처럼 하위 경로를 씁니다. 다시 들어오면 번들 크기 검사(490 kB)가 실패합니다.
+- 화면 코드(클라이언트 컴포넌트와 그것이 불러오는 모듈)는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(도검 목록 전체가 따라 들어옴). 타입만 불러오거나(`import type`), `@snb/mocks/admin-account`처럼 하위 경로를 씁니다. 다시 들어오면 번들 크기 검사(520 kB)가 실패합니다.
 - Mock DB는 읽고 쓸 때마다 저장소를 다시 읽어, 다른 앱이 바꾼 값을 바로 봅니다. 저장된 값이 없으면 지금 메모리 상태를 유지합니다(시드로 되돌리지 않음).
 - 시드 버전 11(1.1.0)에서 도검 34점(단검·대검 보충, 게임 속 검의 실제 원형, 판타지·게임 분류)을 더했습니다. 예전 데이터에는 뒤에 붙이고, 이미 있는 도검의 판매 정보(이름·가격·재고·할인)는 그대로 둡니다. 새로 더한 id는 `catalog/index.ts`의 `CATALOG_V11_IDS`이고, `db.ts`가 이를 버전 11에 들어온 도검으로 적습니다.
 - 시드 버전 12(1.2.0)에서 게임·작품 속 검 10점(`CATALOG_V12_IDS`, 원작 이름 그대로 본뜬 비공식 팬 재현품)을 더하고, 원작의 합체검으로 바꾼 창작품 삼합 대검을 뺐습니다(`REMOVED_SEED_IDS`, 예전 데이터에서도 지움).
@@ -199,7 +200,7 @@ VoiceOver로 직접 들어 보는 점검은 사람이 해야 합니다. 다음�
 ## 품질 예산
 
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 루트 `eslint.config.mjs`에서 이미 등록된 플러그인의 recommended 규칙을 모두 켭니다. 가로 스크롤용 `role="region"` + `tabIndex={0}`은 허용합니다.
-- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 490 kB, CSS 12 kB(gzip)를 넘으면 실패합니다. 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. CSS에는 한글 글꼴의 unicode-range(글자 목록)가 들어 있어 도검 설명의 새 글자가 늘면 조금씩 커집니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
+- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 520 kB, CSS 12 kB(gzip)를 넘으면 실패합니다. 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS에는 한글 글꼴의 unicode-range(글자 목록)가 들어 있어 도검 설명의 새 글자가 늘면 조금씩 커집니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
 - **화면 전환(SSGOI):** 제공자는 `_app/transitions/page-transitions.tsx`, 규칙은 `config.ts`, 경계(`RouteBoundary`)는 루트 레이아웃의 `main` 안에 둡니다.
   - 경계는 Suspense 없이 직접 만듭니다. `@ssgoi/react/nextjs`의 `SsgoiRouteBoundary`는 Suspense를 품어, 자바스크립트 없이 열면 비동기로 그리는 화면이 숨은 채로 남고, 경계 안에서 `notFound()`가 스트리밍 뒤에 나면 404 대신 200이 됩니다(이 앱은 `cacheComponents`를 쓰지 않아 `usePathname`이 멈추지 않음).
   - 404 화면도 경계 안에 둡니다. 경계 밖에 두면 앱 안에서 없는 주소로 이동할 때 떠나는 화면이 지워지지 않고 남습니다.

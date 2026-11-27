@@ -32,7 +32,7 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
-  transpilePackages: ['@snb/domain', '@snb/mocks', '@snb/sword-art'],
+  transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/sword-art'],
   reactStrictMode: true,
   async headers() {
     // /admin은 어드민 앱으로 넘기고 어드민이 같은 헤더를 붙이므로 뺍니다(겹치면 X-Frame-Options가 두 번 붙음).

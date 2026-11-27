@@ -1,5 +1,17 @@
 # 버전 기록
 
+## 1.15.1 - 2026-11-27
+
+두 앱이 Fetch API로 직접 부르던 Mock API 요청을 Zodios(axios 기반)로 바꿨습니다(사용자 요청). 화면과 데이터, 오류 안내, 인증 방식은 그대로입니다. 새 의존성은 `@zodios/core` 10.9.6, `axios` 1.21.1, `zod` 3.25.76(Zodios가 zod 3을 요구)입니다.
+
+- 계약: 새 패키지 `@snb/api`에 Mock API 28개 경로를 zod 스키마와 Zodios `makeApi`로 적음(`contract.ts`). 스키마가 `@snb/domain`·`@snb/mocks`의 타입과 똑같은지는 `type-checks.ts`가 타입 검사로 확인
+- 클라이언트: `createApiClient`가 axios 인스턴스(`http`)와 Zodios 클라이언트(`api`)를 만듦. 요청마다 Mock API 시작을 기다리고, 로그인 토큰을 `Authorization: Bearer`로 붙이고, 실패 응답을 예전과 같은 `ApiRequestError`(상태, 칸 오류, `price-changed`·`out-of-stock`)로 던짐. 어드민은 토큰을 보냈는데 401이면 예전처럼 토큰을 지움. 타임아웃 없음, 같은 사이트 요청(CSP `connect-src`는 그대로)
+- 검사: 응답은 계약 스키마로 검사하고, 요청 본문은 타입으로만 맞춤(칸 오류 422는 Mock 서버가 그대로 알림). 204 응답은 `undefined`
+- 호출부: 쇼핑몰·어드민의 `apiFetch<T>(경로, …)`를 `api.getSwords()`·`api.createOrder(body)` 같은 이름 있는 호출로 바꿈. 3D 모델(`.gltf`·`.bin`·그림)은 계약 밖 정적 파일이라 같은 axios 인스턴스로 받음(`responseType` text·arraybuffer·blob). 어드민 서비스 워커 찾기(HEAD)도 같은 인스턴스
+- 그대로 둔 fetch: `@snb/mocks/browser`의 시드 JSON 받기(MSW를 켜기 전에 도는 Mock 인프라 코드), 테스트·scripts·E2E
+- 테스트: `@snb/api` 클라이언트(준비 순서, Bearer, 오류 변환, JSON 아닌 오류 본문, 401 알림, 네트워크 오류, 204, 모양이 다른 응답 거절, FormData)를 jsdom의 XHR과 MSW로 확인. 모델 받기는 MSW가 저장소 파일을 돌려주는 경우와 404인 경우. 앱 테스트의 `fetch` 주소 고치기 코드는 필요 없어져 지움
+- 번들: Zodios가 axios·zod 3을 함께 들여 쇼핑몰 JS가 약 40 kB(gzip) 늘어 515.8 kB가 됨. 크기 예산을 490 kB에서 520 kB로 올림(사용자 승인, `apps/shop/.size-limit.json`·`docs/development.md`)
+
 ## 1.15.0 - 2026-11-23
 
 첫 화면 인트로의 3D 검을 바꿨습니다(사용자 요청). Sketchfab "Excalibur - Fate/Grand Order"(Beto Alarcon, CC-BY-4.0)로 교체하고, 모델의 그림(바탕색·금속성·거칠기)을 입히도록 렌더러를 넓혔습니다. 새 의존성은 없습니다.

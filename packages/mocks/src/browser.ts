@@ -1,8 +1,9 @@
 import { setupWorker } from 'msw/browser';
 
-import { createDbWithSeed, type SeedBundle } from './db';
+import { createDbWithSeed } from './db';
 import { createHandlers } from './handlers';
 import { createIndexedDbImageStore } from './image-store';
+import { loadSeed } from './seed-loader';
 
 let started: Promise<unknown> | null = null;
 
@@ -47,13 +48,6 @@ export function startMockApi(options: {
     started = withStartTimeout(start, options.startTimeout ?? START_TIMEOUT);
   }
   return started;
-}
-
-/** 시드 JSON을 받습니다. 응답이 실패하면 오류로 알려 화면이 다시 시도할 수 있게 합니다. */
-async function loadSeed(url: string): Promise<SeedBundle> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Mock API 시드를 받지 못했습니다(${response.status}).`);
-  return (await response.json()) as SeedBundle;
 }
 
 /** 시드를 받고 서비스 워커를 시작하기까지 기다리는 최대 시간 */

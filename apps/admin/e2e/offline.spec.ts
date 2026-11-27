@@ -45,7 +45,7 @@ test('오프라인: 데모 로그인 뒤 대시보드·상품·상품 수정·�
   await expectNoA11yViolations(page);
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '대시보드' })).toBeVisible();
-  await expect(page.getByText('334', { exact: true })).toBeVisible();
+  await expect(page.getByText('374', { exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'SNB-20261103-0002' })).toBeVisible();
   await expectNoA11yViolations(page);
 

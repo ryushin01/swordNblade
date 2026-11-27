@@ -8,6 +8,7 @@ import {
   CATALOG_V14_IDS,
   CATALOG_V15_IDS,
   CATALOG_V18_IDS,
+  CATALOG_V20_IDS,
 } from './catalog';
 import { SEED_SWORDS } from './seed';
 import { createDb } from './seed-bundle';
@@ -306,6 +307,23 @@ describe('시드 버전 18', () => {
     const swords = createDb({ storageKey: 'test-db' }).read().swords;
     expect(swords).toHaveLength(SEED_SWORDS.length);
     expect(swords.slice(-CATALOG_V18_IDS.length).map((sword) => sword.id)).toEqual(CATALOG_V18_IDS);
+  });
+});
+
+describe('시드 버전 20', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('1.15.x(시드 버전 19) 데이터에는 전설 금속과 칠지도 등 40점을 뒤에 붙인다', () => {
+    const fresh = createDb({ storageKey: 'test-db' }).read();
+    const legacy = {
+      ...fresh,
+      seedVersion: 19,
+      swords: fresh.swords.filter((sword) => !CATALOG_V20_IDS.includes(sword.id)),
+    };
+    localStorage.setItem('test-db', JSON.stringify(legacy));
+    const swords = createDb({ storageKey: 'test-db' }).read().swords;
+    expect(swords).toHaveLength(SEED_SWORDS.length);
+    expect(swords.slice(-CATALOG_V20_IDS.length).map((sword) => sword.id)).toEqual(CATALOG_V20_IDS);
   });
 });
 

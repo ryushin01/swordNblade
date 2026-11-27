@@ -8,6 +8,7 @@ import {
   bladeStrip,
   bladeTipStart,
   bladeWidthAt,
+  branchOutlines,
   focusViewBox,
   hamonPath,
   type HiltLayout,
@@ -48,7 +49,29 @@ const BLADE_PIGMENT: Record<NonNullable<SwordArt['blade']['material']>, [string,
   bamboo: ['#d9c486', 0.85],
   foam: ['#3b6fb6', 0.85],
   crystal: ['#8fb8cc', 0.62],
+  // 전설 금속: 바탕 빛깔. 표면 무늬는 MetalSurface가 금속마다 따로 새깁니다.
+  mithril: ['#a9c5de', 0.62],
+  orichalcum: ['#c46a36', 0.84],
+  adamantite: ['#26323f', 0.9],
+  damascus: ['#949ba2', 0.62],
+  meteoric: ['#6b655d', 0.82],
+  hihiirokane: ['#b5301e', 0.82],
+  uru: ['#4a5570', 0.86],
 };
+
+/** 전설 금속 재질 */
+type LegendaryMetal = 'mithril' | 'orichalcum' | 'adamantite' | 'damascus' | 'meteoric' | 'hihiirokane' | 'uru';
+const LEGENDARY_METALS: readonly string[] = [
+  'mithril',
+  'orichalcum',
+  'adamantite',
+  'damascus',
+  'meteoric',
+  'hihiirokane',
+  'uru',
+] satisfies readonly LegendaryMetal[];
+const isLegendaryMetal = (material: string | undefined): material is LegendaryMetal =>
+  material !== undefined && LEGENDARY_METALS.includes(material);
 
 /**
  * 강철 칼날에 색을 따로 정했을 때의 진하기. 기본 강철(0.55)처럼 옅게 얹으면 회색 강철이 절반 넘게 비쳐
@@ -199,6 +222,7 @@ function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name:
       {art.blade.twin ? <TwinBlade art={art} fill={bladeFill} opacity={bladeOpacity} /> : null}
       <Blade art={art} fill={bladeFill} opacity={bladeOpacity} layer={layer} clipId={id('blade')} />
       {art.blade.keyBit ? <KeyBit art={art} fill={bladeFill} opacity={bladeOpacity} /> : null}
+      {art.blade.branches ? <Branches art={art} fill={bladeFill} opacity={bladeOpacity} /> : null}
       {art.collar ? <Collar art={art} layout={layout} layer={layer} /> : null}
       <Guard art={art} layout={layout} layer={layer} />
       <Grip art={art} layout={layout} layer={layer} clipId={id('grip')} />
@@ -277,6 +301,7 @@ function Blade({
         ) : null}
 
         {blade.material === 'crystal' ? <CrystalFacets art={art} layer={layer} /> : null}
+        {isLegendaryMetal(blade.material) ? <MetalSurface art={art} metal={blade.material} layer={layer} /> : null}
         {blade.segments ? <Segments art={art} layer={layer} /> : null}
         {blade.links ? <Links art={art} layer={layer} /> : null}
         {blade.holes ? <Holes art={art} layer={layer} /> : null}
@@ -285,6 +310,7 @@ function Blade({
 
         {blade.inscription === 'stars' ? <Stars art={art} layer={layer} /> : null}
         {blade.inscription === 'runes' ? <Runes art={art} layer={layer} /> : null}
+        {blade.inscription === 'inlay' ? <Inlay art={art} layer={layer} /> : null}
       </g>
       {/* 총열은 칼등 밖으로 조금 나오므로 자르지 않습니다. */}
       {blade.barrel ? <Barrel art={art} layer={layer} /> : null}
@@ -502,6 +528,17 @@ function KeyBit({ art, fill, opacity }: { art: SwordArt; fill: string; opacity: 
   return <path d={pointsToPath(outline)} fill={fill} fillOpacity={opacity} />;
 }
 
+/** 칠지도의 가지: 큰 칼날과 같은 칠로, 칼날 외곽선 밖에 가지마다 따로 그립니다. */
+function Branches({ art, fill, opacity }: { art: SwordArt; fill: string; opacity: number }) {
+  return (
+    <g>
+      {branchOutlines(art).map((outline, index) => (
+        <path key={index} d={pointsToPath(outline)} fill={fill} fillOpacity={opacity} />
+      ))}
+    </g>
+  );
+}
+
 /** 나란한 두 번째 칼날: 큰 칼날과 같은 칠로, 칼날 외곽선 밖에 따로 그립니다. */
 function TwinBlade({ art, fill, opacity }: { art: SwordArt; fill: string; opacity: number }) {
   const outline = twinBladeOutline(art);
@@ -685,6 +722,225 @@ function Runes({ art, layer }: { art: SwordArt; layer: Layer }) {
       })}
     </g>
   );
+}
+
+/**
+ * 금상감 명문(칠지도·울프베르트): 칼날 가운데 줄을 따라 작은 글자 획을 금으로 박습니다. 특정 글자를 옮기지 않은 장식 획이며,
+ * 높이 층에서는 살짝 솟은 선으로 그립니다.
+ */
+function Inlay({ art, layer }: { art: SwordArt; layer: Layer }) {
+  const isHeight = layer === 'height';
+  const { length } = art.blade;
+  const glyphs = [
+    'M-3 -4 L3 -4 M0 -4 L0 4 M-3 4 L3 4',
+    'M-3 -4 L3 -4 L3 4 M-3 0 L3 0',
+    'M0 -5 L0 5 M-3 -1 L3 -1',
+    'M-3 -4 L-3 4 L3 4 M-3 -1 L2 -1',
+    'M-3 -3 L3 -3 M-2 1 L2 1 M0 -3 L0 5',
+    'M-3 -4 L3 4 M3 -4 L-3 4',
+  ];
+  const end = Math.min(0.7, bladeTipStart(art) - 0.05);
+  const step = Math.max(0.025, (art.blade.width * 0.62) / length);
+  const count = Math.max(4, Math.floor((end - 0.06) / step));
+  return (
+    <g
+      stroke={isHeight ? H.top : GOLD}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={isHeight ? 1 : 0.9}
+    >
+      {Array.from({ length: count }, (_, index) => {
+        const t = 0.06 + index * step;
+        const center = bladePoint(art, t, 0.5);
+        const scale = (bladeWidthAt(art, t) * 0.32) / 10;
+        return (
+          <path
+            key={index}
+            d={glyphs[(index * 5) % glyphs.length]}
+            strokeWidth={1.6}
+            transform={`translate(${center.x} ${center.y}) scale(${scale})`}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * 전설 금속의 표면 무늬. 칼날 외곽선 안에서 금속마다 다른 빛깔·결을 얹습니다(높이 층은 얕은 결, 채색 층은 빛).
+ * - mithril: 칼날을 따라 흐르는 은청색 광택 띠 두 줄
+ * - orichalcum: 날 쪽의 금빛 띠와 비스듬한 붉은 금빛 결
+ * - adamantite: 가운데를 지그재그로 오가는 각진 면 경계와 그 위의 차가운 빛
+ * - damascus: 칼날 전체에 겹겹이 흐르는 물결 단조 무늬
+ * - meteoric: 운철을 산에 담갔을 때 드러나는 비드만슈테텐 격자(세 방향의 짧은 결)와 반짝이는 점
+ * - hihiirokane: 날을 따라 칼끝 쪽으로 일렁이는 불꽃빛
+ * - uru: 칼날을 따라 갈라지는 푸른 번개 결
+ */
+function MetalSurface({ art, metal, layer }: { art: SwordArt; metal: LegendaryMetal; layer: Layer }) {
+  const isHeight = layer === 'height';
+  const end = bladeTipStart(art);
+  const { length, width } = art.blade;
+  const line = (points: Point[], stroke: string, strokeWidth: number, opacity: number, key?: number) => (
+    <polyline
+      key={key}
+      points={toPoints(points)}
+      fill="none"
+      stroke={stroke}
+      strokeOpacity={opacity}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  );
+  switch (metal) {
+    case 'mithril':
+      return (
+        <g>
+          <path
+            d={pointsToPath(bladeStrip(art, 0.02, 0.97, 0.34, 0.14))}
+            fill={isHeight ? H.top : '#f2f8ff'}
+            fillOpacity={isHeight ? 0.9 : 0.75}
+          />
+          <path
+            d={pointsToPath(bladeStrip(art, 0.08, 0.9, 0.7, 0.05))}
+            fill={isHeight ? H.raised : '#dcecfb'}
+            fillOpacity={isHeight ? 0.8 : 0.65}
+          />
+        </g>
+      );
+    case 'orichalcum': {
+      const streaks: Point[][] = [];
+      for (let t = 0.05; t + (bladeWidthAt(art, t) * 0.5) / length < end; t += 0.07) {
+        streaks.push([bladePoint(art, t, 0.12), bladePoint(art, t + (bladeWidthAt(art, t) * 0.5) / length, 0.6)]);
+      }
+      return (
+        <g>
+          <path
+            d={pointsToPath(bladeStrip(art, 0.02, 0.97, 0.86, 0.2))}
+            fill={isHeight ? H.raised : '#eab04e'}
+            fillOpacity={isHeight ? 0.8 : 0.7}
+          />
+          {streaks.map((points, index) =>
+            line(points, isHeight ? H.top : '#f3c76a', width * (isHeight ? 0.03 : 0.04), isHeight ? 0.8 : 0.6, index),
+          )}
+        </g>
+      );
+    }
+    case 'adamantite': {
+      const zigzag: Point[] = [];
+      for (let t = 0.02, index = 0; t < end; t += 0.06, index += 1)
+        zigzag.push(bladePoint(art, t, index % 2 ? 0.78 : 0.22));
+      return (
+        <g>
+          {line(bladeLine(art, 0.01, 0.995, 0.5), isHeight ? H.top : '#a9bccf', width * 0.035, isHeight ? 1 : 0.75)}
+          {line(zigzag, isHeight ? H.top : '#8fa6be', width * 0.035, isHeight ? 0.9 : 0.8)}
+        </g>
+      );
+    }
+    case 'damascus': {
+      const lines = Array.from({ length: 9 }, (_, index) => {
+        const base = 0.06 + index * 0.11;
+        return Array.from({ length: 73 }, (_, step) => {
+          const t = 0.02 + ((end - 0.03) * step) / 72;
+          const ratio = base + 0.08 * Math.sin(t * 46 + index * 1.7) + 0.035 * Math.sin(t * 113 + index);
+          return bladePoint(art, t, Math.min(0.97, Math.max(0.03, ratio)));
+        });
+      });
+      return (
+        <g>
+          {lines.map((points, index) =>
+            line(
+              points,
+              isHeight ? H.low : '#3c434a',
+              width * (isHeight ? 0.022 : 0.03),
+              isHeight ? 0.85 : 0.75,
+              index,
+            ),
+          )}
+        </g>
+      );
+    }
+    case 'meteoric': {
+      const angles = [0, Math.PI / 3, (Math.PI * 2) / 3];
+      const marks: Point[][] = [];
+      const sparks: Point[] = [];
+      let index = 0;
+      for (let t = 0.04; t < end - 0.02; t += 0.045) {
+        for (const ratio of [0.25, 0.5, 0.75]) {
+          const center = bladePoint(art, t + (ratio === 0.5 ? 0.02 : 0), ratio);
+          const angle = angles[index % 3] ?? 0;
+          const half = bladeWidthAt(art, t) * 0.16;
+          marks.push([
+            { x: center.x - Math.cos(angle) * half, y: center.y - Math.sin(angle) * half },
+            { x: center.x + Math.cos(angle) * half, y: center.y + Math.sin(angle) * half },
+          ]);
+          if (index % 4 === 1) sparks.push(bladePoint(art, t + 0.012, ratio + 0.1));
+          index += 1;
+        }
+      }
+      return (
+        <g>
+          {marks.map((points, key) =>
+            line(points, isHeight ? H.top : '#d9dce2', width * 0.04, isHeight ? 0.85 : 0.75, key),
+          )}
+          {sparks.map((p, key) => (
+            <circle key={key} cx={p.x} cy={p.y} r={width * 0.03} fill={isHeight ? H.top : '#eef2ff'} />
+          ))}
+        </g>
+      );
+    }
+    case 'hihiirokane': {
+      // 날 쪽(비율 1)에서 안쪽으로 불꽃 혀가 칼끝 쪽으로 솟는 띠
+      const steps = 40;
+      const inner = Array.from({ length: steps + 1 }, (_, step) => {
+        const t = 0.02 + ((end - 0.03) * step) / steps;
+        const flame = 0.5 + 0.5 * Math.sin(step * 1.9);
+        return bladePoint(art, t, 0.58 - 0.16 * flame);
+      });
+      const outer = bladeLine(art, 0.02, end - 0.01, 1, steps).reverse();
+      return (
+        <g>
+          <path
+            d={pointsToPath([...inner, ...outer])}
+            fill={isHeight ? H.raised : '#f07a2c'}
+            fillOpacity={isHeight ? 0.7 : 0.6}
+          />
+          {line(
+            bladeLine(art, 0.03, end - 0.02, 0.86),
+            isHeight ? H.top : '#ffc36b',
+            width * 0.035,
+            isHeight ? 0.8 : 0.7,
+          )}
+        </g>
+      );
+    }
+    case 'uru': {
+      // 갈라지는 번개 결 세 줄. 칼날 가운데를 따라 지그재그로 나아가고 군데군데 짧은 가지를 냅니다.
+      const bolts = [0.3, 0.55, 0.78].map((base, index) =>
+        Array.from({ length: 15 }, (_, step) => {
+          const t = 0.04 + ((end - 0.06) * step) / 14;
+          return bladePoint(art, t, base + (step % 2 ? 0.09 : -0.07) * (index % 2 ? -1 : 1));
+        }),
+      );
+      const forks = bolts.flatMap((points) =>
+        points.filter((_, step) => step % 4 === 2).map((p) => [p, { x: p.x + width * 0.18, y: p.y - width * 0.32 }]),
+      );
+      return (
+        <g>
+          {[...bolts, ...forks].map((points, index) =>
+            line(
+              points,
+              isHeight ? H.top : '#8cc6ff',
+              width * (index < bolts.length ? 0.04 : 0.028),
+              isHeight ? 0.9 : 0.85,
+              index,
+            ),
+          )}
+        </g>
+      );
+    }
+  }
 }
 
 function Collar({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; layer: Layer }) {

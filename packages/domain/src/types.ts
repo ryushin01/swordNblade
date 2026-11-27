@@ -44,9 +44,10 @@ export type CurrencyCode = 'KRW' | 'USD' | 'JPY' | 'CNY' | 'GBP' | 'EUR' | 'AUD'
 /**
  * 지역(나무위키 '고대~근세기 무기'의 구분을 따름). legend는 신화·전설 재현품,
  * fantasy는 판타지 소설·게임의 형식을 빌려 이 쇼핑몰이 새로 디자인한 창작품(특정 작품의 검은 옮기지 않음),
- * fiction은 게임·만화 등 작품 속 검을 원작 이름 그대로 본뜬 비공식 팬 재현품(나무위키 '가공의 도검')
+ * fiction은 게임·만화 등 작품 속 검을 원작 이름 그대로 본뜬 비공식 팬 재현품(나무위키 '가공의 도검'),
+ * metal은 미스릴·오리하르콘처럼 신화·전승 속 금속의 빛깔을 입혀 이 쇼핑몰이 디자인한 장식품(특정 작품의 무기는 옮기지 않음)
  */
-export type SwordCategory = 'east' | 'west' | 'middle' | 'americas' | 'legend' | 'fantasy' | 'fiction';
+export type SwordCategory = 'east' | 'west' | 'middle' | 'americas' | 'legend' | 'metal' | 'fantasy' | 'fiction';
 
 /** 형태: 곧은 검, 휜 도, 양손검·대도, 단검, 특수(물결·갈고리·카타르 등), 연습용(가검) */
 export type SwordKind = 'straight' | 'curved' | 'great' | 'dagger' | 'exotic' | 'training';
@@ -71,7 +72,8 @@ export interface SwordArt {
     fuller?: boolean;
     ridge?: boolean;
     hamon?: boolean;
-    inscription?: 'stars' | 'runes';
+    /** stars 별자리 상감, runes 룬 새김, inlay 칼날 가운데를 따라 금으로 상감한 명문(칠지도·울프베르트) */
+    inscription?: 'stars' | 'runes' | 'inlay';
     /** 물결 칼날의 진폭(mm). 크리스·플랑베르주·우르미 */
     wave?: number;
     /** 물결 수. 기본 7 */
@@ -80,8 +82,27 @@ export interface SwordArt {
     flare?: number;
     /** 칼날 중간이 불룩한 정도(0~1). 비파형 동검 */
     bulge?: number;
-    /** 칼날 재질. 기본 steel. crystal은 옅은 청색에 능선과 면 경계를 새깁니다(판타지). */
-    material?: 'steel' | 'bronze' | 'wood' | 'bamboo' | 'foam' | 'crystal';
+    /**
+     * 칼날 재질. 기본 steel. crystal은 옅은 청색에 능선과 면 경계를 새깁니다(판타지).
+     * 전설 금속은 금속마다 빛깔과 표면 무늬가 다릅니다: mithril 은청색 광택 띠, orichalcum 붉은 금빛 결, adamantite 검푸른 각진 면,
+     * damascus 물결 단조 무늬, meteoric 운철의 비드만슈테텐 격자, hihiirokane 날을 따라 일렁이는 붉은 불꽃빛, uru 잿빛 바탕의 푸른 번개 결
+     */
+    material?:
+      | 'steel'
+      | 'bronze'
+      | 'wood'
+      | 'bamboo'
+      | 'foam'
+      | 'crystal'
+      | 'mithril'
+      | 'orichalcum'
+      | 'adamantite'
+      | 'damascus'
+      | 'meteoric'
+      | 'hihiirokane'
+      | 'uru';
+    /** 칼날 양옆으로 엇갈려 뻗은 가지 수(한쪽에 1~4개, 칠지도는 3). 가지 끝은 칼끝 쪽으로 휩니다. */
+    branches?: number;
     /** 재질 색을 바꿀 때(스펀지 검 등) */
     color?: string;
     /** 양쪽 날에 흑요석 조각을 박음(마쿠아후이틀) */

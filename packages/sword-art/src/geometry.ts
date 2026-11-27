@@ -11,6 +11,9 @@ export interface Point {
 
 const SAMPLES = 64;
 
+/** 가지 하나가 칼날 밖으로 뻗는 길이(칼날 너비에 대한 배율). 그림 범위도 이 값으로 넓힙니다. */
+const BRANCH_REACH = 1.5;
+
 export const pointsToPath = (points: Point[], close = true): string =>
   points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ') + (close ? ' Z' : '');
 
@@ -314,6 +317,8 @@ export function localBounds(art: SwordArt): Bounds {
   // 열쇠 이빨은 칼끝 날 쪽(오른쪽)으로 나옵니다.
   const keyBit = blade.keyBit ? blade.width * 1.8 : 0;
   const sickle = blade.tip === 'sickle' ? blade.width * 2.4 : 0;
+  // 칠지도의 가지는 양옆으로 나옵니다.
+  const branch = blade.branches ? blade.width * (BRANCH_REACH + 0.2) : 0;
   const hook = blade.tip === 'hook' ? blade.width * 2.8 : 0;
   // 손등 보호대·바구니는 손잡이 옆(날 쪽)으로 나옵니다.
   const bow = ['dguard', 'swept', 'cup', 'basket'].includes(guard.type) ? layout.gripWidth / 2 + 34 : 0;
@@ -321,8 +326,8 @@ export function localBounds(art: SwordArt): Bounds {
   const crook = art.pommel.type === 'crook' ? 72 : 0;
   const tassel = art.tassel ? 120 : 0;
   return {
-    minX: -Math.max(halfBlade + hook + twin, halfGuard, crook, 40),
-    maxX: Math.max(halfBlade + sickle + keyBit, halfGuard, bow, 40) + tassel * 0.7,
+    minX: -Math.max(halfBlade + Math.max(hook + twin, branch), halfGuard, crook, 40),
+    maxX: Math.max(halfBlade + Math.max(sickle + keyBit, branch), halfGuard, bow, 40) + tassel * 0.7,
     minY: -blade.length - 4 - (hook ? blade.width * 1.8 : 0),
     maxY: layout.pommelEnd + tassel,
   };
@@ -375,6 +380,49 @@ export function keyBitOutline(art: SwordArt): Point[] | null {
     [1, depth],
   ];
   return [at(0, 0), ...profile.map(([ratio, out]) => at(ratio, out)), at(1, 0)];
+}
+
+/**
+ * 칠지도처럼 칼날 양옆으로 엇갈려 뻗은 가지의 외곽선. 한쪽에 branches개(1~4)씩, 밑동 쪽 3할부터 칼끝 앞까지 등·날 쪽을
+ * 번갈아 놓고, 가지마다 바깥으로 나가다 칼끝 쪽으로 휘어 뾰족하게 끝납니다. branches가 없으면 빈 배열입니다.
+ */
+export function branchOutlines(art: SwordArt): Point[][] {
+  if (!art.blade.branches) return [];
+  const perSide = Math.min(4, Math.max(1, Math.round(art.blade.branches)));
+  const total = perSide * 2;
+  const from = 0.3;
+  const to = Math.min(0.84, bladeTipStart(art) - 0.06);
+  const width = art.blade.width;
+  const reach = width * BRANCH_REACH;
+  const steps = 10;
+  return Array.from({ length: total }, (_, index) => {
+    const t = from + ((to - from) * index) / Math.max(1, total - 1);
+    const spineSide = index % 2 === 0;
+    const sign = spineSide ? -1 : 1;
+    // 뿌리는 칼날 안쪽에서 시작해 칼날과 이어져 보이게 합니다.
+    const root = bladePoint(art, t, spineSide ? 0.25 : 0.75);
+    // 비스듬히 위로 뻗다가 끝만 살짝 칼끝 쪽으로 세웁니다.
+    const control = { x: root.x + sign * (bladeWidthAt(art, t) / 2 + reach * 0.55), y: root.y - reach * 0.45 };
+    const tip = { x: root.x + sign * (bladeWidthAt(art, t) / 2 + reach * 0.7), y: root.y - reach * 1.25 };
+    const thickness = width * 0.55;
+    const lower: Point[] = [];
+    const upper: Point[] = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const u = i / steps;
+      const point = {
+        x: (1 - u) ** 2 * root.x + 2 * (1 - u) * u * control.x + u * u * tip.x,
+        y: (1 - u) ** 2 * root.y + 2 * (1 - u) * u * control.y + u * u * tip.y,
+      };
+      // 곡선의 접선에 수직인 방향으로 두께를 줍니다. 끝으로 갈수록 가늘어집니다.
+      const dx = 2 * (1 - u) * (control.x - root.x) + 2 * u * (tip.x - control.x);
+      const dy = 2 * (1 - u) * (control.y - root.y) + 2 * u * (tip.y - control.y);
+      const size = Math.hypot(dx, dy) || 1;
+      const half = (thickness / 2) * (1 - u) ** 0.85;
+      lower.push({ x: point.x - (dy / size) * half, y: point.y + (dx / size) * half });
+      upper.push({ x: point.x + (dy / size) * half, y: point.y - (dx / size) * half });
+    }
+    return [...lower, ...upper.reverse()];
+  });
 }
 
 export const ROTATION_DEG = 45;

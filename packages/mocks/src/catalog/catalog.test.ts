@@ -11,6 +11,7 @@ import {
   CATALOG_V14_IDS,
   CATALOG_V15_IDS,
   CATALOG_V18_IDS,
+  CATALOG_V20_IDS,
 } from './index';
 
 describe('시드 도검 목록', () => {
@@ -22,9 +23,11 @@ describe('시드 도검 목록', () => {
     }
   });
 
-  it('역사 도검 122점, 신화·전설 112점, 판타지 창작 12점, 게임·작품 속 검 88점이 있다', () => {
-    expect(SEED_SWORDS.filter((sword) => isHistorical(sword.category))).toHaveLength(122);
-    expect(SEED_SWORDS.filter((sword) => sword.category === 'legend')).toHaveLength(112);
+  it('역사 도검 125점, 신화·전설 114점, 전설 금속 35점, 판타지 창작 12점, 게임·작품 속 검 88점, 모두 374점이 있다', () => {
+    expect(SEED_SWORDS).toHaveLength(374);
+    expect(SEED_SWORDS.filter((sword) => isHistorical(sword.category))).toHaveLength(125);
+    expect(SEED_SWORDS.filter((sword) => sword.category === 'legend')).toHaveLength(114);
+    expect(SEED_SWORDS.filter((sword) => sword.category === 'metal')).toHaveLength(35);
     expect(SEED_SWORDS.filter((sword) => sword.category === 'fantasy')).toHaveLength(12);
     expect(SEED_SWORDS.filter((sword) => sword.category === 'fiction')).toHaveLength(88);
   });
@@ -71,6 +74,53 @@ describe('시드 도검 목록', () => {
       expect(SEED_SWORDS.find((sword) => sword.id === id)?.category, id).toBe('fiction');
       expect(seedAddedIn(id), id).toBe(18);
     }
+  });
+
+  it('1.16.0에 더한 40점(전설 금속 35점, 칠지도 등 5점)은 시드 버전 20에 들어온 도검으로 적혀 있다', () => {
+    expect(CATALOG_V20_IDS).toHaveLength(40);
+    for (const id of CATALOG_V20_IDS) expect(seedAddedIn(id), id).toBe(20);
+  });
+
+  it('전설 금속은 금속 일곱 가지마다 장검·단검·레이피어·대검·도 다섯 형태를 고르게 두고, 날을 세우지 않은 장식품이다', () => {
+    const metals = SEED_SWORDS.filter((sword) => sword.category === 'metal');
+    const byMaterial = new Map<string, typeof metals>();
+    for (const sword of metals) {
+      const material = sword.art.blade.material ?? 'steel';
+      byMaterial.set(material, [...(byMaterial.get(material) ?? []), sword]);
+    }
+    expect([...byMaterial.keys()].sort()).toEqual([
+      'adamantite',
+      'damascus',
+      'hihiirokane',
+      'meteoric',
+      'mithril',
+      'orichalcum',
+      'uru',
+    ]);
+    for (const [material, swords] of byMaterial) {
+      expect(swords.map((sword) => sword.kind).sort(), material).toEqual([
+        'curved',
+        'dagger',
+        'great',
+        'straight',
+        'straight',
+      ]);
+    }
+    for (const sword of metals) {
+      expect(sword.specs.edge, sword.id).toBe('blunt');
+      // 상품 설명에 금속의 전승 유래(이야기)와 영어 번역이 있습니다.
+      expect(sword.stories.length, sword.id).toBeGreaterThan(0);
+      expect(sword.translations?.en?.stories.length, sword.id).toBe(sword.stories.length);
+    }
+  });
+
+  it('칠지도는 가지 셋씩과 금상감 명문으로 그리고, 연표에 놓을 수 있는 4세기 백제의 동양 도검이다', () => {
+    const chiljido = SEED_SWORDS.find((sword) => sword.slug === 'chiljido');
+    expect(chiljido?.category).toBe('east');
+    expect(chiljido?.era).toContain('4세기');
+    expect(chiljido?.art.blade.branches).toBe(3);
+    expect(chiljido?.art.blade.inscription).toBe('inlay');
+    expect(chiljido?.stories.map((story) => story.when)).toEqual(['369년', '8세기', '1874년']);
   });
 
   it('1.1.0에 더한 33점(삼합 대검 뺌)은 시드 버전 11에 들어온 도검으로 적혀 있다', () => {

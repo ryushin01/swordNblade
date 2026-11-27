@@ -6,7 +6,7 @@
 |---|---|
 | `@snb/api` | Mock API 계약(`contract.ts`, zod 스키마 + Zodios `makeApi`), 클라이언트 `createApiClient`(axios 인스턴스 `http`와 Zodios `api`), `ApiRequestError`. 스키마가 도메인 타입과 같은지는 `type-checks.ts`가 타입 검사로 확인 |
 | `@snb/domain` | 타입(`Sword`, `Order`, `CustomsConfig`), 관세 계산 `estimateCustoms`, 소지허가 판단, 금액·길이 표시 형식 |
-| `@snb/mocks` | 334점 시드 데이터(`seed.ts`의 16점과 `catalog/`의 318점)와 시드 묶음(`/seed-bundle`), 메모리 DB(`createDbWithSeed`, 서버·테스트용 `createDb`), MSW 핸들러, 브라우저(`/browser`)·Node(`/node`) 진입점 |
+| `@snb/mocks` | 374점 시드 데이터(`seed.ts`의 16점과 `catalog/`의 358점)와 시드 묶음(`/seed-bundle`), 메모리 DB(`createDbWithSeed`, 서버·테스트용 `createDb`), MSW 핸들러, 브라우저(`/browser`)·Node(`/node`) 진입점 |
 | `@snb/sword-art` | 도검 부조 `SwordRelief`, 칼날 로고 `BladeMark` |
 | `@snb/shop` | 쇼핑몰 (포트 3000) |
 | `@snb/admin` | 어드민 (포트 3001, `basePath: '/admin'`) |
@@ -31,7 +31,7 @@
 
 ## Mock API
 
-- 브라우저: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`). 앱은 `fetch` 대신 `@snb/api`의 Zodios 클라이언트(`api.getSwords()` 등, axios XHR)로 요청하고, MSW 서비스 워커가 XHR 요청도 가로챕니다. 응답은 계약의 zod 스키마로 검사하고(요청 본문 검사는 Mock 서버가 함), 실패 응답은 `ApiRequestError`로 던집니다. 3D 모델처럼 계약 밖의 파일은 같은 axios 인스턴스(`http`)로 받습니다. 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
+- 브라우저: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`). 앱은 `fetch` 대신 `@snb/api`의 Zodios 클라이언트(`api.getSwords()` 등, axios XHR)로 요청하고, MSW 서비스 워커가 XHR 요청도 가로챕니다. 응답은 계약의 zod 스키마로 검사하고(요청 본문 검사는 Mock 서버가 함), 실패 응답은 `ApiRequestError`로 던집니다. 3D 모델처럼 계약 밖의 파일은 같은 axios 인스턴스(`http`)로 받습니다. 시드 JSON은 Mock API를 켜기 전에 받아야 하므로 `@snb/mocks`의 `seed-loader.ts`가 Mock 대기 플러그인이 없는 axios 인스턴스로 받습니다(`@snb/api`는 테스트에서 `@snb/mocks`를 써서, 순환을 피하려고 axios만 씀). 앱 코드에는 Fetch API 직접 호출이 없습니다. 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
 - 시드 JSON은 정적 라우트(`src/app/mock-seed.json/route.ts`)가 빌드할 때 `SEED_BUNDLE`(시드 버전·도검·주문·도검이 들어온 버전 표)로 만듭니다. 그래서 도검 목록이 화면 자바스크립트에 들어가지 않고, 도검을 더해도 화면 JS가 커지지 않습니다(1.4.0). 서버 렌더링·Node Mock 서버·테스트는 모듈에서 바로 읽습니다.
 - 화면 코드(클라이언트 컴포넌트와 그것이 불러오는 모듈)는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(도검 목록 전체가 따라 들어옴). 타입만 불러오거나(`import type`), `@snb/mocks/admin-account`처럼 하위 경로를 씁니다. 다시 들어오면 번들 크기 검사(520 kB)가 실패합니다.
 - Mock DB는 읽고 쓸 때마다 저장소를 다시 읽어, 다른 앱이 바꾼 값을 바로 봅니다. 저장된 값이 없으면 지금 메모리 상태를 유지합니다(시드로 되돌리지 않음).

@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.16.3 - 2026-12-05
+
+개발 도구의 하위 의존성 보안 경고를 고쳤습니다(`pnpm-workspace.yaml` 오버라이드, jyr과 같은 방식). 운영 번들과 화면은 그대로입니다.
+
+- cross-spawn 7.0.6 → 7.1.2(ESLint), ws 8.22.1 → 8.23.1(Vitest 브라우저 모드), glob 14.0.4 → 14.0.7(Lighthouse CI → Sentry), basic-ftp 5.3.1 → 6.2.6(Lighthouse CI → get-uri, 6에서도 get-uri가 쓰는 API는 같음)
+- Storybook docgen 플러그인(@joshwooding/vite-plugin-react-docgen-typescript) 0.7.0 → 0.9.1: glob 대신 tinyglobby를 써서 glob 13.0.7과 그 아래 minimatch 경로가 없어짐
+- 남은 경고: zod 3.25.76(`@snb/api`)은 4.6.6 이상에서만 고쳐지는데 @zodios/core 10이 zod `^3.x`만 받아 메이저 이전 없이 올릴 수 없음. minimatch 10.2.6(eslint-config-next → typescript-eslint 8.72.1)은 11 이상에서만 고쳐져 남겨 둠
+
 ## 1.16.2 - 2026-11-27
 
 품질 검사를 넓히고 CI를 빠르게 했습니다(사용자 요청, 유료 도구 없음). `pnpm check` 하나로 CI와 같은 검사를 로컬에서 돌리고 CI가 그것을 부르며, 시각 회귀(Playwright)와 로직 계층 커버리지 80% 확인을 더했습니다. 화면에 쓰지 않던 한글 글꼴 선언을 빼 CSS가 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로).

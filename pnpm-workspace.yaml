@@ -8,3 +8,13 @@ allowBuilds:
 autoInstallPeers: true
 patchedDependencies:
   '@ssgoi/core@7.5.0': patches/@ssgoi__core@7.5.0.patch
+# 개발 도구의 하위 의존성 보안 경고를 고칩니다(운영 번들과 무관). 상위 패키지가 아직 옛 버전에 묶여 있습니다.
+# - basic-ftp: @lhci/cli → … → get-uri가 ^5에 묶여 있음. 6에서도 get-uri가 쓰는 API(Client)는 같습니다.
+# - docgen 플러그인: Storybook이 ^0.7(glob 13 → 취약한 glob·minimatch)에 묶여 있음. 0.9는 glob 대신 tinyglobby를 씁니다.
+# - cross-spawn·ws·glob 14: 같은 메이저 안의 고침 버전(7.1.0·8.23.0·14.0.6)으로 올립니다.
+overrides:
+  basic-ftp: ^6.2.4
+  '@joshwooding/vite-plugin-react-docgen-typescript': ^0.9.1
+  cross-spawn: ^7.1.0
+  ws: ^8.23.0
+  glob@14: ^14.0.6

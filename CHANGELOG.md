@@ -1,5 +1,12 @@
 # 버전 기록
 
+## 1.16.4 - 2026-12-05
+
+남은 개발 도구 보안 경고 중 minimatch를 고쳤습니다. typescript-eslint를 같은 메이저의 최신 판으로 올렸고, TypeScript(6.0.3)·ESLint 설정과 린트 결과는 그대로입니다. 운영 번들과 화면은 그대로입니다.
+
+- typescript-eslint 8.72.1 → 8.74.0(eslint-config-next 경유, 잠금 파일만): typescript-estree가 minimatch 10.2.6 대신 11.0.8을 써서 GHSA-g3hv-75wg-m249·GHSA-c859-jr93-m5j4 경로가 없어짐
+- 남은 경고: zod 3.25.76(`@snb/api`). zod 4.6.7로 올리면 Zodios 10이 타입·런타임 모두 그대로 돌지만(원산지 한도는 `z.partialRecord`로 바꿔야 함), zod 4가 쇼핑몰 JS를 518.23 → 535.09 kB로 늘려 크기 예산(520 kB)을 넘으므로 예산 결정을 받은 뒤 옮김
+
 ## 1.16.3 - 2026-12-05
 
 개발 도구의 하위 의존성 보안 경고를 고쳤습니다(`pnpm-workspace.yaml` 오버라이드, jyr과 같은 방식). 운영 번들과 화면은 그대로입니다.

@@ -1,7 +1,7 @@
 {
   "Meta": {
     "siteName": "Sword & Blade",
-    "defaultTitle": "Sword & Blade · 도검의 벽",
+    "defaultTitle": "Sword & Blade · 검의 회랑",
     "description": "동양 도검부터 신화 속 검까지, 석고 벽에 새긴 도검 쇼핑몰 (포트폴리오용 가상 쇼핑몰)",
     "cart": "장바구니",
     "checkout": "주문서",
@@ -17,7 +17,7 @@
   },
   "Common": {
     "skipToContent": "본문 바로가기",
-    "backToWall": "도검 벽으로 돌아가기",
+    "backToWall": "검의 회랑으로 돌아가기",
     "browse": "도검 둘러보기",
     "required": "(필수)",
     "reload": "새로고침해 주세요.",
@@ -56,7 +56,7 @@
   },
   "Home": {
     "eyebrow": "Carved in plaster, forged in steel",
-    "title": "도검의 벽",
+    "title": "검의 회랑",
     "intro": "조선의 쌍수도와 백제의 칠지도부터 호수의 여인이 건넨 검, 미스릴·오리하르콘 같은 전설 금속의 검, 판타지 창작 검과 게임·작품 속 검까지 도검 374점. 벽에 새긴 도검을 골라 이야기를 읽고, 배송 국가의 관세까지 미리 계산해 보세요.",
     "searchLabel": "도검 찾기",
     "queryLabel": "이름으로 찾기",
@@ -337,7 +337,7 @@
     "title": "찜 목록",
     "button": "찜하기",
     "empty": "아직 찜한 도검이 없습니다.",
-    "browse": "도검의 벽 둘러보기",
+    "browse": "검의 회랑 둘러보기",
     "count": "{count}점",
     "remove": "{name} 찜 해제",
     "loading": "찜 목록을 불러오는 중입니다.",
@@ -423,7 +423,7 @@
   "Error": {
     "eyebrow": "오류",
     "title": "화면을 그리지 못했습니다",
-    "body": "잠시 문제가 생겼습니다. 다시 시도하거나 도검의 벽으로 돌아가 주세요.",
+    "body": "잠시 문제가 생겼습니다. 다시 시도하거나 검의 회랑으로 돌아가 주세요.",
     "retry": "다시 시도"
   },
   "Lookup": {
@@ -452,12 +452,10 @@
   "Intro": {
     "label": "3D 진열장",
     "by": "by Armoury",
-    "enter": "입장하기",
-    "skip": "바로 목록 보기",
+    "enter": "쇼핑몰 입장하기",
     "loading": "불러오는 중",
     "drag": "끌어서 돌리기",
     "caption": "마음에 드는 한 자루를 고르세요. 그리고 진열대로.",
-    "cta": "컬렉션 보기",
     "zoomIn": "확대",
     "zoomOut": "축소",
     "rotateLeft": "왼쪽으로 돌리기",

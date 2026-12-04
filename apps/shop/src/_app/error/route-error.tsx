@@ -17,7 +17,7 @@ export interface ErrorScreenProps {
 
 /**
  * 화면을 그리다 난 오류(app/[locale]/error.tsx). 머리글·바닥글은 그대로 두고 404 화면과 같은 모양으로 알리며,
- * 다시 시도하거나 도검의 벽으로 돌아갈 수 있게 합니다. 오류는 모니터링(Sentry, DSN이 있을 때)으로 보냅니다.
+ * 다시 시도하거나 검의 회랑으로 돌아갈 수 있게 합니다. 오류는 모니터링(Sentry, DSN이 있을 때)으로 보냅니다.
  */
 export function RouteError({ error, retry }: ErrorScreenProps) {
   const t = useTranslations('Error');

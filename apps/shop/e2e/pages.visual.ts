@@ -25,7 +25,7 @@ async function settle(page: Page) {
 }
 
 const SCREENS: { name: string; path: string; heading: string }[] = [
-  { name: 'home-ko', path: '/', heading: '도검의 벽' },
+  { name: 'home-ko', path: '/', heading: '검의 회랑' },
   { name: 'home-metal-ko', path: '/?category=metal', heading: '전설 금속' },
   { name: 'sword-ko', path: '/swords/ssangsudo', heading: '쌍수도' },
   { name: 'compare-ko', path: '/compare?a=ssangsudo&b=wakizashi', heading: '도검 비교' },
@@ -33,17 +33,23 @@ const SCREENS: { name: string; path: string; heading: string }[] = [
   { name: 'cart-empty-ko', path: '/cart', heading: '장바구니' },
   { name: 'login-ko', path: '/login', heading: '로그인' },
   { name: 'not-found-ko', path: '/no-such-page', heading: '이 자리에는 아무것도 새겨져 있지 않습니다' },
-  { name: 'home-en', path: '/en', heading: 'The Wall of Blades' },
+  { name: 'home-en', path: '/en', heading: 'The Hall of Blades' },
   { name: 'sword-en', path: '/en/swords/uchigatana', heading: 'Uchigatana' },
   { name: 'timeline-en', path: '/en/timeline', heading: 'Sword timeline' },
   { name: 'signup-en', path: '/en/signup', heading: 'Sign up' },
 ];
 
-test('화면: home-intro-ko', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('button', { name: '입장하기' })).toBeVisible();
-  await settle(page);
-  await expect(page).toHaveScreenshot('home-intro-ko.png');
+test.describe('인트로', () => {
+  // 입장 쿠키 없이 처음 온 손님으로 엽니다.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('화면: home-intro-ko', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
+    await settle(page);
+    // WebGL 그림은 GPU·드라이버마다 조금씩 달라 가리고, 글자·버튼 배치만 비교합니다.
+    await expect(page).toHaveScreenshot('home-intro-ko.png', { mask: [page.locator('canvas')] });
+  });
 });
 
 for (const screen of SCREENS) {
@@ -52,7 +58,6 @@ for (const screen of SCREENS) {
     const heading = page.getByRole('heading', { level: 1, name: screen.heading });
     await expect(heading).toBeVisible();
     await settle(page);
-    // 첫 화면은 3D 진열장 입구가 화면을 채우므로, 제목(목록)이 보이게 내려 찍습니다. 다른 화면은 이미 보입니다.
     await heading.scrollIntoViewIfNeeded();
     await expect(page).toHaveScreenshot(`${screen.name}.png`);
   });

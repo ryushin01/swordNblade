@@ -37,12 +37,12 @@ async function openAndCheck(page: Page, path: string, heading: string | RegExp) 
   await expectNoA11yViolations(page);
 }
 
-/** 도검의 벽 목록의 칸(링크) */
+/** 검의 회랑 목록의 칸(링크) */
 const tiles = (page: Page) =>
-  page.getByRole('list', { name: /도검의 벽|전설 금속|The Wall of Blades|Legendary Metals/ }).getByRole('link');
+  page.getByRole('list', { name: /검의 회랑|전설 금속|The Hall of Blades|Legendary Metals/ }).getByRole('link');
 
-test('오프라인: 도검의 벽 — 목록·분류(전설 금속)·쪽 이동·찾기·빈 결과', async ({ page }) => {
-  await openAndCheck(page, '/', '도검의 벽');
+test('오프라인: 검의 회랑 — 목록·분류(전설 금속)·쪽 이동·찾기·빈 결과', async ({ page }) => {
+  await openAndCheck(page, '/', '검의 회랑');
   await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(24);
 
@@ -56,20 +56,24 @@ test('오프라인: 도검의 벽 — 목록·분류(전설 금속)·쪽 이동�
   await expect(page.getByRole('status').filter({ hasText: '35점 가운데 25–35번째' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(11);
 
-  await openAndCheck(page, '/?q=오리하르콘', '도검의 벽');
+  await openAndCheck(page, '/?q=오리하르콘', '검의 회랑');
   await expect(page.getByRole('status').filter({ hasText: '‘오리하르콘’ 검색 결과 5점' })).toBeVisible();
 
-  await openAndCheck(page, '/?q=없는도검이름', '도검의 벽');
+  await openAndCheck(page, '/?q=없는도검이름', '검의 회랑');
   await expect(page.getByText('‘없는도검이름’에 맞는 도검이 없습니다. 다른 이름으로 찾아보세요.')).toBeVisible();
 });
 
-test('오프라인: 첫 화면 3D 진열장이 저장소의 모델 파일로 열린다', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: '입장하기' }).click();
-  // 모델(.gltf·.bin·그림)은 public/models의 파일입니다. 바깥이 끊겨도 '불러오는 중'이나 '보여 줄 수 없습니다'에 머물지 않습니다.
-  await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('이 브라우저에서는 3D 검을 보여 줄 수 없습니다.')).toHaveCount(0);
-  await expectNoA11yViolations(page);
+test.describe('인트로', () => {
+  // 입장 쿠키 없이 처음 온 손님으로 엽니다.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('오프라인: 첫 화면 인트로의 3D 검이 저장소의 모델 파일로 열린다', async ({ page }) => {
+    await page.goto('/');
+    // 모델(.gltf·.bin·그림)은 public/models의 파일입니다. 바깥이 끊겨도 '불러오는 중'이나 '보여 줄 수 없습니다'에 머물지 않습니다.
+    await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('이 브라우저에서는 3D 검을 보여 줄 수 없습니다.')).toHaveCount(0);
+    await expectNoA11yViolations(page);
+  });
 });
 
 test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 볼 도검, 전설 금속 상세, 없는 도검', async ({ page }) => {
@@ -198,7 +202,7 @@ test('오프라인: 없는 주소(404)는 한국어·영어 안내 화면을 보
 });
 
 test('오프라인: 영어 화면 — 목록·분류·상세·비교·연표', async ({ page }) => {
-  await openAndCheck(page, '/en', 'The Wall of Blades');
+  await openAndCheck(page, '/en', 'The Hall of Blades');
   await expect(page.getByRole('link', { name: /Excalibur.*₩12,000,000/ })).toBeVisible();
   await openAndCheck(page, '/en?category=metal', 'Legendary Metals');
   await expect(tiles(page)).toHaveCount(24);
@@ -244,7 +248,7 @@ test.describe('서비스 워커 없이', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('오프라인: 목록·상세·장바구니·주문이 페이지 안 Mock API로 뜬다', async ({ page }) => {
-    await openAndCheck(page, '/', '도검의 벽');
+    await openAndCheck(page, '/', '검의 회랑');
     await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
     await expect(page.getByText('도검 목록을 불러오지 못했습니다.')).toHaveCount(0);
 
@@ -300,7 +304,7 @@ test.describe('서비스 워커 없이', () => {
 test('오프라인: Mock API를 켜지 못해도 서버가 그린 목록·상세가 남고 다시 시도를 알린다', async ({ page }) => {
   await page.route('**/mock-seed.json', (route) => route.abort('internetdisconnected'));
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(24);
 
   await page.goto('/swords/ssangsudo');

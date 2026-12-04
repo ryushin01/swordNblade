@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { getNow, getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { categoryLabel, type Locale, SWORD_CATEGORIES, type SwordCategory } from '@snb/domain';
@@ -7,8 +8,9 @@ import { filterSwords, localizeForLocale, paginate, toPage, toSale, toSwordKind,
 import { Link } from '@/shared/i18n';
 import { firstParam } from '@/shared/lib';
 
+import { INTRO_ENTERED_COOKIE } from '../model/intro';
 import { CategoryNav } from './category-nav';
-import { IntroStage } from './intro-stage';
+import { IntroGate } from './intro-gate';
 import { SearchForm } from './search-form';
 import { SwordWall } from './sword-wall';
 
@@ -71,12 +73,8 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
     })),
   };
 
-  // 조건 없이 첫 화면에 들어왔을 때만 3D 무대를 보여 줍니다. 분류·찾기·쪽을 고르면 바로 목록부터 보입니다.
-  const bare = Object.values(raw).every((value) => value === undefined);
-
-  return (
+  const content = (
     <>
-      {bare ? <IntroStage /> : null}
       <div id="collection" className="scroll-mt-24 pt-12 sm:pt-[5.625rem]">
         <div className="mx-auto grid max-w-[90rem] gap-1 px-4 pb-5 sm:px-9">
           {category ? (
@@ -84,7 +82,7 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
               {categoryLabel(category, 'en')}
             </p>
           ) : null}
-          <h1 id="wall-title" className="text-xl font-medium uppercase sm:text-[1.375rem]">
+          <h1 id="wall-title" tabIndex={-1} className="text-xl font-medium uppercase sm:text-[1.375rem]">
             {category ? categoryLabel(category, locale as Locale) : t('title')}
           </h1>
         </div>
@@ -121,4 +119,10 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
       </section>
     </>
   );
+
+  // 조건 없이 처음 들어오면 3D 검 인트로만 보여 주고, [쇼핑몰 입장하기]를 누르면 목록으로 바뀝니다.
+  // 이번 세션에 이미 입장했거나 분류·찾기·쪽을 골라 들어오면 바로 목록부터 보입니다.
+  const bare = Object.values(raw).every((value) => value === undefined);
+  const entered = (await cookies()).get(INTRO_ENTERED_COOKIE)?.value === '1';
+  return bare && !entered ? <IntroGate>{content}</IntroGate> : content;
 }

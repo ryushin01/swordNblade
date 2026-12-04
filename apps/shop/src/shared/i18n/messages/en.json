@@ -1,7 +1,7 @@
 {
   "Meta": {
     "siteName": "Sword & Blade",
-    "defaultTitle": "Sword & Blade · The Wall of Blades",
+    "defaultTitle": "Sword & Blade · The Hall of Blades",
     "description": "From Eastern swords to the blades of myth, a sword shop carved into a plaster wall (a fictional portfolio store)",
     "cart": "Cart",
     "checkout": "Checkout",
@@ -17,7 +17,7 @@
   },
   "Common": {
     "skipToContent": "Skip to content",
-    "backToWall": "Back to the wall",
+    "backToWall": "Back to the Hall of Blades",
     "browse": "Browse the swords",
     "required": "(required)",
     "reload": "Please reload the page.",
@@ -56,7 +56,7 @@
   },
   "Home": {
     "eyebrow": "Carved in plaster, forged in steel",
-    "title": "The Wall of Blades",
+    "title": "The Hall of Blades",
     "intro": "From the two-handed ssangsudo of Joseon and the Seven-Branched Sword of Baekje to the sword the Lady of the Lake gave a king, blades of legendary metals such as mithril and orichalcum, original fantasy designs and swords from games and fiction: 374 swords from East and West. Pick a blade from the wall, read its story, and estimate the duties for your country before you buy.",
     "searchLabel": "Find a sword",
     "queryLabel": "Search by name",
@@ -337,7 +337,7 @@
     "title": "Wishlist",
     "button": "Save to wishlist",
     "empty": "You have not saved any swords yet.",
-    "browse": "Browse the wall",
+    "browse": "Browse the Hall of Blades",
     "count": "{count, plural, one {# sword} other {# swords}}",
     "remove": "Remove {name} from wishlist",
     "loading": "Loading your wishlist.",
@@ -423,7 +423,7 @@
   "Error": {
     "eyebrow": "Error",
     "title": "Something went wrong",
-    "body": "This page ran into a problem. Try again, or go back to the wall.",
+    "body": "This page ran into a problem. Try again, or go back to the Hall of Blades.",
     "retry": "Try again"
   },
   "Lookup": {
@@ -452,12 +452,10 @@
   "Intro": {
     "label": "3D showcase",
     "by": "by Armoury",
-    "enter": "Enter",
-    "skip": "Straight to the swords",
+    "enter": "Enter the shop",
     "loading": "Loading",
     "drag": "Drag to rotate",
     "caption": "Pick the one that calls to you. Then step up to the case.",
-    "cta": "View the collection",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "rotateLeft": "Rotate left",

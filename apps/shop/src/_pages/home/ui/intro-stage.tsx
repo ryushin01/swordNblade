@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Minus, Pause, Play, Plus, RotateCcw, RotateCw } from 'lucide-react';
 
@@ -8,46 +8,30 @@ import { BladeEmblem } from '@/shared/ui';
 
 import type { SwordScene } from '../lib/sword-scene';
 
-/** 이 탭에서 한 번 입장했으면 다시 올 때 입구를 건너뜁니다. */
-const ENTERED_KEY = 'snb-intro-entered';
 const LETTERS = 'Sword & Blade'.split('');
 
-type Phase = 'gate' | 'loading' | 'stage' | 'unsupported';
-
-const noSubscribe = () => () => {};
-function readEntered() {
-  try {
-    return window.sessionStorage.getItem(ENTERED_KEY) === '1';
-  } catch {
-    // 저장소를 쓸 수 없으면 늘 입구부터 보여 줍니다.
-    return false;
-  }
-}
+type Phase = 'loading' | 'stage' | 'unsupported';
 
 const circleButton =
   'inline-flex size-11 items-center justify-center rounded-full border border-white/70 text-white transition-colors hover:bg-white hover:text-black';
 
 /**
- * 첫 화면 무대. 검은 입구(흐릿하게 맺히는 글자 로고와 [입장하기])를 지나면 3D 검이 바닥의 고리 위에 떠서 천천히 돕니다.
+ * 첫 화면 인트로. 열리자마자 3D 검이 바닥의 고리 위에 떠서 천천히 돌고, 아래에 흐릿하게 맺히는 글자 로고와 [쇼핑몰 입장하기]가 있습니다.
  * 끌어서 돌리고, 왼쪽 아래 버튼으로 확대·축소·회전, 오른쪽 아래 버튼으로 자동 회전을 멈춥니다.
- * 3D 코드는 [입장하기]를 누른 뒤에 받으므로 첫 화면을 무겁게 하지 않습니다. 모델은 model/sword-model.ts 한 곳에서 정합니다.
+ * 3D 코드와 모델은 화면이 뜬 뒤에 따로 받으므로 첫 HTML·JS를 무겁게 하지 않습니다. 모델은 model/sword-model.ts 한 곳에서 정합니다.
+ * 3D를 불러오는 중이거나 보여 줄 수 없어도 [쇼핑몰 입장하기]는 늘 쓸 수 있습니다.
  * 무대가 머리글 아래에 깔려 있는 동안 data-overlay를 달아 머리글을 투명하게 합니다(globals.css).
  */
-export function IntroStage() {
+export function IntroStage({ onEnter }: { onEnter: () => void }) {
   const t = useTranslations('Intro');
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const firstControl = useRef<HTMLButtonElement>(null);
   const scene = useRef<SwordScene | null>(null);
-  const [chosen, setPhase] = useState<Phase>('gate');
-  // 이 탭에서 이미 입장했으면 입구를 건너뜁니다(서버 HTML은 늘 입구).
-  const entered = useSyncExternalStore(noSubscribe, readEntered, () => false);
-  const phase: Phase = chosen === 'gate' && entered ? 'loading' : chosen;
+  const [phase, setPhase] = useState<Phase>('loading');
   const [progress, setProgress] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [rotating, setRotating] = useState(true);
   const [hintShown, setHintShown] = useState(true);
-  const focusAfterEnter = useRef(false);
 
   // 무대 아래 끝이 머리글 아래로 지나가면 머리글을 원래(흰 바탕)대로 돌립니다.
   useEffect(() => {
@@ -67,9 +51,8 @@ export function IntroStage() {
     };
   }, []);
 
-  // 입장하면 3D 코드와 모델을 받아 무대를 엽니다.
+  // 화면이 뜨면 3D 코드와 모델을 받아 무대를 엽니다.
   useEffect(() => {
-    if (phase !== 'loading') return;
     let cancelled = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     void (async () => {
@@ -96,24 +79,10 @@ export function IntroStage() {
     })();
     return () => {
       cancelled = true;
+      scene.current?.dispose();
+      scene.current = null;
     };
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase === 'stage' && focusAfterEnter.current) firstControl.current?.focus();
-  }, [phase]);
-
-  useEffect(() => () => scene.current?.dispose(), []);
-
-  const enter = () => {
-    try {
-      window.sessionStorage.setItem(ENTERED_KEY, '1');
-    } catch {
-      // 기억하지 못해도 입장은 됩니다.
-    }
-    focusAfterEnter.current = true;
-    setPhase('loading');
-  };
+  }, []);
 
   const changeZoom = (next: number) => {
     const value = Math.max(0.7, Math.min(1.6, next));
@@ -134,9 +103,6 @@ export function IntroStage() {
       aria-labelledby="intro-title"
       className="relative -mt-16 h-svh min-h-[34rem] overflow-hidden bg-[#050505] text-[#f0f0f0] sm:-mt-[5.375rem]"
     >
-      <h2 id="intro-title" className="sr-only">
-        {t('label')}
-      </h2>
       <canvas
         ref={canvas}
         role="img"
@@ -146,37 +112,6 @@ export function IntroStage() {
           phase === 'stage' ? 'cursor-grab opacity-100 active:cursor-grabbing' : 'pointer-events-none opacity-0'
         }`}
       />
-
-      {phase === 'gate' ? (
-        <div className="absolute inset-x-0 bottom-[10%] grid justify-items-center gap-10 px-4 text-center">
-          <p lang="en" className="flex items-baseline gap-3">
-            <span className="intro-title text-[2.5rem] leading-none font-medium tracking-[-0.01em] sm:text-[2.75rem]">
-              {LETTERS.map((letter, index) => (
-                <span key={index} aria-hidden="true" style={{ animationDelay: `${index * 70}ms` }}>
-                  {letter === ' ' ? ' ' : letter}
-                </span>
-              ))}
-              <span className="sr-only">Sword &amp; Blade</span>
-            </span>
-            <span className="text-[0.6875rem] text-[#b5b5b5]">{t('by')}</span>
-          </p>
-          <p className="flex items-center gap-3 text-[0.8125rem]">
-            <button
-              type="button"
-              onClick={enter}
-              className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-[6px] hover:opacity-80"
-            >
-              {t('enter')}
-            </button>
-            <span aria-hidden="true" className="text-[#8a8a8a]">
-              /
-            </span>
-            <a href="#collection" className="inline-flex min-h-11 items-center text-[#b5b5b5] hover:text-white">
-              {t('skip')}
-            </a>
-          </p>
-        </div>
-      ) : null}
 
       {phase === 'loading' ? (
         <p
@@ -211,13 +146,29 @@ export function IntroStage() {
             </svg>
             <span className="ml-2 text-xs">{t('drag')}</span>
           </div>
+        </>
+      ) : null}
 
-          <div className="absolute inset-x-0 bottom-0 grid gap-5 px-4 pb-6 sm:px-5">
-            <p className="text-center text-[0.6875rem] text-[#b5b5b5]">{t('caption')}</p>
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <div className="absolute inset-x-0 bottom-0 grid gap-5 px-4 pb-6 sm:px-5">
+        <div className="grid justify-items-center gap-3 text-center">
+          <h1 id="intro-title" lang="en" className="flex items-baseline gap-3">
+            <span className="intro-title text-[2.5rem] leading-none font-medium tracking-[-0.01em] sm:text-[2.75rem]">
+              {LETTERS.map((letter, index) => (
+                <span key={index} aria-hidden="true" style={{ animationDelay: `${index * 70}ms` }}>
+                  {letter === ' ' ? '\u00a0' : letter}
+                </span>
+              ))}
+              <span className="sr-only">Sword &amp; Blade</span>
+            </span>
+            <span className="text-[0.6875rem] text-[#b5b5b5]">{t('by')}</span>
+          </h1>
+          <p className="text-[0.6875rem] text-[#b5b5b5]">{t('caption')}</p>
+        </div>
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div>
+            {phase === 'stage' ? (
               <div role="group" aria-label={t('label')} className="flex gap-1.5">
                 <button
-                  ref={firstControl}
                   type="button"
                   onClick={() => changeZoom(zoom - 0.15)}
                   disabled={zoom <= 0.7}
@@ -252,31 +203,34 @@ export function IntroStage() {
                   <RotateCw aria-hidden="true" className="size-3.5" strokeWidth={1.6} />
                 </button>
               </div>
-              <a
-                href="#collection"
-                className="inline-flex min-h-11 items-center gap-3 text-[0.8125rem] font-medium uppercase hover:opacity-80 sm:text-base"
-              >
-                {t('cta')}
-                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.4} />
-              </a>
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={toggleRotation}
-                  className="inline-flex min-h-11 items-center gap-2 text-[0.6875rem] uppercase hover:opacity-80"
-                >
-                  {rotating ? (
-                    <Pause aria-hidden="true" className="size-3" strokeWidth={1.6} />
-                  ) : (
-                    <Play aria-hidden="true" className="size-3" strokeWidth={1.6} />
-                  )}
-                  <span className="max-sm:sr-only">{rotating ? t('pause') : t('play')}</span>
-                </button>
-              </div>
-            </div>
+            ) : null}
           </div>
-        </>
-      ) : null}
+          <button
+            type="button"
+            onClick={onEnter}
+            className="inline-flex min-h-11 items-center gap-3 rounded-full border border-white/70 px-6 text-[0.8125rem] font-medium uppercase transition-colors hover:bg-white hover:text-black sm:px-8 sm:text-base"
+          >
+            {t('enter')}
+            <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.4} />
+          </button>
+          <div className="flex justify-end">
+            {phase === 'stage' ? (
+              <button
+                type="button"
+                onClick={toggleRotation}
+                className="inline-flex min-h-11 items-center gap-2 text-[0.6875rem] uppercase hover:opacity-80"
+              >
+                {rotating ? (
+                  <Pause aria-hidden="true" className="size-3" strokeWidth={1.6} />
+                ) : (
+                  <Play aria-hidden="true" className="size-3" strokeWidth={1.6} />
+                )}
+                <span className="max-sm:sr-only">{rotating ? t('pause') : t('play')}</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

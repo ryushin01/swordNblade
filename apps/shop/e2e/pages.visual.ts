@@ -47,8 +47,9 @@ test.describe('인트로', () => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
     await settle(page);
-    // WebGL 그림은 GPU·드라이버마다 조금씩 달라 가리고, 글자·버튼 배치만 비교합니다.
-    await expect(page).toHaveScreenshot('home-intro-ko.png', { mask: [page.locator('canvas')] });
+    // WebGL 그림은 GPU·드라이버마다 조금씩 달라 캔버스를 감추고, 검은 바탕 위 글자·버튼 배치만 비교합니다.
+    await page.addStyleTag({ content: 'canvas { visibility: hidden; }' });
+    await expect(page).toHaveScreenshot('home-intro-ko.png');
   });
 });
 

@@ -293,7 +293,7 @@ const countryRuleSchema = z.object({
   dutyFreeLimit: z.number(),
   vatFreeLimit: z.number(),
   limitCurrency: currencyCodeSchema,
-  originLimits: z.record(countryCodeSchema, z.number()).optional(),
+  originLimits: z.partialRecord(countryCodeSchema, z.number()).optional(),
   valuation: z.enum(['CIF', 'FOB']),
   permitNote: z.string(),
   permitNoteEn: z.string().optional(),

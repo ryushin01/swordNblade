@@ -139,6 +139,14 @@ describe('createApiClient', () => {
     await expect(api.getCustomsConfig()).rejects.toThrow();
   });
 
+  it('원산지 한도(originLimits)를 일부 나라만 적은 관세 설정도 받는다', async () => {
+    const { api } = createApiClient();
+    const config = await api.getCustomsConfig();
+    const limited = config.countries.find((country) => country.originLimits !== undefined);
+    // 시드는 한 나라에 원산지 한도를 하나만 둡니다(모든 나라를 다 적지 않음).
+    expect(limited?.originLimits).toEqual({ US: 200 });
+  });
+
   it('FormData(사진)를 그대로 보내 주소를 받는다', async () => {
     let contentType: string | null = null;
     let body = '';

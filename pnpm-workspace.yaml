@@ -18,3 +18,8 @@ overrides:
   cross-spawn: ^7.1.0
   ws: ^8.23.0
   glob@14: ^14.0.6
+# zod 3에는 GHSA-mrhx-c7xc-m3w5(배열 검사 오류가 끝없이 쌓여 메모리를 다 씀) 고침 판이 없어 @snb/api가 zod 4를 씁니다.
+# @zodios/core 10은 peer를 zod ^3으로 적어 두었지만 런타임에는 스키마의 safeParse·safeParseAsync만 부르고, 타입도 zod 4로 검사를 통과합니다.
+peerDependencyRules:
+  allowedVersions:
+    '@zodios/core>zod': '4'

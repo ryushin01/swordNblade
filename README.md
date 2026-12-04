@@ -83,7 +83,7 @@
 | 프레임워크 | Next.js 16 (App Router, multi-zones), React 19, TypeScript 6 |
 | 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, SSGOI(화면 전환), Spectral(영문), Pirata One(영어 화면 큰 제목), KoPub바탕(한글), 나눔손글씨 붓(칼 이름에 쓰인 352자만) |
 | 어드민 UI | Ant Design 6, @ant-design/icons |
-| 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 3, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
+| 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
 | 배포 | Vercel(앱별 프로젝트, Git 연동), GitHub Actions, Dependabot |

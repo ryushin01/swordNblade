@@ -16,16 +16,16 @@ const TEXT = {
   ko: {
     eyebrow: '오류',
     title: '화면을 그리지 못했습니다',
-    body: '잠시 문제가 생겼습니다. 다시 시도하거나 도검의 벽으로 돌아가 주세요.',
+    body: '잠시 문제가 생겼습니다. 다시 시도하거나 검의 회랑으로 돌아가 주세요.',
     retry: '다시 시도',
-    home: '도검 벽으로 돌아가기',
+    home: '검의 회랑으로 돌아가기',
   },
   en: {
     eyebrow: 'Error',
     title: 'Something went wrong',
-    body: 'This page ran into a problem. Try again, or go back to the wall.',
+    body: 'This page ran into a problem. Try again, or go back to the Hall of Blades.',
     retry: 'Try again',
-    home: 'Back to the wall',
+    home: 'Back to the Hall of Blades',
   },
 } as const;
 

@@ -12,7 +12,7 @@ describe('화면 전환 설정', () => {
     expect(selectConfig(true)).toBe(selectConfig(true));
   });
 
-  it('도검의 벽과 상세에서 상세로 갈 때는 hero, 나머지는 쌍 규칙의 fade', () => {
+  it('검의 회랑과 상세에서 상세로 갈 때는 hero, 나머지는 쌍 규칙의 fade', () => {
     const rules = rulesOf(motionConfig);
     expect(rules[0]).toMatchObject({ from: '/**', to: '/**', priority: -100 });
     expect(rules[1]).toMatchObject({

@@ -25,7 +25,7 @@ test('어드민에서 바꾼 가격이 쇼핑몰에 보인다', async ({ page })
   await expect(page.getByText('상품을 저장했습니다.')).toBeVisible();
 
   await page.getByRole('link', { name: '쇼핑몰 보기' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
   await expect(page.getByRole('link', { name: /환도.*3,500,000원/ })).toBeVisible();
 });
 

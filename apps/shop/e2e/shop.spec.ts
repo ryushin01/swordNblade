@@ -9,13 +9,13 @@ import {
 } from './support';
 
 const tiles = (page: Page) =>
-  page.getByRole('list', { name: /도검의 벽|신화·전설|전설 금속|동양 도검|서양 도검/ }).getByRole('link');
+  page.getByRole('list', { name: /검의 회랑|신화·전설|전설 금속|동양 도검|서양 도검/ }).getByRole('link');
 
 resetStorageEachTest();
 
-test('도검의 벽: 한 쪽에 24점씩 보이고 분류로 거를 수 있다', async ({ page }) => {
+test('검의 회랑: 한 쪽에 24점씩 보이고 분류로 거를 수 있다', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(24);
   await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
 
@@ -304,7 +304,7 @@ test('상세 화면을 열 때 머리글이나 본문이 밀리지 않는다(CLS
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
 });
 
-test('글꼴: 화면은 운영체제 산세리프를 쓰므로 도검의 벽도 상세도 웹 글꼴 파일을 받지 않는다', async ({ page }) => {
+test('글꼴: 화면은 운영체제 산세리프를 쓰므로 검의 회랑도 상세도 웹 글꼴 파일을 받지 않는다', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fonts.push(new URL(request.url()).pathname);
@@ -624,7 +624,7 @@ test.describe('화면 전환', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     await waitForHydration(page);
-    await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
     // 깨진 내부 링크를 누른 것과 같은 클라이언트 이동
     await page.evaluate(() =>
       (window as unknown as { next: { router: { push: (href: string) => void } } }).next.router.push('/no/such/page'),
@@ -632,7 +632,7 @@ test.describe('화면 전환', () => {
     await expect(page).toHaveURL(/\/no\/such\/page$/);
     await waitForPageTransition(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toHaveCount(0);
   });
 
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {

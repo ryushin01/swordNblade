@@ -13,7 +13,7 @@ const HERO_TO = ['/swords/*', '/en/swords/*'];
 /**
  * 규칙. 스크롤은 규칙이 정합니다(SSGOI 자동 정책).
  * - 나머지 이동은 `from: '/**', to: '/**'` 쌍 규칙의 fade. 새로 가는 화면은 맨 위에서 열고, 뒤로 가면 보던 자리로 돌아옵니다.
- *   `on: '/**'`로 두면 두 화면이 같은 범위 안이라 둘 다 처음 위치로 돌아가, 뒤로 가도 도검의 벽이 맨 위로 갔습니다.
+ *   `on: '/**'`로 두면 두 화면이 같은 범위 안이라 둘 다 처음 위치로 돌아가, 뒤로 가도 검의 회랑이 맨 위로 갔습니다.
  */
 const rules = (transition: (kind: 'fade' | 'hero') => Transition) => [
   { priority: -100, from: '/**', to: '/**', transition: transition('fade') },
@@ -21,7 +21,7 @@ const rules = (transition: (kind: 'fade' | 'hero') => Transition) => [
 ];
 
 /**
- * 도검의 벽·함께 볼 도검·최근 본 도검의 카드를 누르면 카드의 부조(data-hero-exit-key)가
+ * 검의 회랑·함께 볼 도검·최근 본 도검의 카드를 누르면 카드의 부조(data-hero-exit-key)가
  * 상세 화면의 큰 부조(data-hero-enter-key)로 날아갑니다. 나머지 이동은 fade. 뒤로 가면 반대로 움직입니다.
  */
 export const motionConfig: SsgoiConfig = {

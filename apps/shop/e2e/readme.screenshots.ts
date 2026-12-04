@@ -24,11 +24,11 @@ async function addToCart(page: Page, slug: string) {
 test.describe('공유 그림', () => {
   test.use({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 
-  test('도검의 벽 첫 화면(public/og.jpg)', async ({ page }) => {
+  test('검의 회랑 첫 화면(public/og.jpg)', async ({ page }) => {
     // 배포되는 파일이라, 오류 화면이 뜨면 찍지 않고 멈춰 기존 그림을 지킵니다.
     const response = await page.goto('/');
     expect(response?.ok(), `첫 화면 응답 ${response?.status()}`).toBe(true);
-    await expect(page.getByRole('heading', { level: 1, name: '도검의 벽' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
     await shoot(page, 'og', 1500, 'public');
   });
 });
@@ -36,8 +36,11 @@ test.describe('공유 그림', () => {
 test.describe('데스크톱', () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 
-  test('도검의 벽·상세·비교·영어 상세', async ({ page }) => {
+  test('첫 화면 인트로·상세·비교·영어 상세', async ({ page }) => {
+    // 첫 화면은 처음 온 손님이 보는 3D 검 인트로를 찍습니다(입장 쿠키를 지움).
+    await page.context().clearCookies();
     await page.goto('/');
+    await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
     await shoot(page, 'shop-home', 1500);
     await page.goto('/swords/ssangsudo');
     await shoot(page, 'shop-detail', 1500);

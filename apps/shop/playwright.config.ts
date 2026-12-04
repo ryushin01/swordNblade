@@ -12,6 +12,28 @@ const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 3102);
  */
 const VISUAL = process.env.VISUAL === '1';
 
+const ORIGIN = BASE_URL ?? `http://localhost:${PORT}`;
+
+/**
+ * 첫 화면 인트로를 이미 지나온 상태(입장 쿠키, src/_pages/home/model/intro.ts)로 시작해 `/`에서 바로 검의 회랑을 봅니다.
+ * 인트로를 보는 검사는 `test.use({ storageState: NO_INTRO_COOKIE })`처럼 빈 상태로 바꿉니다(e2e/intro.spec.ts).
+ */
+const ENTERED_STATE = {
+  cookies: [
+    {
+      name: 'snb-intro-entered',
+      value: '1',
+      domain: new URL(ORIGIN).hostname,
+      path: '/',
+      expires: -1,
+      httpOnly: false,
+      secure: ORIGIN.startsWith('https:'),
+      sameSite: 'Lax' as const,
+    },
+  ],
+  origins: [],
+};
+
 /** 프로덕션 빌드(next start)를 띄워 검사합니다. 먼저 `pnpm build`가 필요합니다. */
 export default defineConfig({
   testDir: './e2e',
@@ -19,7 +41,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // CI는 GitHub 주석(github)과 함께, 실패했을 때 올릴 HTML 리포트(차이 이미지 포함)를 남깁니다.
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: BASE_URL ?? `http://localhost:${PORT}`, trace: 'retain-on-failure', locale: 'ko-KR' },
+  use: { baseURL: ORIGIN, trace: 'retain-on-failure', locale: 'ko-KR', storageState: ENTERED_STATE },
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}{ext}',
   expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } },
   // 시각 회귀에서 기준 이미지가 없으면 만들지 않고 실패합니다(만들 때는 --update-snapshots).

@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.16.5 - 2026-12-05
+
+남은 보안 경고 zod(GHSA-mrhx-c7xc-m3w5, high)를 고쳤습니다. 화면과 기능은 그대로입니다.
+
+- zod 3.25.76 → 4.6.7(`@snb/api`). Zodios 10은 런타임에 `safeParse`·`safeParseAsync`만 써서 zod 4로 그대로 동작합니다. peer 범위(`zod ^3`)는 `pnpm-workspace.yaml`의 `peerDependencyRules.allowedVersions`로 허용했습니다
+- 원산지 한도 스키마를 `z.record` → `z.partialRecord`로 바꿈(zod 4의 `z.record(열거형)`은 모든 키를 요구). 고치기 전 실패하는 테스트를 함께 넣음
+- 번들 크기 예산: zod 4 때문에 쇼핑몰 JS가 518 → 535 kB가 되어 예산을 520 → 540 kB로 올림(사용자 결정)
+
 ## 1.16.4 - 2026-12-05
 
 남은 개발 도구 보안 경고 중 minimatch를 고쳤습니다. typescript-eslint를 같은 메이저의 최신 판으로 올렸고, TypeScript(6.0.3)·ESLint 설정과 린트 결과는 그대로입니다. 운영 번들과 화면은 그대로입니다.

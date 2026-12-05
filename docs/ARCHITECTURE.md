@@ -32,11 +32,11 @@ pnpm 워크스페이스 + Turborepo 모노레포입니다. 구현 메모는 `doc
 
 ## 쇼핑몰과 어드민을 한 주소로(multi-zones)
 
-쇼핑몰의 `rewrites`가 `/admin`을 어드민 앱으로 넘겨 같은 출처에서 열립니다. 넘길 주소는 빌드할 때 `ADMIN_ORIGIN`(Vercel 빌드면 운영 어드민 주소, 그 밖에는 `http://localhost:3001`)으로 정합니다.
+서버(Next) 모드에서는 쇼핑몰의 `rewrites`가 `/admin`을 어드민 앱으로 넘겨 같은 출처에서 열립니다. 넘길 주소는 빌드할 때 `ADMIN_ORIGIN`(기본 `http://localhost:3001`)으로 정합니다. 운영(Cloudflare Pages 정적 배포)은 어드민 정적 파일을 쇼핑몰 사이트의 `/admin` 아래에 함께 올려 같은 출처를 만듭니다(`scripts/build-static.mjs`, `docs/ci-deploy.md`).
 
 ## 렌더링과 언어
 
-서버 컴포넌트가 목록·상세를 먼저 그리고 클라이언트가 Mock API로 이어받습니다. 쇼핑몰은 next-intl로 한국어·영어를 나눠 서버에서 그립니다. RSS 피드(`/feed.xml`, `/en/feed.xml`)는 빌드할 때 `CHANGELOG.md`와 시드로 만듭니다.
+서버 컴포넌트가 목록·상세를 먼저 그리고 클라이언트가 Mock API로 이어받습니다. 운영의 정적 내보내기(`STATIC_EXPORT=1`)에서는 이 서버 렌더링을 빌드 때 한 번 하고, 요청마다 달라지는 검색 조건·입장 쿠키·주문번호는 브라우저가 읽어 그립니다. 쇼핑몰은 next-intl로 한국어·영어를 나눠 서버에서 그립니다. RSS 피드(`/feed.xml`, `/en/feed.xml`)는 빌드할 때 `CHANGELOG.md`와 시드로 만듭니다.
 
 ## 빌드와 검사
 

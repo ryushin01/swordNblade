@@ -1,1 +1,5 @@
-export { CatchAllPage as default, generateNotFoundMetadata as generateMetadata } from '@/_pages/not-found';
+export {
+  CatchAllPage as default,
+  generateNotFoundMetadata as generateMetadata,
+  generateCatchAllStaticParams as generateStaticParams,
+} from '@/_pages/not-found';

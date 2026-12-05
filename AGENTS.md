@@ -6,7 +6,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 
 - 석고 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가별 관세·부가세를 미리 계산합니다. 실제로 판매하지 않는 포트폴리오이며, 백엔드 없이 브라우저 Mock API(MSW)와 가상 데이터로 동작합니다.
 - 화면 축: 쇼핑몰(`apps/shop`) · 어드민(`apps/admin`)
-- 운영: 쇼핑몰 https://swordnblade-ryushin01.vercel.app/ (영어 `/en`) · 어드민 https://swordnblade-ryushin01.vercel.app/admin · Storybook `/storybook`, `/admin/storybook`. 로그인 없이 바로 볼 수 있고, 어드민은 로그인 화면에 공개한 데모 계정으로 들어갑니다.
+- 운영(Cloudflare Pages 정적 배포): 쇼핑몰 https://swordnblade-ryushin01.pages.dev/ (영어 `/en`) · 어드민 https://swordnblade-ryushin01.pages.dev/admin(단독 https://swordnblade-admin-ryushin01.pages.dev) · Storybook `/storybook`, `/admin/storybook`. 로그인 없이 바로 볼 수 있고, 어드민은 로그인 화면에 공개한 데모 계정으로 들어갑니다.
 
 ## 2. 기술 스택과 구조
 
@@ -41,7 +41,7 @@ pnpm install
 pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/admin
 ```
 
-- 환경 변수(이름만): `ADMIN_ORIGIN`(쇼핑몰이 `/admin`을 넘길 주소, 빌드 시. 없으면 Vercel 빌드(`VERCEL=1`)만 운영 어드민 주소, 그 밖의 개발·로컬 빌드는 `http://localhost:3001`), `NEXT_PUBLIC_SENTRY_DSN`(있을 때만 Sentry), `NEXT_PUBLIC_API_MOCKING`(테스트에서 `off`), `E2E_BASE_URL`, `E2E_PORT`, `NEXT_TELEMETRY_DISABLED`.
+- 환경 변수(이름만): `ADMIN_ORIGIN`(서버 모드에서 쇼핑몰이 `/admin`을 넘길 주소, 빌드 시. 기본 `http://localhost:3001`), `STATIC_EXPORT`(`1`이면 Cloudflare Pages용 정적 내보내기, `pnpm build:static`이 줌), `GIT_COMMIT_SHA`(`/version.txt`에 들어가는 커밋, 배포 빌드가 줌), `NEXT_PUBLIC_SENTRY_DSN`(있을 때만 Sentry), `NEXT_PUBLIC_API_MOCKING`(테스트에서 `off`), `E2E_BASE_URL`, `E2E_PORT`, `NEXT_TELEMETRY_DISABLED`.
 - pnpm 12는 허용하지 않은 빌드 스크립트가 있으면 설치가 실패합니다. 필요하면 `pnpm approve-builds <패키지>`로 `pnpm-workspace.yaml`의 `allowBuilds`에 넣습니다.
 
 ## 4. 검사·테스트 명령
@@ -61,7 +61,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 | `pnpm --filter @snb/shop lhci` | Lighthouse 기준(빌드 후, 로컬은 `--upload.target=filesystem`) |
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시): 작업마다 `pnpm check <단계>`를 부릅니다. 바뀐 파일 분류(Markdown만이면 브라우저 검사 건너뜀, Turborepo affected로 쇼핑몰·어드민 판정) → [quality] · [storybook] · [build]를 동시에 → 빌드 결과물로 E2E(쇼핑몰 3조각) · E2E(어드민) · 시각 회귀(Playwright Docker 이미지 안) · Lighthouse. PR은 `--affected`로 바뀐 패키지만 린트·테스트합니다. 캐시: pnpm 저장소·`.turbo/cache`·`.next/cache`·Playwright 브라우저(원격 캐시 없음). 커버리지 표는 작업 요약에, 리포트·차이 이미지는 실패할 때만 올립니다(7일).
-- `live-check.yml`: main 푸시 뒤 Vercel 배포를 기다렸다가 운영 주소에 E2E를 돌립니다.
+- `live-check.yml`: 배포한 뒤 Actions에서 수동 실행(Run workflow)하면 운영 주소에 E2E를 돌립니다.
 - husky pre-commit: lint-staged(ESLint·Stylelint·Prettier) → `pnpm typecheck` → `pnpm test`.
 - 오프라인 E2E는 사이트 밖 요청을 모두 끊고 쇼핑몰·어드민의 모든 화면·주요 상태가 내용과 함께 뜨는지(axe 포함), 바깥 요청이 0건인지 봅니다. 서비스 워커를 쓸 수 없으면 Mock API가 페이지 안에서 답하고(`InPageFetch`), Mock API를 못 켜도 서버가 그린 목록·상세는 남습니다. 새 화면을 더하면 오프라인 E2E에도 넣습니다. 글꼴(`apps/shop/src/_app/fonts/`, `next/font/local`)을 포함해 자료는 모두 저장소 파일이므로 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 도구: 단위·컴포넌트는 Vitest + Testing Library(`renderWithProviders`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`로 E2E 매 페이지 WCAG 2.2 AA 태그, Storybook addon-a11y로 스토리마다).
@@ -90,11 +90,11 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트: `swordnblade`(Root `apps/shop`), `swordnblade-admin`(Root `apps/admin`). **main만 배포**하고 PR 미리보기는 끔(`vercel.json`의 `git.deploymentEnabled`). 쇼핑몰이 `/admin`을 어드민 앱으로 넘깁니다(multi-zones). 넘길 주소는 Vercel 빌드가 넣는 `VERCEL=1`로 운영 어드민 주소가 되므로, Vercel 밖에서 운영용으로 빌드하면 `ADMIN_ORIGIN`을 꼭 줍니다.
-- `scripts/vercel-ignore.sh`(Ignored Build Step): 직전 배포 이후 문서·테스트·스토리·`.github`만 바뀌면 빌드를 건너뜁니다. Vercel Hobby는 계정 전체 하루 100회 한도라 푸시를 모읍니다.
+- 배포: 2026-12-06 Vercel 팀 일시 중지(2027-01-05까지)로 **Cloudflare Pages 정적 배포**로 옮겼습니다. Pages 프로젝트 `swordnblade-ryushin01`(쇼핑몰 + `/admin` 어드민 + Storybook)과 `swordnblade-admin-ryushin01`(어드민 단독). 병합한 `main`을 이 Mac에서 `pnpm deploy:cf`(= `pnpm build:static` → `wrangler pages deploy`)로 올립니다. GitHub Actions는 배포하지 않고 시크릿도 두지 않습니다. 정적 내보내기·`_redirects`·`_headers`·Vercel로 되돌리는 방법은 `docs/ci-deploy.md`.
+- `STATIC_EXPORT=1`이 아닌 `pnpm build`는 지금까지처럼 Next 서버 모드(SSR·미들웨어·rewrites)이며 CI·E2E가 이를 씁니다. 서버 코드는 지우지 않습니다. 정적 모드에서 서버가 읽던 검색 조건·입장 쿠키·주문번호는 브라우저가 읽습니다(`StaticHome`·`useRouteId` 등, 서버 모드일 때의 동작은 그대로). 마지막 Vercel 판은 태그 `v1.17.2`.
 - 데모 모드: 별도 플래그 없이 항상 브라우저 Mock API(localStorage `snb-db-v1`)로 동작합니다. 비밀값이 없습니다.
 - 릴리스: 병합 뒤 태그 `vX.Y.Z`, 제목 `vX.Y.Z`, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`.
-- 배포 뒤 운영·어드민·Storybook(`/storybook/`, `/admin/storybook/`) 주소가 200인지, 두 앱의 `/version.txt`가 병합 커밋인지 확인합니다(`live-check.yml`도 같은 것을 봄).
+- 배포 뒤 운영·어드민·Storybook(`/storybook/`, `/admin/storybook/`) 주소가 200인지, 쇼핑몰 `/version.txt`와 `/admin/version.txt`가 병합 커밋인지 확인합니다(`live-check.yml`도 같은 것을 봄).
 - 보관함 계획 문서(`~/Documents/Obsidian Vault/`): `swordnblade v1.0.0 고도화 계획.md`, `swordnblade 가공의 도검 목록.md`, `swordnblade 가공의 도검 전체 수록 계획.md`, `swordnblade 도검 자료 확장 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 프로젝트 표(내용·기술·확인 칸)를 고칩니다. 버전 숫자는 Actions가 자동으로 고칩니다.
 
@@ -102,14 +102,14 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 - 공개 데모에 실제 DB·유료 API 키를 넣지 않습니다.
 - Mock 인증(회원 SHA-256 해시, 어드민 데모 토큰)은 브라우저 안에만 있어 실제 보안이 아닙니다. 주문 금액은 Mock 서버가 다시 계산하고, 주문 확인은 주문 키·회원·어드민만 엽니다. 이 보호를 약하게 만들지 않습니다.
-- 보안 헤더(CSP `frame-ancestors 'self'` 등, `next.config.ts`)를 유지합니다. E2E가 운영에서도 확인합니다.
+- 보안 헤더(CSP `frame-ancestors 'self'` 등)를 유지합니다. 서버 모드는 `next.config.ts`, 정적 배포는 `scripts/build-static.mjs`가 만드는 `_headers`가 붙이고 값이 같아야 합니다. E2E가 운영에서도 확인합니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼은 모으지 않습니다.
 - 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그립니다. 게임·작품 속 검은 원작 이름 그대로 본뜬 비공식 팬 재현품으로 적고, 생김새는 문서 그림을 보고 맞춥니다.
 - 글꼴은 SIL OFL 1.1 판만 씁니다. KoPub바탕은 예약 이름 때문에 줄인 파일을 SnbBatang으로 부릅니다. 새 자료를 넣으면 README 출처 표에 저작자·라이선스·원본을 적습니다.
 - `patches/@ssgoi__core@7.5.0.patch`: SSGOI를 올릴 때는 업스트림이 고쳤는지 보고 패치를 지우거나 `pnpm patch @ssgoi/core`로 다시 만듭니다.
 - Dependabot: TypeScript 6.1 이상, `@types/node` 23 이상은 받지 않습니다.
 - CI·배포·릴리스 상태는 명령 결과(`gh run`, `gh pr checks`, `curl`)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`, `apps/*/vercel.json`, `turbo.json`, `scripts/vercel-ignore.sh`) 변경.
+- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`, `turbo.json`, `scripts/build-static.mjs`) 변경.
 - 절대 금지: 비밀값을 `NEXT_PUBLIC_*`에 넣기, `.env` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main` 직접 푸시.
 
 ## 9. 공통 규칙

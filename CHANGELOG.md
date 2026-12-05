@@ -1,5 +1,11 @@
 # 버전 기록
 
+## 1.17.2 - 2026-12-05
+
+개발 도구만 바뀝니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.
+
+- 추가: 앱별 번들 분석 명령 `pnpm --filter @snb/shop analyze`·`pnpm --filter @snb/admin analyze`. Turbopack 빌드에는 `@next/bundle-analyzer`(webpack 전용)가 맞지 않아 Next.js 내장 `next analyze`를 씁니다. 빌드 결과와 번들은 바뀌지 않습니다
+
 ## 1.17.1 - 2026-12-05
 
 개발 도구와 문서를 보강했습니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.

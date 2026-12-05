@@ -5,15 +5,16 @@
  * 상품 칸 바탕(--wall-sunk, 연한 회색)에서도 흐린 글자가 5.6:1입니다. 강조색은 짙은 남색입니다.
  */
 :root {
-  --wall: #ffffff;
+  --wall: #fff;
   --wall-raised: #f4f2ef;
   --wall-sunk: #ebebeb;
   --line: #e3e3e3;
-  --ink: #111111;
+  --ink: #111;
   --ink-muted: #5c5c5c;
   --accent: #112b46;
   --danger: #a3140c;
   --glow: #f2ebe2;
+
   /* 푸터와 개수 표시의 남색(레퍼런스 rgb(17, 43, 70)) */
   --navy: #112b46;
 
@@ -25,12 +26,12 @@
   --popover: var(--wall-raised);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
-  --primary-foreground: #ffffff;
+  --primary-foreground: #fff;
   --secondary: var(--wall-raised);
   --secondary-foreground: var(--ink);
   --muted: var(--wall-sunk);
   --muted-foreground: var(--ink-muted);
-  --accent-foreground: #ffffff;
+  --accent-foreground: #fff;
   --destructive: var(--danger);
   --border: var(--line);
   --input: #8a8a8a;
@@ -41,7 +42,6 @@
 @theme inline {
   /* 칼 이름: 2.0.0부터 본문과 같은 산세리프 */
   --font-sword: var(--font-sans);
-
   --color-wall: var(--wall);
   --color-wall-raised: var(--wall-raised);
   --color-wall-sunk: var(--wall-sunk);
@@ -52,7 +52,6 @@
   --color-danger: var(--danger);
   --color-glow: var(--glow);
   --color-navy: var(--navy);
-
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -80,7 +79,7 @@
    * 예전 명조(Spectral·SnbBatang)와 붓글씨 변수는 남겨 두었지만 화면에서는 쓰지 않아 내려받지 않습니다.
    */
   --font-sans:
-    'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic',
+    'Helvetica Neue', helvetica, arial, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic',
     sans-serif;
   --font-serif: var(--font-sans);
   --font-title: var(--font-sans);
@@ -89,29 +88,37 @@
 @layer base {
   * {
     border-color: var(--border);
+
     /* tabular-nums 같은 유틸리티를 써도 옛 숫자(old-style) 대신 가지런한 숫자를 씁니다. */
     --tw-numeric-figure: lining-nums;
   }
+
   html {
     background: var(--wall);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: lining-nums;
+
     /* 한글은 낱말 중간에서 줄을 바꾸지 않습니다. 아주 긴 낱말만 넘칠 때 끊습니다. */
     word-break: keep-all;
+
     /* anywhere여야 긴 이름이 그리드 최소 너비를 넓히지 않아 모바일에서 넘치지 않습니다. */
     overflow-wrap: anywhere;
   }
+
   body {
     background: var(--wall);
     min-height: 100dvh;
   }
+
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
+
   /* 셀렉트 화살표: 오른쪽 여백(0.75rem)을 왼쪽 글자 여백과 같게 둡니다. 클래스는 shared/ui의 selectClassName */
+
   /*
    * 화살표 그림은 보이는 꺾쇠(선 굵기 포함 9.6×5.6)에 딱 맞게 viewBox를 잘라,
    * 꺾쇠 오른쪽 끝과 칸 오른쪽 테두리 사이를 글자 왼쪽 여백(0.75rem)과 같게 둡니다.
@@ -123,6 +130,7 @@
     background-position: right 0.75rem center;
     background-size: 0.6rem 0.35rem;
   }
+
   /* 고대비 모드에서는 배경 그림이 사라지므로 브라우저 기본 화살표로 돌아갑니다. */
   @media (forced-colors: active) {
     .select-field {
@@ -130,6 +138,7 @@
       background-image: none;
     }
   }
+
   ::selection {
     background: #d9cfc4;
   }
@@ -140,6 +149,7 @@
   .text-carved {
     color: var(--ink);
   }
+
   /* 작은 제목·버튼 글자: 영문은 대문자. 한글에는 영향이 없습니다. */
   .small-caps {
     text-transform: uppercase;
@@ -157,9 +167,11 @@
     background-color 0.3s ease,
     color 0.3s ease;
 }
+
 .site-header[data-hidden]:not(:focus-within) {
   transform: translateY(-100%);
 }
+
 body:has(#intro[data-overlay]) .site-header {
   background-color: transparent;
   color: #f0f0f0;
@@ -170,6 +182,7 @@ body:has(#intro[data-overlay]) .site-header {
   display: inline-block;
   animation: letter-focus 1.4s ease-out both;
 }
+
 @keyframes letter-focus {
   from {
     filter: blur(12px);
@@ -180,6 +193,7 @@ body:has(#intro[data-overlay]) .site-header {
 .menu-drawer[open] {
   animation: drawer-in 0.35s ease-out;
 }
+
 @keyframes drawer-in {
   from {
     transform: translateX(-100%);
@@ -199,6 +213,7 @@ body:has(#intro[data-overlay]) .site-header {
   from {
     transform: rotate(-3deg) scale(0.96);
   }
+
   to {
     transform: rotate(3deg) scale(1.08);
   }
@@ -209,10 +224,12 @@ body:has(#intro[data-overlay]) .site-header {
     opacity: 0;
     background-position: 0% 0%;
   }
+
   15%,
   85% {
     opacity: 1;
   }
+
   100% {
     opacity: 0;
     background-position: 100% 100%;
@@ -220,7 +237,7 @@ body:has(#intro[data-overlay]) .site-header {
 }
 
 @supports (animation-timeline: view()) {
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
     .relief-scroll {
       view-timeline: --relief block;
     }
@@ -235,9 +252,9 @@ body:has(#intro[data-overlay]) .site-header {
       background: linear-gradient(
           120deg,
           transparent 40%,
-          rgb(255 250 235 / 0.55) 48%,
-          rgb(255 255 255 / 0.75) 50%,
-          rgb(255 250 235 / 0.55) 52%,
+          rgb(255 250 235 / 55%) 48%,
+          rgb(255 255 255 / 75%) 50%,
+          rgb(255 250 235 / 55%) 52%,
           transparent 60%
         )
         0 0 / 300% 300% no-repeat;

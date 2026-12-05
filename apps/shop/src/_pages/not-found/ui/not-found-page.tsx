@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
-import { Link } from '@/shared/i18n';
+import { Link, routing } from '@/shared/i18n';
 
 import type { Metadata } from 'next';
 
@@ -32,4 +32,12 @@ export function NotFoundPage() {
 /** 없는 주소도 언어별 레이아웃 안의 404 화면을 보여 주도록 넘깁니다. */
 export function CatchAllPage(): never {
   notFound();
+}
+
+/**
+ * 정적 내보내기(STATIC_EXPORT=1)는 동적 경로마다 만들 주소 목록이 있어야 해서 자리표시 하나만 만듭니다.
+ * 없는 주소는 호스팅이 404.html로 답하며, Next 서버로 빌드하면 쓰이지 않습니다.
+ */
+export function generateCatchAllStaticParams() {
+  return routing.locales.map((locale) => ({ locale, rest: ['_'] }));
 }

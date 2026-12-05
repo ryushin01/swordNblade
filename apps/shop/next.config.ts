@@ -7,12 +7,11 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 /**
  * 어드민 앱 주소. /admin 요청을 이 주소로 넘겨 같은 출처에서 어드민을 엽니다(Next.js multi-zones).
  * 빌드할 때 정해지며, 로컬 E2E처럼 다른 어드민 서버를 쓸 때는 ADMIN_ORIGIN으로 바꿉니다.
- * 운영 어드민 주소는 Vercel에서 빌드할 때(VERCEL=1)만 씁니다. 로컬 빌드는 옆에서 띄운 어드민(`pnpm --filter @snb/admin start`, 3001)으로
- * 넘겨, 인터넷이 없어도 `/admin`이 열립니다.
+ * 기본값은 옆에서 띄운 어드민(`pnpm --filter @snb/admin start`, 3001)이라 인터넷이 없어도 `/admin`이 열립니다.
+ * 이 설정은 서버(Next) 모드에서만 쓰입니다. 운영(Cloudflare Pages 정적 배포)은 어드민 파일을 같은 사이트의 /admin 아래에 함께 올립니다.
+ * Vercel 같은 서버 모드로 운영하려면 빌드할 때 ADMIN_ORIGIN에 어드민 배포 주소를 꼭 줍니다(docs/ci-deploy.md '되돌리는 방법').
  */
-const ADMIN_ORIGIN =
-  process.env.ADMIN_ORIGIN ??
-  (process.env.VERCEL === '1' ? 'https://swordnblade-admin-ryushin01.vercel.app' : 'http://localhost:3001');
+const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN ?? 'http://localhost:3001';
 
 /**
  * 보안 헤더(두 앱이 같은 값을 씁니다). Storybook(/storybook)이 같은 출처의 iframe으로 스토리를 그리므로 같은 출처의 프레임만 허용합니다.
@@ -29,7 +28,15 @@ const SECURITY_HEADERS = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
 ];
 
+/**
+ * STATIC_EXPORT=1이면 Cloudflare Pages에 올릴 정적 파일(out/)로 내보냅니다(`pnpm build:static`).
+ * 정적 내보내기는 headers·redirects·rewrites를 쓸 수 없어, 그 규칙은 public/_headers와 scripts/build-static.mjs가 만드는 _redirects가 맡습니다.
+ * 켜지 않으면 지금까지처럼 Next 서버(Vercel·next start)로 빌드합니다.
+ */
+const STATIC_EXPORT = process.env.STATIC_EXPORT === '1';
+
 const nextConfig: NextConfig = {
+  ...(STATIC_EXPORT ? { output: 'export' as const, images: { unoptimized: true } } : {}),
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
   transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/sword-art'],

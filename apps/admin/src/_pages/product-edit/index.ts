@@ -1,2 +1,2 @@
 export { ProductCreatePage } from './ui/product-edit-page';
-export { ProductEditPage } from './ui/product-edit-route';
+export { generateProductEditStaticParams, ProductEditPage } from './ui/product-edit-route';

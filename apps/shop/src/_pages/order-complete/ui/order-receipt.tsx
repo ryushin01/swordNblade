@@ -7,22 +7,32 @@ import { countryName, formatKRW, type Locale, orderStatusLabel } from '@snb/doma
 import { useOrder } from '@/entities/order';
 import { orderLineName } from '@/entities/sword';
 import { Link } from '@/shared/i18n';
+import { useRouteId } from '@/shared/lib';
 import { Button, OrnamentHeading, PriceTag } from '@/shared/ui';
 
+function Loading() {
+  const t = useTranslations('Order');
+  return (
+    <p aria-busy="true" className="py-24 text-center">
+      {t('loading')}
+    </p>
+  );
+}
+
+/** 정적 내보내기에서는 라우트의 id가 자리표시라 주소에서 주문번호를 읽습니다(shared/lib의 useRouteId). */
 export function OrderReceipt({ id }: { id: string }) {
+  const orderId = useRouteId(id);
+  return orderId ? <Receipt id={orderId} /> : <Loading />;
+}
+
+function Receipt({ id }: { id: string }) {
   const t = useTranslations('Order');
   const common = useTranslations('Common');
   const locale = useLocale() as Locale;
   const won = (value: number) => formatKRW(value, locale);
   const { data: order, isPending, isError } = useOrder(id);
 
-  if (isPending) {
-    return (
-      <p aria-busy="true" className="py-24 text-center">
-        {t('loading')}
-      </p>
-    );
-  }
+  if (isPending) return <Loading />;
   if (isError) {
     return (
       <div className="grid justify-items-center gap-4 py-24 text-center">

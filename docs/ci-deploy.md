@@ -21,36 +21,51 @@ CI는 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해, 쇼핑몰의 `/admin`�
 
 pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 설치를 실패로 끝냅니다. 빌드 스크립트가 필요한 의존성(지금은 `esbuild`)은 `pnpm approve-builds <패키지>`로 `pnpm-workspace.yaml`의 `allowBuilds`에 넣습니다.
 
-## Vercel
+## Cloudflare Pages (정적 배포)
 
-앱마다 Vercel 프로젝트를 하나씩 두고 GitHub 저장소와 연결했습니다. `main`에 푸시하면 두 앱이 프로덕션으로 배포됩니다. 하루 배포 한도를 아끼려고 PR 미리보기 배포는 껐습니다(앱마다 `vercel.json`의 `git.deploymentEnabled`).
+2026-12-06에 Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되어(2027-01-05까지) Cloudflare Pages로 옮겼습니다. 쇼핑몰·어드민은 서버 기능이 없고 Mock API가 브라우저에서 돌아, Next.js 정적 내보내기(`output: 'export'`)로 정적 파일만 올립니다. 서버가 없으므로 Workers 무료 한도(요청당 CPU 10ms)와 무관합니다.
 
-| 앱 | 프로젝트 | Root Directory | 주소 |
-|---|---|---|---|
-| 쇼핑몰 | `swordnblade` | `apps/shop` | https://swordnblade-ryushin01.vercel.app/ |
-| 어드민 | `swordnblade-admin` | `apps/admin` | https://swordnblade-ryushin01.vercel.app/admin |
+| 프로젝트 | 올리는 폴더 | 주소 |
+|---|---|---|
+| `swordnblade-ryushin01` | `dist/shop` (쇼핑몰 + `/admin` 어드민 + Storybook) | https://swordnblade-ryushin01.pages.dev/ (영어 `/en`, 어드민 `/admin`) |
+| `swordnblade-admin-ryushin01` | `dist/admin` (어드민만) | https://swordnblade-admin-ryushin01.pages.dev (`/`는 `/admin`으로 이동) |
 
-- 어드민은 쇼핑몰 주소의 `/admin`으로 엽니다. 쇼핑몰이 `/admin` 요청을 `swordnblade-admin-ryushin01.vercel.app/admin`으로 넘깁니다(multi-zones). 어드민 단독 주소(`swordnblade-admin-ryushin01.vercel.app`)도 열리지만, 출처가 달라 쇼핑몰과 데이터를 공유하지 않습니다.
-- 쇼핑몰의 미리보기 배포도 `/admin`을 프로덕션 어드민으로 넘깁니다.
-- Storybook은 앱 빌드에 포함되어 `/storybook`(쇼핑몰)과 `/admin/storybook`(어드민)에서 열립니다. 폴더 주소는 `index.html`로 보냅니다(상대 경로 파일 때문).
+- 쇼핑몰과 어드민은 같은 출처에서 열려야 Mock 데이터·서비스 워커를 함께 쓰므로, 쇼핑몰 프로젝트가 어드민 파일을 `/admin` 아래에 함께 올립니다(예전 multi-zones `rewrites` 대신). 어드민 단독 주소는 출처가 달라 쇼핑몰과 데이터를 공유하지 않습니다.
+- `pnpm build:static`(`scripts/build-static.mjs`)이 Storybook과 두 앱을 `STATIC_EXPORT=1`로 빌드해 `dist/`를 만듭니다. `STATIC_EXPORT`를 켜지 않은 `pnpm build`는 지금까지처럼 Next 서버(`next start`)용이라 CI·E2E가 그대로 씁니다.
+- 정적 호스팅에는 서버·미들웨어가 없어 다음과 같이 바꿨습니다. 한국어(`/`)는 빌드가 만든 `/ko` 파일을 루트로 옮겨 내고(영어는 `/en`), 검색 조건(`?category=&q=`·`?next=`·`?a=&b=`)과 입장 쿠키는 브라우저가 읽어 그립니다(`StaticHome` 등). 주문번호·상품 번호처럼 미리 알 수 없는 주소(`/orders/<번호>`, `/admin/products/<번호>`)는 자리표시 화면(`…/_`) 하나만 만들고 `_redirects`의 재작성(200)이 모든 번호를 그 화면으로 보내며, 화면이 주소에서 번호를 읽습니다(`useRouteId`). 없는 주소는 언어별 `404.html`로 답합니다.
+- 헤더·재작성 규칙은 `scripts/build-static.mjs`가 `_headers`·`_redirects`로 씁니다. 보안 헤더는 `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy`(`frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`), `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔)로 `next.config.ts`와 같습니다. CSP의 `script-src`는 Next 인라인 스크립트 때문에 두지 않습니다. 어드민의 서비스 워커에는 `Service-Worker-Allowed: /admin`을 붙입니다.
+- 어드민은 `robots: noindex`로 검색 노출을 막습니다. 환경 변수·비밀값은 없습니다(`NEXT_TELEMETRY_DISABLED=1`뿐).
 
-- Framework는 Next.js, Node.js는 22.x입니다. 설치·빌드 명령은 기본값을 씁니다. Vercel이 루트의 `packageManager`(pnpm 12)와 워크스페이스를 알아서 처리합니다.
-- 환경 변수는 `NEXT_TELEMETRY_DISABLED=1` 하나뿐입니다. Mock API가 브라우저에서 동작하므로 비밀 값이 없습니다.
-- 어드민은 `robots: noindex`로 검색 노출을 막습니다.
-- 보안 헤더: 두 앱의 `next.config.ts`가 `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy`(`frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`), `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔)를 붙입니다. Storybook이 같은 출처의 iframe을 쓰므로 프레임은 같은 출처만 허용합니다. 쇼핑몰은 `/admin`으로 넘기는 응답에는 붙이지 않고 어드민 앱이 붙여, 헤더가 두 번 붙지 않습니다. CSP의 `script-src`는 Next 인라인 스크립트 때문에 두지 않습니다. E2E가 운영에서도 헤더를 확인합니다.
+### 배포 방법
+
+GitHub Actions는 배포하지 않습니다(Cloudflare 토큰을 저장소 시크릿에 두지 않음). 병합한 `main`을 이 Mac에서 `wrangler login`(OAuth)으로 올립니다. 깨끗한 `main` 체크아웃에서:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm deploy:cf   # = pnpm build:static && pnpm deploy:cf:shop && pnpm deploy:cf:admin
+```
+
+- Pages 프로젝트를 처음 만들 때는 `wrangler pages project create`가 아니라 Cloudflare API(`POST /accounts/<계정 ID>/pages/projects`, 본문 `{"name":"…","production_branch":"main"}`)로 만듭니다.
+- 배포 뒤에는 `curl https://swordnblade-ryushin01.pages.dev/version.txt`(빌드한 커밋 `GIT_COMMIT_SHA`)와 `/admin/version.txt`가 병합 커밋인지, 쇼핑몰·`/en`·`/admin`·`/storybook/`·`/admin/storybook/`이 200인지 확인합니다.
+
+### Vercel로 되돌리는 방법 (2027-01-05 이후)
+
+- 마지막 Vercel 판은 태그 `v1.17.2`(`vercel.json`, `scripts/vercel-ignore.sh` 포함)입니다. 급하면 그 태그를 Vercel에서 다시 배포합니다.
+- 최신 코드를 Vercel(서버 모드)로 올리려면: Vercel 팀 재개를 확인하고, 프로젝트 `swordnblade`(Root `apps/shop`)·`swordnblade-admin`(Root `apps/admin`)을 `main`에 연결합니다. `STATIC_EXPORT`를 주지 않으면 앱이 지금까지처럼 Next 서버(SSR·미들웨어·`headers`·`rewrites`)로 빌드됩니다. 쇼핑몰 프로젝트에 환경 변수 `ADMIN_ORIGIN=https://swordnblade-admin-ryushin01.vercel.app`(어드민 배포 주소)과 `NEXT_PUBLIC_SITE_URL`(운영 주소)을 넣고, `v1.17.2`의 `apps/*/vercel.json`과 `scripts/vercel-ignore.sh`를 다시 가져옵니다(PR 미리보기 끄기·빌드 건너뛰기).
+- 되돌린 뒤에는 `.github/workflows/live-check.yml`의 `LIVE_URL`과 이 문서의 주소를 바꿉니다.
 
 ## 배포 후 검사 (`.github/workflows/live-check.yml`)
 
-`main`에 푸시하면 Vercel 배포가 끝나기를 기다렸다가 실제 사이트에 같은 E2E를 돌립니다.
+배포는 이 Mac에서 하므로 `main` 푸시로는 돌지 않고, 배포한 뒤 Actions에서 **Run workflow**를 눌러 실제 사이트에 같은 E2E를 돌립니다.
 
-1. 두 앱의 `/version.txt`(빌드한 커밋, `VERCEL_GIT_COMMIT_SHA`)가 이번 커밋과 같아질 때까지 최대 10분 기다립니다.
-2. `E2E_BASE_URL=https://swordnblade-ryushin01.vercel.app`으로 쇼핑몰·어드민 E2E를 실행합니다.
+1. 두 앱의 `/version.txt`(빌드한 커밋, `GIT_COMMIT_SHA`)가 실행한 커밋과 같은지 확인합니다.
+2. `E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev`로 쇼핑몰·어드민 E2E를 실행합니다.
 
-손으로 돌릴 때는 Actions에서 **Run workflow**를 누르거나 다음을 실행합니다.
+정적 배포는 서버가 없어 서버가 그리는 검사(예: 서버 응답 헤더 일부, 없는 도검 404의 상태 코드)는 정적 호스팅 방식에 맞게 다릅니다. 손으로 돌릴 때는 다음을 실행합니다.
 
 ```bash
-E2E_BASE_URL=https://swordnblade-ryushin01.vercel.app pnpm --filter @snb/shop e2e
-E2E_BASE_URL=https://swordnblade-ryushin01.vercel.app pnpm --filter @snb/admin e2e
+E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev pnpm --filter @snb/shop e2e
+E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev pnpm --filter @snb/admin e2e
 ```
 
 ## Dependabot (`.github/dependabot.yml`)
@@ -58,7 +73,3 @@ E2E_BASE_URL=https://swordnblade-ryushin01.vercel.app pnpm --filter @snb/admin e
 - npm: 매주 월요일, 같은 메이저 안의 패치·마이너만, 출시 후 14일이 지난 버전만 제안합니다. 운영·개발 의존성을 나눠 PR 하나씩 엽니다.
 - TypeScript는 6.1 이상, `@types/node`는 23 이상을 제안하지 않습니다.
 - GitHub Actions: 매월, 메이저 제외.
-
-## 빌드 건너뛰기
-
-두 앱의 `vercel.json`이 `scripts/vercel-ignore.sh`를 Ignored Build Step으로 씁니다. 직전에 배포한 커밋(`VERCEL_GIT_PREVIOUS_SHA`)부터 문서, 테스트, 스토리, `.github`만 바뀌었으면 빌드를 건너뛰어 무료 요금제의 하루 배포 횟수를 아낍니다. 비교할 커밋을 찾지 못하면 빌드합니다.

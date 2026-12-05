@@ -1,10 +1,21 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { routing } from '@/shared/i18n';
+import { ROUTE_ID_PLACEHOLDER } from '@/shared/lib';
+
 import { OrderReceipt } from './order-receipt';
 
 import type { Metadata } from 'next';
 
 type Params = Promise<{ locale: string; id: string }>;
+
+/**
+ * 주문번호는 브라우저 안에서 만들어져 미리 알 수 없습니다. 정적 내보내기(STATIC_EXPORT=1)는 자리표시 화면 하나만 만들고,
+ * 호스팅의 _redirects가 모든 주문 주소를 그 화면으로 보냅니다. Next 서버로 빌드하면 쓰이지 않습니다.
+ */
+export function generateOrderStaticParams() {
+  return routing.locales.map((locale) => ({ locale, id: ROUTE_ID_PLACEHOLDER }));
+}
 
 export async function generateOrderMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;

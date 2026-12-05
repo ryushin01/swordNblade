@@ -20,7 +20,15 @@ const SECURITY_HEADERS = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
 ];
 
+/**
+ * STATIC_EXPORT=1이면 Cloudflare Pages에 올릴 정적 파일(out/)로 내보냅니다(`pnpm build:static`).
+ * 정적 내보내기는 headers·redirects를 쓸 수 없어, 그 규칙은 scripts/build-static.mjs가 만드는 _headers·_redirects가 맡습니다.
+ * 켜지 않으면 지금까지처럼 Next 서버(next start)로 빌드합니다.
+ */
+const STATIC_EXPORT = process.env.STATIC_EXPORT === '1';
+
 const nextConfig: NextConfig = {
+  ...(STATIC_EXPORT ? { output: 'export' as const, images: { unoptimized: true } } : {}),
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
   basePath: '/admin',

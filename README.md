@@ -1,12 +1,12 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.2-112b46)
+![version](https://img.shields.io/badge/version-1.17.3-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
 
-**[쇼핑몰 보기](https://swordnblade-ryushin01.vercel.app/)** · **[English](https://swordnblade-ryushin01.vercel.app/en)** · **[어드민 보기](https://swordnblade-ryushin01.vercel.app/admin)** · **[Storybook](https://swordnblade-ryushin01.vercel.app/storybook)** · 로그인 없이 바로 쓸 수 있습니다. 어드민에서 바꾼 가격·재고·관세율은 같은 브라우저의 쇼핑몰에 바로 반영됩니다.
+**[쇼핑몰 보기](https://swordnblade-ryushin01.pages.dev/)** · **[English](https://swordnblade-ryushin01.pages.dev/en)** · **[어드민 보기](https://swordnblade-ryushin01.pages.dev/admin)** · **[Storybook](https://swordnblade-ryushin01.pages.dev/storybook/)** · 로그인 없이 바로 쓸 수 있습니다. 어드민에서 바꾼 가격·재고·관세율은 같은 브라우저의 쇼핑몰에 바로 반영됩니다.
 
 > **프로젝트 상태:** 실제로 판매하지 않는 **포트폴리오 프로젝트**입니다. 백엔드 없이 Mock API(MSW)로 동작하며, 상품·공방·가격·주문은 모두 가상 데이터입니다. 세율과 환율은 예시 값입니다.
 
@@ -75,7 +75,7 @@
 
 ## 기술 스택
 
-![React, Next.js, TypeScript, Tailwind CSS, pnpm, Vitest, Vercel, GitHub Actions](https://skillicons.dev/icons?i=react,nextjs,ts,tailwind,pnpm,vitest,vercel,githubactions)
+![React, Next.js, TypeScript, Tailwind CSS, pnpm, Vitest, Cloudflare, GitHub Actions](https://skillicons.dev/icons?i=react,nextjs,ts,tailwind,pnpm,vitest,cloudflare,githubactions)
 
 | 구분 | 사용 기술 |
 |---|---|
@@ -86,7 +86,7 @@
 | 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
-| 배포 | Vercel(앱별 프로젝트, Git 연동), GitHub Actions, Dependabot |
+| 배포 | Cloudflare Pages(Next.js 정적 내보내기, 이 Mac에서 `pnpm deploy:cf`), GitHub Actions(검사), Dependabot |
 
 ## 시작하기
 
@@ -98,7 +98,7 @@ pnpm install
 pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/admin
 ```
 
-`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값). 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 글꼴은 저장소 파일이라 인터넷이 없어도 설치를 마친 뒤에는 `pnpm dev`와 `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`)으로 쇼핑몰과 어드민을 모두 볼 수 있습니다. 로컬 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘기고, 운영 어드민 주소는 Vercel에서 빌드할 때만 씁니다. 바깥 주소는 링크와 공유 미리보기 주소뿐입니다. 서비스 워커를 쓸 수 없는 브라우저(쿠키 차단 등)에서는 Mock API가 페이지 안에서 답하고, Mock API를 켜지 못해도 서버가 그린 목록·상세는 그대로 보입니다. 오프라인 E2E(`apps/*/e2e/offline.spec.ts`)가 바깥 요청을 모두 끊고 모든 화면을 확인합니다.
+`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값). 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 글꼴은 저장소 파일이라 인터넷이 없어도 설치를 마친 뒤에는 `pnpm dev`와 `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`)으로 쇼핑몰과 어드민을 모두 볼 수 있습니다. 로컬(서버 모드) 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘깁니다. 바깥 주소는 링크와 공유 미리보기 주소뿐입니다. 서비스 워커를 쓸 수 없는 브라우저(쿠키 차단 등)에서는 Mock API가 페이지 안에서 답하고, Mock API를 켜지 못해도 서버가 그린 목록·상세는 그대로 보입니다. 오프라인 E2E(`apps/*/e2e/offline.spec.ts`)가 바깥 요청을 모두 끊고 모든 화면을 확인합니다.
 
 | 명령 | 설명 |
 |---|---|
@@ -137,7 +137,7 @@ docs/          문서와 스크린샷
 | [개발 가이드](docs/development.md) | 구조, FSD 규칙, Mock API, 서버 렌더링, 성능, 테스트, 접근성 점검 |
 | [디자인](docs/design.md) | 참고 사이트, 석고 팔레트, 부조 일러스트 원리 |
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
-| [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Vercel, multi-zones, 배포 후 검사, Dependabot |
+| [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Pages 정적 배포(되돌리는 방법 포함), 배포 후 검사, Dependabot |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문, 회원 로그인과 내 주문 |
 | [아키텍처](docs/ARCHITECTURE.md) | 구성, FSD 구조, 데이터 흐름, multi-zones |
 | [운영 매뉴얼](docs/RUNBOOK.md) | 배포 확인, 롤백, 자주 겪는 문제 |

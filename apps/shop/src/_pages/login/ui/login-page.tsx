@@ -1,9 +1,12 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { STATIC_EXPORT } from '@/shared/config';
 import { type AppLocale, languageAlternates, Link } from '@/shared/i18n';
 import { firstParam, safeNextPath } from '@/shared/lib';
 
 import { LoginForm } from './login-form';
+import { LoginFormFromUrl } from './login-form-from-url';
 
 import type { Metadata } from 'next';
 
@@ -20,12 +23,19 @@ export async function LoginPage({ params, searchParams }: { params: Params; sear
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Auth');
-  const { next } = await searchParams;
+  // 정적 내보내기에서는 서버가 검색 조건을 읽을 수 없어 브라우저에서 읽습니다.
+  const form = STATIC_EXPORT ? (
+    <Suspense fallback={<LoginForm next={safeNextPath(undefined)} />}>
+      <LoginFormFromUrl />
+    </Suspense>
+  ) : (
+    <LoginForm next={safeNextPath(firstParam((await searchParams).next))} />
+  );
   return (
     <div className="mx-auto grid w-full max-w-md gap-6 px-4 py-12">
       <h1 className="text-carved text-center text-3xl">{t('loginTitle')}</h1>
       <p className="text-center text-ink-muted">{t('loginIntro')}</p>
-      <LoginForm next={safeNextPath(firstParam(next))} />
+      {form}
       <p className="text-center text-sm text-ink-muted">
         {t('orderLookupHint')}{' '}
         <Link href="/orders/lookup" className="inline-flex min-h-6 items-center text-ink underline underline-offset-4">

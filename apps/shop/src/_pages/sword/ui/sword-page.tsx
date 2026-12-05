@@ -5,6 +5,7 @@ import { SEED_SWORDS } from '@snb/mocks';
 
 import { localizeForLocale } from '@/entities/sword';
 import { type AppLocale, languageAlternates } from '@/shared/i18n';
+import { ROUTE_ID_PLACEHOLDER } from '@/shared/lib';
 
 import { productJsonLd, swordOgImage } from '../lib/product-json-ld';
 import { SwordDetail } from './sword-detail';
@@ -32,9 +33,13 @@ export async function generateSwordMetadata({ params }: { params: Params }): Pro
   };
 }
 
-/** 시드에 있는 도검은 빌드할 때 언어마다 미리 그립니다. 어드민에서 새로 만든 도검은 브라우저에서 불러옵니다. */
+/**
+ * 시드에 있는 도검은 빌드할 때 언어마다 미리 그립니다. 어드민에서 새로 만든 도검은 브라우저에서 불러옵니다.
+ * 정적 내보내기(STATIC_EXPORT=1)에서는 미리 만들지 않은 주소를 위해 자리표시 화면(swords/_)도 하나 만들고,
+ * 호스팅이 없는 주소에 답하는 404.html로 쓰게 합니다(scripts/build-static.mjs). Next 서버로 빌드하면 쓰이지 않습니다.
+ */
 export function generateSwordStaticParams() {
-  return SEED_SWORDS.map((sword) => ({ slug: sword.slug }));
+  return [...SEED_SWORDS.map((sword) => sword.slug), ROUTE_ID_PLACEHOLDER].map((slug) => ({ slug }));
 }
 
 export async function SwordPage({ params }: { params: Params }) {

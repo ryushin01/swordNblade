@@ -20,6 +20,7 @@ import { CustomsBreakdown, useCustomsConfig } from '@/entities/tariff';
 import { DestinationSelect } from '@/features/choose-destination';
 import { ApiRequestError } from '@/shared/api';
 import { Link } from '@/shared/i18n';
+import { useRouteId } from '@/shared/lib';
 import { useNow } from '@/shared/lib/use-now';
 import { Button, LiveTotal, OrnamentHeading } from '@/shared/ui';
 
@@ -32,7 +33,22 @@ import { ShareButton } from './share-button';
 import { SwordGallery } from './sword-gallery';
 import { WishlistButton } from './wishlist-button';
 
+function Loading() {
+  const t = useTranslations('Sword');
+  return (
+    <div aria-busy="true" className="grid min-h-[70vh] place-items-center">
+      <p>{t('loading')}</p>
+    </div>
+  );
+}
+
+/** 어드민에서 만든 도검처럼 미리 만들어 두지 않은 주소는 자리표시 화면이 열려, 주소에서 slug를 읽습니다(shared/lib의 useRouteId). */
 export function SwordDetail({ slug, initialSword }: { slug: string; initialSword?: Sword }) {
+  const routeSlug = useRouteId(slug);
+  return routeSlug ? <SwordView slug={routeSlug} initialSword={initialSword} /> : <Loading />;
+}
+
+function SwordView({ slug, initialSword }: { slug: string; initialSword?: Sword }) {
   const t = useTranslations('Sword');
   const common = useTranslations('Common');
   const errors = useTranslations('Error');
@@ -59,13 +75,7 @@ export function SwordDetail({ slug, initialSword }: { slug: string; initialSword
     );
   }
 
-  if (isPending) {
-    return (
-      <div aria-busy="true" className="grid min-h-[70vh] place-items-center">
-        <p>{t('loading')}</p>
-      </div>
-    );
-  }
+  if (isPending) return <Loading />;
 
   return (
     <>

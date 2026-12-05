@@ -1,5 +1,15 @@
 # 버전 기록
 
+## 1.17.3 - 2026-12-06
+
+Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되어(2027-01-05까지) 운영을 Cloudflare Pages 정적 배포로 옮겼습니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.
+
+- 배포: 새 운영 주소 https://swordnblade-ryushin01.pages.dev (영어 `/en`, 어드민 `/admin`, Storybook `/storybook/`, `/admin/storybook/`), 어드민 단독 주소 https://swordnblade-admin-ryushin01.pages.dev. 옛 `*.vercel.app` 주소는 중지 기간 동안 열리지 않습니다. 쇼핑몰 프로젝트가 어드민 파일을 `/admin` 아래에 함께 올려 같은 출처를 유지합니다(예전 multi-zones `rewrites` 대신)
+- 추가: `pnpm build:static`(`scripts/build-static.mjs`, Next.js 정적 내보내기 `STATIC_EXPORT=1`)과 `pnpm deploy:cf`(이 Mac에서 `wrangler pages deploy`). `_headers`(보안 헤더·CSP는 그대로)와 `_redirects`를 만듭니다. 켜지 않은 `pnpm build`는 지금까지처럼 Next 서버 모드입니다(서버 코드는 그대로 둠)
+- 변경: 정적 모드에서 서버가 읽던 값을 브라우저가 읽습니다. 첫 화면의 검색 조건·입장 쿠키(`StaticHome`), 로그인·가입의 `?next=`, 비교의 `?a=&b=&c=`, 주문번호·상품 번호·어드민에서 만든 도검의 주소(자리표시 화면 + `useRouteId`). 한국어는 빌드가 만든 `/ko` 파일을 루트로 옮겨 냅니다. 화면 전환의 라우트 경계는 `/ko` 접두어를 떼고 읽습니다. 서버 모드의 동작은 같습니다
+- 변경: `live-check.yml`은 배포를 기다리지 않고 수동 실행(Run workflow)으로만 돕니다. `vercel.json`·`scripts/vercel-ignore.sh`를 지웠고(마지막 Vercel 판은 태그 `v1.17.2`), `ADMIN_ORIGIN` 기본값에서 Vercel 주소를 뺐습니다. 다시 Vercel로 돌리는 방법은 `docs/ci-deploy.md`
+- 문서: README·AGENTS.md·`docs/ci-deploy.md`·`RUNBOOK.md`·`ARCHITECTURE.md`·`development.md`·`SECURITY.md`의 Vercel 설명과 주소를 새 방식으로 고침
+
 ## 1.17.2 - 2026-12-05
 
 개발 도구만 바뀝니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.

@@ -1,5 +1,8 @@
 # 빌드 산출물·의존성
 **/.next/
+**/out/
+dist/
+.wrangler/
 **/node_modules/
 **/next-env.d.ts
 **/storybook-static/

@@ -1,1 +1,6 @@
-export { CatchAllPage, generateNotFoundMetadata, NotFoundPage } from './ui/not-found-page';
+export {
+  CatchAllPage,
+  generateCatchAllStaticParams,
+  generateNotFoundMetadata,
+  NotFoundPage,
+} from './ui/not-found-page';

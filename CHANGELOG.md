@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.17.1 - 2026-12-05
+
+개발 도구와 문서를 보강했습니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.
+
+- 스타일: Stylelint(`stylelint-config-standard`, BEM 클래스) 도입. `pnpm lint:css`, lint-staged(커밋 전 스테이징 CSS만), `pnpm check quality`에 포함. 어드민·쇼핑몰 CSS의 색 함수·투명도 표기, 빈 줄, 중복 접두사 등을 정리하고 폐지된 `clip`을 `clip-path`로 바꿈
+- 문서: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/001-monorepo-mock-api.md`, `.github/PULL_REQUEST_TEMPLATE.md` 추가
+- README의 CI 배지를 main 기준으로
+
 ## 1.17.0 - 2026-12-05
 
 첫 화면을 3D 검 인트로로 따로 뺐습니다. 처음 들어오면 누르지 않아도 3D 검이 바로 돌고, 아래로 목록이 이어지지 않으며 [쇼핑몰 입장하기]를 눌러야 도검 목록으로 들어갑니다. 목록 이름 '도검의 벽'은 '검의 회랑'(영어 The Hall of Blades)으로 바꾸고, 도검 칸 바탕을 베이지에서 연한 회색으로 바꿨습니다(사용자 요청).

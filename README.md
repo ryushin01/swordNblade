@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
-[![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.0-112b46)
+[![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.17.1-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -138,6 +138,10 @@ docs/          문서와 스크린샷
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Vercel, multi-zones, 배포 후 검사, Dependabot |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문, 회원 로그인과 내 주문 |
+| [아키텍처](docs/ARCHITECTURE.md) | 구성, FSD 구조, 데이터 흐름, multi-zones |
+| [운영 매뉴얼](docs/RUNBOOK.md) | 배포 확인, 롤백, 자주 겪는 문제 |
+| [기술 결정 기록](docs/adr/001-monorepo-mock-api.md) | 모노레포와 브라우저 Mock API |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 진행 현황, 취약점 제보와 보안 기준 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트

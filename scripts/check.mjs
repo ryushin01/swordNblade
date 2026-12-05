@@ -2,7 +2,7 @@
 /*
  * pnpm check [단계…]: CI(.github/workflows/ci.yml)와 같은 검사를 같은 순서로 돌립니다. CI의 작업마다 이 스크립트의 단계 하나를 부릅니다.
  *
- *   quality    lint → format:check → typecheck → test:coverage → 커버리지 표·로직 계층 80% 확인
+ *   quality    lint → lint:css(Stylelint) → format:check → typecheck → test:coverage → 커버리지 표·로직 계층 80% 확인
  *   storybook  모든 스토리를 Chromium에서 렌더링 + axe(위반 시 실패)
  *   build      두 앱 빌드(Storybook 포함, ADMIN_ORIGIN 기본 http://localhost:3102) → 번들 크기(size-limit)
  *   e2e-shop   쇼핑몰 E2E(빌드 뒤, E2E_SHARD=1/3처럼 나눠 돌릴 수 있음)
@@ -32,6 +32,7 @@ const shard = process.env.E2E_SHARD ? [`--shard=${process.env.E2E_SHARD}`] : [];
 const steps = {
   quality: () => {
     run('pnpm', ['exec', 'turbo', 'run', 'lint', ...affected]);
+    run('pnpm', ['lint:css']);
     run('pnpm', ['format:check']);
     run('pnpm', ['exec', 'turbo', 'run', 'typecheck', ...affected]);
     run('pnpm', ['exec', 'turbo', 'run', 'test:coverage', ...affected]);

@@ -1,6 +1,6 @@
 # Sword & Blade (swordNblade) — 에이전트 작업 안내
 
-AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/`와 `README.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 각 앱의 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
+AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/`와 `README.md`에 있습니다(문서: `ARCHITECTURE`·`RUNBOOK`·`adr/`, 루트의 `ROADMAP.md`·`SECURITY.md`, 개발·디자인·관세·CI·배포는 `development.md`·`design.md`·`customs.md`·`ci-deploy.md`). `next dev`가 넣던 영어 안내 블록은 각 앱의 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
@@ -49,7 +49,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 | 명령 | 내용 |
 |---|---|
 | `pnpm check [단계…]` | CI와 같은 검사(`scripts/check.mjs`). 단계: `quality`·`storybook`·`build`·`e2e-shop`·`e2e-admin`·`visual`·`lighthouse`, 비우면 전부 |
-| `pnpm lint` | ESLint(Next.js·jsx-a11y·import 정렬) + Steiger |
+| `pnpm lint` / `pnpm lint:css` | ESLint(Next.js·jsx-a11y·import 정렬) + Steiger / Stylelint(CSS, `pnpm check quality`가 함께 돌림) |
 | `pnpm format:check` / `pnpm format` | Prettier 검사 / 정리 |
 | `pnpm typecheck` | 타입 검사 |
 | `pnpm test` / `pnpm test:coverage` | 단위·컴포넌트 테스트 / 커버리지 하한까지(로직 계층 80%는 `pnpm check quality`) |
@@ -62,13 +62,13 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시): 작업마다 `pnpm check <단계>`를 부릅니다. 바뀐 파일 분류(Markdown만이면 브라우저 검사 건너뜀, Turborepo affected로 쇼핑몰·어드민 판정) → [quality] · [storybook] · [build]를 동시에 → 빌드 결과물로 E2E(쇼핑몰 3조각) · E2E(어드민) · 시각 회귀(Playwright Docker 이미지 안) · Lighthouse. PR은 `--affected`로 바뀐 패키지만 린트·테스트합니다. 캐시: pnpm 저장소·`.turbo/cache`·`.next/cache`·Playwright 브라우저(원격 캐시 없음). 커버리지 표는 작업 요약에, 리포트·차이 이미지는 실패할 때만 올립니다(7일).
 - `live-check.yml`: main 푸시 뒤 Vercel 배포를 기다렸다가 운영 주소에 E2E를 돌립니다.
-- husky pre-commit: lint-staged(ESLint·Prettier) → `pnpm typecheck` → `pnpm test`.
+- husky pre-commit: lint-staged(ESLint·Stylelint·Prettier) → `pnpm typecheck` → `pnpm test`.
 - 오프라인 E2E는 사이트 밖 요청을 모두 끊고 쇼핑몰·어드민의 모든 화면·주요 상태가 내용과 함께 뜨는지(axe 포함), 바깥 요청이 0건인지 봅니다. 서비스 워커를 쓸 수 없으면 Mock API가 페이지 안에서 답하고(`InPageFetch`), Mock API를 못 켜도 서버가 그린 목록·상세는 남습니다. 새 화면을 더하면 오프라인 E2E에도 넣습니다. 글꼴(`apps/shop/src/_app/fonts/`, `next/font/local`)을 포함해 자료는 모두 저장소 파일이므로 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 도구: 단위·컴포넌트는 Vitest + Testing Library(`renderWithProviders`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`로 E2E 매 페이지 WCAG 2.2 AA 태그, Storybook addon-a11y로 스토리마다).
 
 ## 5. 코드 스타일
 
-- **서식:** Prettier(`.prettierrc.json`: 작은따옴표, 한 줄 120자)를 그대로 따릅니다(Biome 없음). `*.md`는 표를 손으로 맞춰 Prettier에서 제외합니다.
+- **서식:** Prettier(`.prettierrc.json`: 작은따옴표, 한 줄 120자)를 그대로 따릅니다(Biome 없음). `*.md`는 표를 손으로 맞춰 Prettier에서 제외합니다. CSS는 Stylelint(`.stylelintrc.json`, `stylelint-config-standard`, 클래스는 BEM, 생성 글꼴 CSS 제외)로도 검사합니다.
 - import 순서: react → next → 외부 → `@snb/` → `@/` → 상대 경로 → `import type` → CSS(자동 정렬).
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
 - **접근성: WCAG 2.2·KWCAG 2.2.** 자동 검사는 eslint-plugin-jsx-a11y(recommended 전체를 켬)와 axe(Storybook·Playwright)이고, axe 통과가 KWCAG 준수는 아니므로 `docs/development.md`의 '접근성 점검 (KWCAG 2.2)' 표를 함께 지킵니다. 네이티브 요소 우선(`<button type="button">`, `<a href>`), 텍스트 대비 4.5:1 이상(쇼핑몰 5.35:1, 어드민은 대비가 모자란 Ant Design 토큰을 진하게), 모든 기능 키보드, 초점 표시 유지(`outline: none` 단독 금지), 조작 크기 24px 이상(링크·버튼은 `min-h-11` 44px), 입력 레이블과 오류의 `aria-invalid`·`aria-describedby` 연결·오류 칸으로 초점, 바뀌는 안내는 `role="status"`, 항목 삭제 뒤 초점 이동(`useRemovalFocus`), `prefers-reduced-motion`이면 전환 끄기. 줄 그은 정가에는 숨긴 글자로 '정가'·'할인가'를 붙입니다.

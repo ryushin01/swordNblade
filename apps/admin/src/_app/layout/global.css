@@ -19,8 +19,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
   --heading-font:
-    var(--font-jakarta, 'Plus Jakarta Sans'), 'Plus Jakarta Sans', 'Google Sans', Inter, Pretendard, -apple-system,
-    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Malgun Gothic', Arial, sans-serif;
+    var(--font-jakarta, 'Plus Jakarta Sans'), 'Plus Jakarta Sans', 'Google Sans', inter, pretendard, -apple-system,
+    blinkmacsystemfont, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Malgun Gothic', arial, sans-serif;
 }
 
 html,
@@ -46,6 +46,7 @@ body {
   background: var(--ink);
   color: var(--on-ink);
 }
+
 .skip-link:focus {
   left: 8px;
 }
@@ -65,7 +66,7 @@ body {
   height: 520px;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(var(--ink-rgb), 0.16) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(var(--ink-rgb), 0.16) 1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image:
     radial-gradient(ellipse 22% 60% at 0% 40%, #000 0%, transparent 100%),
@@ -81,34 +82,36 @@ body {
   justify-content: center;
   gap: 8px;
   padding: 0 16px;
-  background: rgb(11, 11, 12);
-  color: rgba(255, 255, 255, 0.72);
+  background: rgb(11 11 12);
+  color: rgb(255 255 255 / 72%);
   font-size: 13px;
   line-height: 18px;
   text-align: center;
 }
+
 .admin-banner__accent {
   font-weight: 500;
   color: transparent;
   background-image: linear-gradient(
     90deg,
-    rgb(212, 202, 255),
-    rgb(157, 132, 255),
-    rgb(122, 92, 255),
-    rgb(182, 164, 255),
-    rgb(140, 112, 255)
+    rgb(212 202 255),
+    rgb(157 132 255),
+    rgb(122 92 255),
+    rgb(182 164 255),
+    rgb(140 112 255)
   );
   background-clip: text;
-  -webkit-background-clip: text;
 }
+
 .admin-banner__accent + span {
-  color: rgb(255, 255, 255);
+  color: rgb(255 255 255);
 }
+
 .admin-banner__badge {
   padding: 3px 6px;
   border-radius: 7px;
-  box-shadow: rgba(255, 255, 255, 0.22) 0 0 0 1px inset;
-  color: rgb(255, 255, 255);
+  box-shadow: rgb(255 255 255 / 22%) 0 0 0 1px inset;
+  color: rgb(255 255 255);
   font-size: 12px;
   font-weight: 500;
   line-height: 12px;
@@ -135,18 +138,22 @@ body {
   flex: none;
   transition: scale 0.2s var(--ease);
 }
+
 .admin-logo:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--bg),
-    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+    0 0 0 4px rgb(var(--ink-rgb), 0.35);
 }
+
 .admin-logo:active {
   scale: 0.96;
 }
+
 .admin-mark {
   width: 24px;
   height: 24px;
+
   --mark-groove: var(--ink);
 }
 
@@ -154,6 +161,7 @@ body {
   flex: 1;
   min-width: 0;
 }
+
 .admin-nav ul {
   display: flex;
   gap: 0;
@@ -161,6 +169,7 @@ body {
   padding: 0;
   list-style: none;
 }
+
 /* 레퍼런스 메뉴 링크 값 그대로(color-mix ink 58%, 흰 바탕 4.41:1). 사용자 지시로 이 개편에서는 글자 대비를 맞추지 않습니다. */
 .admin-nav a {
   display: inline-flex;
@@ -178,13 +187,16 @@ body {
     color 0.15s,
     scale 0.12s;
 }
+
 .admin-nav a:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
+
 .admin-nav a:active {
   scale: 0.985;
 }
+
 .admin-nav a[aria-current='page'] {
   color: var(--ink);
 }
@@ -209,12 +221,13 @@ body {
   font-size: 15px;
   transition: color 0.16s;
 }
+
 .admin-round-link::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(var(--ink-rgb), 0.08);
+  background: rgb(var(--ink-rgb), 0.08);
   opacity: 0;
   pointer-events: none;
   scale: 0.86;
@@ -222,28 +235,34 @@ body {
     opacity 0.15s,
     scale 0.26s var(--ease-pop);
 }
+
 .admin-round-link:hover,
 .admin-round-link:focus-visible {
   color: var(--ink);
 }
+
 .admin-round-link:hover::before,
 .admin-round-link:focus-visible::before {
   opacity: 1;
   scale: 1;
 }
+
 .admin-round-link:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--bg),
-    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+    0 0 0 4px rgb(var(--ink-rgb), 0.35);
 }
+
 .admin-round-link > .anticon {
   position: relative;
   transition: scale 0.26s var(--ease-pop);
 }
+
 .admin-round-link:hover > .anticon {
   scale: 1.04;
 }
+
 .admin-round-link:active > .anticon {
   transition-duration: 90ms;
   scale: 0.96;
@@ -274,6 +293,7 @@ body {
     opacity 0.12s 40ms,
     translate 0.2s var(--ease) 40ms;
 }
+
 :is(.admin-round-link, .admin-split__side):is(:hover, :focus-visible) .admin-tip {
   opacity: 1;
   translate: -50%;
@@ -289,9 +309,11 @@ body {
   background: var(--ink);
   transition: scale 0.2s cubic-bezier(0.28, 1.4, 0.36, 1);
 }
+
 .admin-split:active {
   scale: 0.98;
 }
+
 .admin-split__main,
 .admin-split__side {
   position: relative;
@@ -305,6 +327,7 @@ body {
   cursor: pointer;
   transition: background-color 0.15s;
 }
+
 .admin-split__main {
   padding: 0 12px 0 16px;
   border-radius: 999px 0 0 999px;
@@ -312,23 +335,26 @@ body {
   font-weight: 500;
   letter-spacing: -0.084px;
 }
+
 .admin-split__side {
   padding: 0 12px 0 9px;
   border-radius: 0 999px 999px 0;
   box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-ink) 22%, transparent);
   font-size: 14px;
 }
+
 .admin-split__main:hover,
 .admin-split__side:hover {
   color: var(--on-ink);
   background: color-mix(in srgb, var(--on-ink) 12%, transparent);
 }
+
 .admin-split__main:focus-visible,
 .admin-split__side:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--bg),
-    0 0 0 4px rgba(var(--ink-rgb), 0.35);
+    0 0 0 4px rgb(var(--ink-rgb), 0.35);
 }
 
 .admin-main {
@@ -337,15 +363,17 @@ body {
 }
 
 /* 좁은 화면: 메뉴를 둘째 줄로 내리고 옆으로 밀어 봅니다. */
-@media (max-width: 899px) {
+@media (width <= 899px) {
   .admin-header {
     flex-wrap: wrap;
     row-gap: 4px;
     padding: 12px 16px 8px;
   }
+
   .admin-actions {
     margin-left: auto;
   }
+
   .admin-nav {
     order: 3;
     flex-basis: 100%;
@@ -354,6 +382,7 @@ body {
     padding: 0 12px;
     scrollbar-width: none;
   }
+
   .admin-main {
     padding: 24px 16px 48px;
   }
@@ -379,21 +408,25 @@ body {
 .ant-card {
   transition: background-color 0.2s;
 }
+
 .admin-main .ant-card .ant-card-head {
   border-bottom: 0;
 }
+
 /* 옅은 판 위의 기본 버튼은 레퍼런스 카드 속 배지처럼 흰색으로 띄웁니다. */
 .ant-card .ant-btn-variant-outlined:not(:disabled),
 .ant-card .ant-btn-color-default.ant-btn-variant-outlined:not(:disabled) {
   background: #fff;
 }
+
 .ant-card .ant-btn-variant-outlined:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgb(255 255 255 / 72%);
 }
 
 .ant-card .ant-card-head + .ant-card-body {
   padding-top: 4px;
 }
+
 .ant-card .ant-alert-info {
   background: #fff;
 }
@@ -415,20 +448,22 @@ body {
 .admin-main .ant-typography a,
 .admin-main p a {
   text-decoration: underline;
-  text-decoration-color: rgba(var(--ink-rgb), 0.35);
+  text-decoration-color: rgb(var(--ink-rgb), 0.35);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.15s;
 }
+
 .admin-main .ant-table a:hover,
 .admin-main .ant-card-extra a:hover,
 .admin-main .ant-typography a:hover,
 .admin-main p a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: currentcolor;
 }
 
 .ant-btn:not(:disabled):active {
   scale: 0.96;
 }
+
 .ant-btn {
   transition:
     background-color 0.16s,
@@ -444,6 +479,7 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
   .admin-nav a:active,
   .admin-logo:active,
   .admin-split:active,
@@ -463,16 +499,18 @@ body {
   align-items: center;
   padding: 16px;
 }
+
 .admin-login::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(var(--ink-rgb), 0.18) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(var(--ink-rgb), 0.18) 1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, #000 60%, transparent 100%);
 }
+
 .admin-login .ant-card {
   width: 100%;
   max-width: 420px;
@@ -492,7 +530,7 @@ body {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -506,16 +544,18 @@ body {
 .scroll-region {
   overflow-x: auto;
 }
+
 .scroll-region:focus-visible {
   outline: 1.5px solid var(--ink);
   outline-offset: 2px;
 }
+
 .scroll-region .ant-table {
   min-width: 720px;
 }
 
 /* 이야기 지우기 버튼을 넓은 화면에서 입력 칸 높이에 맞춥니다(레이블 줄만큼 내림). */
-@media (min-width: 768px) {
+@media (width >= 768px) {
   .story-remove {
     margin-top: 30px;
   }

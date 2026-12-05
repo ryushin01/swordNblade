@@ -1,0 +1,54 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "ignoreFiles": [
+    "**/.next/**",
+    "**/node_modules/**",
+    "**/storybook-static/**",
+    "**/public/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/.turbo/**",
+    "apps/shop/src/_app/styles/fonts/**"
+  ],
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "tailwind",
+          "apply",
+          "layer",
+          "theme",
+          "config",
+          "source",
+          "utility",
+          "variant",
+          "custom-variant",
+          "plugin",
+          "reference"
+        ]
+      }
+    ],
+    "at-rule-prelude-no-invalid": [
+      true,
+      {
+        "ignoreAtRules": ["apply", "custom-variant", "variant", "source", "plugin", "utility"]
+      }
+    ],
+    "function-no-unknown": [
+      true,
+      {
+        "ignoreFunctions": ["theme", "--spacing", "--alpha", "--value", "--modifier"]
+      }
+    ],
+    "import-notation": "string",
+    "no-descending-specificity": null,
+    "selector-class-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
+      {
+        "message": "클래스 이름은 이 저장소의 관례(BEM: block__element--modifier, 소문자 kebab-case)를 따릅니다."
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { expectNoA11yViolations, resetStorageEachTest } from './support';
+import { expectNoA11yViolations, gotoHydrated, resetStorageEachTest } from './support';
 
 resetStorageEachTest();
 
@@ -89,7 +89,7 @@ test('메뉴 서랍: 연 상태도 axe를 통과하고, Escape로 닫으면 연 
     ['/', '메뉴 열기', '쇼핑몰 메뉴'],
     ['/en', 'Open menu', 'Shop menu'],
   ] as const) {
-    await page.goto(path);
+    await gotoHydrated(page, path);
     const trigger = page.getByRole('banner').getByRole('button', { name: open });
     await trigger.click();
     await expect(page.getByRole('dialog').getByRole('navigation', { name: nav })).toBeVisible();

@@ -1,5 +1,10 @@
 # 버전 기록
 
+## 1.17.5 - 2026-12-06
+
+- 수정: CI에서만 가끔 실패하던 E2E 두 건(메뉴 서랍, 주문 중 재고 감소)을 고침. 느린 환경에서 화면이 먼저 보이고 동작(하이드레이션)이 늦게 붙는데, 테스트가 그 사이에 누르거나 수량을 골라 클릭이 무시되거나 고른 수량이 처음 값으로 되돌아갔음. 쇼핑몰이 하이드레이션을 마치면 `<html data-hydrated>`를 달고, E2E 도우미 `gotoHydrated`가 그 표시를 기다린 뒤 조작함
+- 시험: CPU를 12배 느리게 만든 E2E(`e2e/hydration.spec.ts`)로 같은 상황을 재현해, 고치기 전에는 실패하고 고친 뒤 통과하는 것을 확인
+
 ## 1.17.4 - 2026-12-06
 
 - 변경: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`로 Cloudflare Pages 두 프로젝트에 올림(`/version.txt`에 병합 커밋). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠

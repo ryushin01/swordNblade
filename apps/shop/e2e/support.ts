@@ -25,6 +25,15 @@ export async function waitForPageTransition(page: Page) {
   );
 }
 
+/**
+ * 주소로 이동한 뒤 화면에 동작이 붙을 때(하이드레이션)까지 기다립니다.
+ * 그 전에 누르거나 고르면 클릭이 무시되거나, 하이드레이션이 고른 값을 처음 값으로 되돌립니다(CI에서만 가끔 실패하던 원인).
+ */
+export async function gotoHydrated(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('html[data-hydrated]')).toHaveCount(1, { timeout: 15_000 });
+}
+
 export async function expectNoA11yViolations(page: Page) {
   await waitForPageTransition(page);
   // 화면 전환 직후에는 문서 제목이 잠시 비어 있어 document-title로 잘못 잡히므로 제목이 채워진 뒤에 검사합니다.

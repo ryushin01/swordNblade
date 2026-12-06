@@ -23,5 +23,10 @@ export function Providers({ children }: { children: ReactNode }) {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, [queryClient]);
+  // 화면에 동작이 붙었다(하이드레이션이 끝났다)는 표시입니다. E2E가 이 표시를 본 뒤에 조작해, 느린 환경에서 클릭이 무시되거나
+  // 고른 값이 하이드레이션으로 되돌아가는 일을 막습니다(e2e/support.ts의 gotoHydrated).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = '';
+  }, []);
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

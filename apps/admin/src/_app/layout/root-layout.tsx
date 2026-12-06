@@ -11,24 +11,12 @@ import type { ReactNode } from 'react';
 
 import './global.css';
 
-// 레퍼런스(bencho.dev)와 같은 글꼴: 본문 Inter, 제목 Plus Jakarta Sans. Fontsource 판 라틴 글자 묶음(SIL OFL 1.1)을 저장소에 두고 씁니다.
-// 두 글꼴 모두 한글이 없어 한글은 테마의 대체 글꼴(기기 글꼴)로 그립니다.
-const inter = localFont({
-  src: [
-    { path: '../fonts/inter-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../fonts/inter-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/inter-latin-600-normal.woff2', weight: '600', style: 'normal' },
-  ],
-  variable: '--font-inter',
-  display: 'swap',
-  adjustFontFallback: 'Arial',
-});
-// 제목·통계 숫자에만 쓰는 굵기 600 하나
-const jakarta = localFont({
-  src: '../fonts/plus-jakarta-sans-latin-600-normal.woff2',
-  weight: '600',
+// 영문·숫자는 Lexend Deca(Fontsource 판 라틴 가변 글꼴, SIL OFL 1.1)를 저장소에 두고 씁니다. 한글이 없어 한글은 테마의 대체 글꼴(기기 글꼴)로 그립니다.
+const lexend = localFont({
+  src: '../fonts/lexend-deca-latin-wght-normal.woff2',
+  weight: '100 900',
   style: 'normal',
-  variable: '--font-jakarta',
+  variable: '--font-lexend',
   display: 'swap',
   adjustFontFallback: 'Arial',
 });
@@ -42,7 +30,7 @@ export const metadata: Metadata = {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="ko" className={lexend.variable}>
       <body>
         <AntdRegistry>
           <Providers>

@@ -1,5 +1,10 @@
 # 버전 기록
 
+## 1.17.4 - 2026-12-06
+
+- 변경: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`로 Cloudflare Pages 두 프로젝트에 올림(`/version.txt`에 병합 커밋). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠
+- 문서: AGENTS·README·RUNBOOK·ci-deploy, live-check 설명을 자동 배포 기준으로 고침
+
 ## 1.17.3 - 2026-12-06
 
 Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되어(2027-01-05까지) 운영을 Cloudflare Pages 정적 배포로 옮겼습니다. 쇼핑몰·어드민의 기능과 화면은 그대로입니다.

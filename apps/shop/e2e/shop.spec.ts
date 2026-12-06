@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   resetStorageEachTest,
   updateSwordAsAdmin,
+  waitForHydration,
   waitForPageTransition,
 } from './support';
 
@@ -490,11 +491,6 @@ test.describe('화면 전환', () => {
   const maxPages = (page: Page) => page.evaluate(() => (window as unknown as { __maxPages: number }).__maxPages);
   const overlapFrames = (page: Page) =>
     page.evaluate(() => (window as unknown as { __overlapFrames: number }).__overlapFrames);
-
-  /** 수화(hydration)가 끝나 클라이언트 이동이 될 때까지 기다립니다. 그 전에 누르면 문서를 새로 받습니다. */
-  async function waitForHydration(page: Page) {
-    await page.waitForFunction(() => Boolean((window as unknown as { next?: { router?: unknown } }).next?.router));
-  }
 
   /**
    * 화면이 열린 뒤 몇 프레임 기다립니다. SSGOI는 화면이 열린 직후 10프레임 동안의 스크롤을 기록하지 않으므로

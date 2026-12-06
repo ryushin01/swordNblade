@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.7-112b46)
+![version](https://img.shields.io/badge/version-1.17.8-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -158,7 +158,7 @@ docs/          문서와 스크린샷
 
 ## 웹 폰트
 
-쇼핑몰 화면은 2.0.0 디자인 개편부터 한글을 운영체제 산세리프(Apple SD 산돌고딕 Neo, 맑은 고딕, Noto Sans CJK)로 그리고, 영문·숫자는 1.17.7부터 Spectral SC입니다. 1.16.2부터는 쓰지 않던 KoPub바탕(SnbBatang) 선언도 화면 CSS에서 뺐습니다. 아래 쇼핑몰 글꼴은 Storybook 미리보기와 다시 쓸 일을 위해 저장소에 남겨 둔 파일입니다. 어드민은 영문·숫자를 Lexend Deca로 그립니다.
+쇼핑몰 화면은 2.0.0 디자인 개편부터 한글을 운영체제 산세리프(Apple SD 산돌고딕 Neo, 맑은 고딕, Noto Sans CJK)로 그리고, 영문·숫자는 1.17.7부터 Spectral SC입니다. 1.16.2부터는 쓰지 않던 KoPub바탕(SnbBatang) 선언도 화면 CSS에서 뺐습니다. 아래 쇼핑몰 글꼴은 Storybook 미리보기와 다시 쓸 일을 위해 저장소에 남겨 둔 파일입니다. 어드민은 영문·숫자를 Lexend Deca로, 한글을 펴진고딕으로 그립니다.
 
 | 글꼴 | 쓰는 곳 | 굵기 |
 |---|---|---|
@@ -168,6 +168,7 @@ docs/          문서와 스크린샷
 | 나눔손글씨 붓 | 칼 이름의 한글 | 400 |
 | Spectral SC | 쇼핑몰 영문·숫자 | 400·500·700 |
 | Lexend Deca | 어드민 영문·숫자 | 가변 100~900 |
+| 펴진고딕 | 어드민 한글(KS X 1001 서브셋) | 400·700 |
 
 저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. 쇼핑몰 Spectral SC와 어드민 Lexend Deca도 같은 Fontsource 판 라틴 글자 묶음(`apps/admin/src/_app/fonts`)이고, 한글은 기기 글꼴로 그립니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 씁니다. 화면에 쓰는 글자만 담은 파일(약 118 KB)을 첫 화면과 함께 받고, 도검 설명·이야기에만 쓰인 글자는 상세 글자 파일(약 55 KB)로 나눠 도검 상세에서만 받으며, 나머지 글자는 글자 묶음별 조각으로 나눠 페이지를 다 받은 뒤 필요한 조각만 받습니다(`pnpm --filter @snb/shop fonts`). OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
 
@@ -181,6 +182,7 @@ docs/          문서와 스크린샷
 | Nanum Brush Script(나눔손글씨 붓) 글꼴 (쓰는 글자만 남긴 `sword-brush.woff2`) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Brush+Script) |
 | Spectral SC 글꼴 (라틴 400·500·700, Fontsource 5.3.1, 쇼핑몰) | Production Type | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Spectral+SC), [Fontsource](https://fontsource.org/fonts/spectral-sc) |
 | Lexend Deca 글꼴 (라틴 가변, Fontsource 5.3.1, 어드민) | The Lexend Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Lexend+Deca), [Fontsource](https://fontsource.org/fonts/lexend-deca) |
+| 펴진고딕(Pyeojin Gothic) 글꼴 (KS X 1001 한글 음절만 남긴 서브셋, 400·700, 어드민 한글) | 서지환(엔파피) | SIL OFL 1.1 | [눈누](https://noonnu.cc/font_page/1586) (`apps/admin/src/_app/fonts/OFL-PyeojinGothic.txt`) |
 | Excalibur - Fate/Grand Order 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur-fgo/`, 파일 이름을 바꾸고 그림을 1024px JPEG로 줄이고 법선 맵을 뺌) | [Beto Alarcon](https://sketchfab.com/betabel) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) |
 
 > This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

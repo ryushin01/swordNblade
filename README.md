@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.3-112b46)
+![version](https://img.shields.io/badge/version-1.17.4-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -86,7 +86,7 @@
 | 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
-| 배포 | Cloudflare Pages(Next.js 정적 내보내기, 이 Mac에서 `pnpm deploy:cf`), GitHub Actions(검사), Dependabot |
+| 배포 | Cloudflare Pages(Next.js 정적 내보내기, `main` 병합 때 `pnpm deploy:cf`), GitHub Actions(검사·배포), Dependabot |
 
 ## 시작하기
 

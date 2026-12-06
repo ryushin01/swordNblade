@@ -90,7 +90,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 ## 7. 배포·릴리스
 
-- 배포: 2026-12-06 Vercel 팀 일시 중지(2027-01-05까지)로 **Cloudflare Pages 정적 배포**로 옮겼습니다. Pages 프로젝트 `swordnblade-ryushin01`(쇼핑몰 + `/admin` 어드민 + Storybook)과 `swordnblade-admin-ryushin01`(어드민 단독). 병합한 `main`을 이 Mac에서 `pnpm deploy:cf`(= `pnpm build:static` → `wrangler pages deploy`)로 올립니다. GitHub Actions는 배포하지 않고 시크릿도 두지 않습니다. 정적 내보내기·`_redirects`·`_headers`·Vercel로 되돌리는 방법은 `docs/ci-deploy.md`.
+- 배포: 2026-12-06 Vercel 팀 일시 중지(2027-01-05까지)로 **Cloudflare Pages 정적 배포**로 옮겼습니다. Pages 프로젝트 `swordnblade-ryushin01`(쇼핑몰 + `/admin` 어드민 + Storybook)과 `swordnblade-admin-ryushin01`(어드민 단독). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(= `pnpm build:static` → `wrangler pages deploy`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 정적 내보내기·`_redirects`·`_headers`·Vercel로 되돌리는 방법은 `docs/ci-deploy.md`.
 - `STATIC_EXPORT=1`이 아닌 `pnpm build`는 지금까지처럼 Next 서버 모드(SSR·미들웨어·rewrites)이며 CI·E2E가 이를 씁니다. 서버 코드는 지우지 않습니다. 정적 모드에서 서버가 읽던 검색 조건·입장 쿠키·주문번호는 브라우저가 읽습니다(`StaticHome`·`useRouteId` 등, 서버 모드일 때의 동작은 그대로). 마지막 Vercel 판은 태그 `v1.17.2`.
 - 데모 모드: 별도 플래그 없이 항상 브라우저 Mock API(localStorage `snb-db-v1`)로 동작합니다. 비밀값이 없습니다.
 - 릴리스: 병합 뒤 태그 `vX.Y.Z`, 제목 `vX.Y.Z`, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`.

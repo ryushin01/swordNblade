@@ -1,6 +1,6 @@
 # 운영 매뉴얼
 
-운영은 Cloudflare Pages 프로젝트 둘(`swordnblade-ryushin01` 쇼핑몰+어드민, `swordnblade-admin-ryushin01` 어드민 단독)이고, 이 Mac에서 `pnpm deploy:cf`로 올린 정적 파일입니다(2026-12-06 Vercel 팀 일시 중지로 이전). 서버·DB가 없어 장애의 대부분은 배포·빌드 문제입니다. 배포 구성은 `docs/ci-deploy.md`에 있습니다.
+운영은 Cloudflare Pages 프로젝트 둘(`swordnblade-ryushin01` 쇼핑몰+어드민, `swordnblade-admin-ryushin01` 어드민 단독)이고, `main` 병합 때 Deploy 워크플로가 `pnpm deploy:cf`로 올린 정적 파일입니다(2026-12-06 Vercel 팀 일시 중지로 이전). 서버·DB가 없어 장애의 대부분은 배포·빌드 문제입니다. 배포 구성은 `docs/ci-deploy.md`에 있습니다.
 
 ## 확인할 곳
 

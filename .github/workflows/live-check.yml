@@ -1,7 +1,7 @@
 name: Live check
 
-# 배포는 이 Mac에서 `pnpm deploy:cf`로 Cloudflare Pages에 올립니다(docs/ci-deploy.md). GitHub Actions는 배포하지 않으므로
-# main 푸시마다 돌리지 않고, 배포한 뒤 Actions에서 **Run workflow**로 실제 사이트를 검사합니다.
+# 배포는 main 병합 때 deploy.yml이 Cloudflare Pages에 올립니다(docs/ci-deploy.md).
+# 배포가 끝난 뒤 Actions에서 **Run workflow**로 실제 사이트를 검사합니다.
 on:
   workflow_dispatch:
 

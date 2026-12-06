@@ -38,7 +38,7 @@ pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 
 
 ### 배포 방법
 
-GitHub Actions는 배포하지 않습니다(Cloudflare 토큰을 저장소 시크릿에 두지 않음). 병합한 `main`을 이 Mac에서 `wrangler login`(OAuth)으로 올립니다. 깨끗한 `main` 체크아웃에서:
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜁니다. 손으로 올릴 때는 Actions에서 Deploy를 실행하거나, 이 Mac의 깨끗한 `main` 체크아웃에서 `wrangler login`(OAuth)으로:
 
 ```bash
 pnpm install --frozen-lockfile

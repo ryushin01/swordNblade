@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { expectNoA11yViolations, fillCheckout, resetStorageEachTest, updateSwordAsAdmin } from './support';
+import {
+  expectNoA11yViolations,
+  fillCheckout,
+  gotoHydrated,
+  resetStorageEachTest,
+  updateSwordAsAdmin,
+} from './support';
 
 resetStorageEachTest();
 
@@ -68,7 +74,7 @@ test('담은 뒤 품절되면 장바구니가 글자로 알리고, 주문서 대
 });
 
 test('주문서를 쓰는 사이 재고가 줄면 어느 도검이 몇 점 남았는지 알리고 장바구니로 안내한다', async ({ page }) => {
-  await page.goto('/swords/hwando');
+  await gotoHydrated(page, '/swords/hwando');
   await page.getByLabel('수량').selectOption('2');
   await page.getByRole('button', { name: '장바구니에 담기' }).click();
   await expect(page.getByText('환도 2점을 장바구니에 담았습니다.')).toBeVisible();

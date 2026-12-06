@@ -21,9 +21,9 @@ const WASH_ACTIVE = 'rgba(23, 24, 26, 0.13)';
  */
 export const ADMIN_THEME: ThemeConfig = {
   token: {
-    // 레퍼런스 본문 글꼴 순서. Inter는 저장소 파일(_app/layout의 next/font/local, --font-inter)이고 한글은 기기 글꼴로 그립니다.
+    // 영문·숫자는 Lexend Deca(저장소 파일, _app/layout의 next/font/local, --font-lexend)이고 한글은 기기 글꼴로 그립니다.
     fontFamily:
-      'var(--font-inter, Inter), Inter, "Maison Neue", "Instrument Sans", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", Pretendard, "Malgun Gothic", sans-serif',
+      'var(--font-lexend, "Lexend Deca"), "Lexend Deca", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", Pretendard, "Malgun Gothic", sans-serif',
     colorText: INK,
     colorTextHeading: INK,
     colorPrimary: INK,

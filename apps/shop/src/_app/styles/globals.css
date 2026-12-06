@@ -79,8 +79,8 @@
    * 예전 명조(Spectral·SnbBatang)와 붓글씨 변수는 남겨 두었지만 화면에서는 쓰지 않아 내려받지 않습니다.
    */
   --font-sans:
-    'Helvetica Neue', helvetica, arial, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic',
-    sans-serif;
+    var(--font-spectral-sc, 'Spectral SC'), 'Spectral SC', 'Helvetica Neue', helvetica, arial, 'Apple SD Gothic Neo',
+    'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
   --font-serif: var(--font-sans);
   --font-title: var(--font-sans);
 }

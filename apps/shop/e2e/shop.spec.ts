@@ -305,7 +305,7 @@ test('상세 화면을 열 때 머리글이나 본문이 밀리지 않는다(CLS
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
 });
 
-test('글꼴: 화면은 운영체제 산세리프를 쓰므로 검의 회랑도 상세도 웹 글꼴 파일을 받지 않는다', async ({ page }) => {
+test('글꼴: 영문·숫자는 저장소의 Spectral SC만 받고, 한글용 웹 글꼴 파일은 받지 않는다', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fonts.push(new URL(request.url()).pathname);
@@ -318,7 +318,9 @@ test('글꼴: 화면은 운영체제 산세리프를 쓰므로 검의 회랑도 
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
   await page.waitForLoadState('networkidle');
-  expect(fonts).toEqual([]);
+  // 한글은 운영체제 산세리프라, 받는 글꼴은 영문·숫자용 Spectral SC(next/font/local이 /_next/static/media에 내보냄)뿐이고 많아야 세 굵기다.
+  expect(fonts.filter((path) => !path.startsWith('/_next/static/media/'))).toEqual([]);
+  expect(new Set(fonts).size).toBeLessThanOrEqual(3);
 });
 
 test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 넘치지 않는다', async ({ page }) => {

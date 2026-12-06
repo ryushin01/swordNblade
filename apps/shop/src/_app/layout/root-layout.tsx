@@ -1,3 +1,4 @@
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -17,7 +18,20 @@ import type { ReactNode } from 'react';
 
 import '../styles/globals.css';
 
-// 2.0.0부터 화면 글꼴은 운영체제 산세리프(globals.css의 --font-sans)라 Spectral·Pirata One·붓글씨·SnbBatang은 받지 않습니다.
+// 영문·숫자는 Spectral SC(Fontsource 판 라틴 글자 묶음, SIL OFL 1.1, 저장소 파일)입니다. 한글은 기존 그대로
+// 운영체제 산세리프(globals.css의 --font-sans)로 이어집니다.
+const spectralSc = localFont({
+  src: [
+    { path: '../fonts/spectral-sc-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/spectral-sc-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/spectral-sc-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-spectral-sc',
+  display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+});
+
+// 2.0.0부터 화면 한글 글꼴은 운영체제 산세리프(globals.css의 --font-sans)라 Spectral·Pirata One·붓글씨·SnbBatang은 받지 않습니다.
 // 1.16.2에서 쓰지 않던 SnbBatang 선언(@font-face, gzip 약 3.5 kB)과 나머지 글자 조각 CSS 붙이기(RestFonts)도 화면에서 뺐습니다.
 // 글꼴 파일(src/_app/fonts, styles/fonts)은 Storybook 미리보기와 다시 쓸 일을 위해 남겨 두었습니다(pnpm --filter @snb/shop fonts).
 
@@ -63,7 +77,7 @@ export async function RootLayout({ children, params }: { children: ReactNode; pa
   const t = await getTranslations('Common');
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={spectralSc.variable}>
       <body>
         <a
           href="#main"

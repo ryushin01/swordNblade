@@ -320,7 +320,7 @@ test('글꼴: 영문·숫자는 저장소의 Spectral SC만 받고, 한글용 �
   await page.waitForLoadState('networkidle');
   // 한글은 운영체제 산세리프라, 받는 글꼴은 영문·숫자용 Spectral SC(next/font/local이 /_next/static/media에 내보냄)뿐이고 많아야 세 굵기다.
   expect(fonts.filter((path) => !path.startsWith('/_next/static/media/'))).toEqual([]);
-  expect(fonts.length).toBeLessThanOrEqual(3);
+  expect(new Set(fonts).size).toBeLessThanOrEqual(3);
 });
 
 test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 넘치지 않는다', async ({ page }) => {

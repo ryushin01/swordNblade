@@ -1,3 +1,4 @@
+// 폼 값 정리 함수들의 단위 테스트입니다. 순수 함수라 화면 없이 입력과 출력만 비교합니다.
 import { SEED_SWORDS } from '@snb/mocks';
 
 import {
@@ -11,8 +12,10 @@ import {
 
 import type { SwordArt } from '@snb/domain';
 
+// 실제 시드 도검(쌍수도)의 그림 값을 바탕으로 씁니다.
 const ssangsudo = SEED_SWORDS[0]!.art;
 
+// 그림 정리: 비운 선택 값이 속성째 사라지는지 봅니다.
 describe('normalizeArt', () => {
   it('비운 칼날 고리·술은 속성을 없앤다', () => {
     const art = normalizeArt({ ...ssangsudo, collar: { color: undefined as unknown as string }, tassel: undefined });
@@ -41,6 +44,7 @@ describe('normalizeArt', () => {
   });
 });
 
+// 이야기 정리입니다.
 describe('normalizeStories', () => {
   it('내용이 빈 줄은 버리고 공백을 지운다', () => {
     expect(
@@ -49,6 +53,7 @@ describe('normalizeStories', () => {
   });
 });
 
+// 영어 번역 정리입니다.
 describe('normalizeTranslation', () => {
   it('칸을 모두 비우면 번역을 지운다', () => {
     expect(
@@ -79,6 +84,7 @@ describe('normalizeTranslation', () => {
   });
 });
 
+// 사진 목록 정리입니다.
 describe('normalizeImages', () => {
   it('주소 없는 줄은 버리고 대체 텍스트를 다듬는다', () => {
     expect(
@@ -94,6 +100,7 @@ describe('normalizeImages', () => {
   });
 });
 
+// 저장된 그림과 폼 값 합치기입니다. 폼에 칸이 없는 값이 지켜지는지가 핵심입니다.
 describe('mergeArt', () => {
   const saved = {
     blade: {
@@ -137,6 +144,7 @@ describe('mergeArt', () => {
   });
 });
 
+// 할인 정리입니다.
 describe('normalizeDiscount', () => {
   it('할인율을 비우면 기간이 남아 있어도 할인을 없앤다', () => {
     expect(normalizeDiscount({ rate: null, startsAt: '2027-01-01', endsAt: '' })).toBeUndefined();

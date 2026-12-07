@@ -1,3 +1,4 @@
+// 훅 테스트용 제공자(QueryClient + Ant Design App)를 만드는 도우미입니다. renderHook의 wrapper로 넘깁니다.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
 

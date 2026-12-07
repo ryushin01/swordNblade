@@ -1,3 +1,4 @@
+// 어드민의 핵심 흐름(로그인·대시보드·상품·주문·설정)을 실제 브라우저로 확인하는 E2E 테스트입니다.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 

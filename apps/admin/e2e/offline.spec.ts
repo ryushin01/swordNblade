@@ -1,3 +1,4 @@
+// 어드민 오프라인 E2E: 사이트 밖 요청을 모두 끊고도 모든 화면이 내용과 함께 뜨는지 확인합니다.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 

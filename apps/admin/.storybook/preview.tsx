@@ -1,3 +1,4 @@
+// 모든 스토리를 앱과 같은 Ant Design 테마·한국어 설정으로 감싸는 전역 설정입니다.
 import { App, ConfigProvider } from 'antd';
 import koKR from 'antd/locale/ko_KR';
 

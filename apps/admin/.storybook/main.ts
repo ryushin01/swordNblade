@@ -1,3 +1,4 @@
+// 어드민 Storybook의 기본 설정입니다.
 import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 /**

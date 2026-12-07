@@ -1,30 +1,39 @@
+// 그릴 모델의 타입입니다.
 import type { SwordMesh } from './mesh';
 
 /**
- * 첫 화면 3D 무대: 검은 공간에 떠서 천천히 도는 검, 바닥에 비친 그림자 상, 바닥의 가는 고리 선.
+ * 첫 화면 3D 무대입니다: 검은 공간에 떠서 천천히 도는 검, 바닥에 비친 그림자 상, 바닥의 가는 고리 선.
  * 외부 라이브러리 없이 WebGL 1로 그립니다(번들 크기 예산 때문에 three.js 대신 이 작은 렌더러를 씁니다).
  * 금속은 화면에 없는 '스튜디오 조명판'을 수식으로 비춘 반사로 표현합니다.
+ *
+ * 이 인터페이스는 무대를 만든 뒤 바깥(React 컴포넌트)에서 무대를 조작하는 리모컨입니다.
  */
 export interface SwordScene {
-  /** 확대 단계(1이 기본). 0.7~1.6 사이로 맞춥니다. */
+  // 확대 단계(1이 기본)를 바꿉니다. 0.7~1.6 사이로 맞춥니다.
   setZoom(zoom: number): void;
-  /** 가로로 돌립니다(라디안). 버튼·키보드용 */
+  // 가로로 돌립니다(라디안). 버튼·키보드용입니다.
   rotateBy(radians: number): void;
-  /** 자동 회전 켜고 끄기 */
+  // 자동 회전을 켜고 끕니다.
   setAutoRotate(on: boolean): void;
+  // 무대를 닫고 자원을 돌려줍니다.
   dispose(): void;
 }
 
+// 무대를 만들 때 주는 설정입니다.
 export interface SwordSceneOptions {
-  /** 동작 줄이기: 자동 회전·떠오르기·관성을 끕니다. */
+  // 동작 줄이기: 자동 회전·떠오르기·관성을 끕니다.
   reducedMotion: boolean;
+  // 처음부터 자동으로 돌릴지입니다.
   autoRotate: boolean;
-  /** 첫 끌기에서 한 번 부릅니다('끌어서 돌리기' 안내를 감추는 데 씀). */
+  // 첫 끌기에서 한 번 부릅니다('끌어서 돌리기' 안내를 감추는 데 씀).
   onFirstDrag?: () => void;
 }
 
+// 바닥의 높이입니다. 검의 반사 상을 이 높이 기준으로 뒤집습니다.
 const FLOOR_Y = -1.05;
 
+// 모델의 꼭짓점 셰이더(GLSL)입니다. 셰이더는 그래픽 카드에서 도는 작은 프로그램으로, 꼭짓점마다 화면 위의 위치를 계산합니다.
+// uMirror가 켜지면 바닥을 기준으로 위아래를 뒤집어 "바닥에 비친 상"을 그립니다.
 const MODEL_VS = `
 attribute vec3 aPosition;
 attribute vec3 aNormal;
@@ -56,6 +65,7 @@ void main() {
   gl_Position = uViewProjection * world;
 }`;
 
+// 모델의 조각 셰이더입니다. 화면의 점(픽셀)마다 색을 계산합니다. 금속 반사·빛·그림(텍스처)을 여기서 섞습니다.
 const MODEL_FS = `
 precision mediump float;
 uniform vec3 uEye;
@@ -116,6 +126,7 @@ void main() {
   gl_FragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
 }`;
 
+// 바닥 고리 선의 꼭짓점 셰이더입니다. 중심에서 멀수록 흐려지게 할 값을 넘깁니다.
 const LINE_VS = `
 attribute vec3 aPosition;
 uniform mat4 uViewProjection;
@@ -125,6 +136,7 @@ void main() {
   gl_Position = uViewProjection * vec4(aPosition, 1.0);
 }`;
 
+// 바닥 고리 선의 조각 셰이더입니다. 흰 선을 거리에 따라 흐리게 칠합니다.
 const LINE_FS = `
 precision mediump float;
 uniform float uAlpha;
@@ -133,25 +145,36 @@ void main() {
   gl_FragColor = vec4(vec3(0.9), uAlpha * (0.25 + 0.75 * vFade));
 }`;
 
+/**
+ * 꼭짓점·조각 셰이더 글자를 그래픽 카드용 프로그램으로 만듭니다(컴파일 → 연결). 실패하면 이유와 함께 오류를 던집니다.
+ */
 function compile(gl: WebGLRenderingContext, vertex: string, fragment: string): WebGLProgram {
+  // 프로그램은 셰이더 두 개를 묶은 단위입니다.
   const program = gl.createProgram();
+  // 두 셰이더를 같은 절차로 처리합니다.
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
     if (!shader) throw new Error('셰이더를 만들지 못했습니다.');
+    // 글자를 넣고 컴파일합니다.
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
+    // 컴파일에 실패했으면 그래픽 카드가 알려 준 이유를 오류로 던집니다.
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
       throw new Error(gl.getShaderInfoLog(shader) ?? '셰이더 오류');
     gl.attachShader(program, shader);
   }
+  // 두 셰이더를 하나의 프로그램으로 잇습니다.
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? '링크 오류');
   return program;
 }
 
+/**
+ * 숫자 배열을 그래픽 카드의 메모리(버퍼)에 올립니다. STATIC_DRAW는 "한 번 올리고 바꾸지 않음"이라는 뜻입니다.
+ */
 function buffer(gl: WebGLRenderingContext, data: Float32Array): WebGLBuffer {
   const id = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, id);
@@ -159,7 +182,9 @@ function buffer(gl: WebGLRenderingContext, data: Float32Array): WebGLBuffer {
   return id;
 }
 
-/** 열 우선 4×4 행렬 곱 a·b */
+/**
+ * 4×4 행렬 곱 a·b입니다(열 우선 배열). 변환 두 개를 이어 붙입니다.
+ */
 function multiply(a: Float32Array, b: Float32Array): Float32Array {
   const out = new Float32Array(16);
   for (let col = 0; col < 4; col++)
@@ -171,13 +196,20 @@ function multiply(a: Float32Array, b: Float32Array): Float32Array {
   return out;
 }
 
+/**
+ * 원근 투영 행렬을 만듭니다. 먼 것은 작게, 가까운 것은 크게 보이게 합니다. fovY는 세로 시야각, aspect는 가로세로 비율입니다.
+ */
 function perspective(fovY: number, aspect: number, near: number, far: number): Float32Array {
   const f = 1 / Math.tan(fovY / 2);
   const nf = 1 / (near - far);
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
 }
 
+/**
+ * 카메라 행렬을 만듭니다. eye(카메라 위치)에서 target(바라보는 곳)을 보도록 세상을 돌리고 옮깁니다.
+ */
 function lookAt(eye: number[], target: number[]): Float32Array {
+  // 카메라의 뒤(z)·오른쪽(x)·위(y) 방향을 구합니다.
   const z = normalize3([eye[0]! - target[0]!, eye[1]! - target[1]!, eye[2]! - target[2]!]);
   const x = normalize3([z[2]!, 0, -z[0]!]);
   const y = [z[1]! * x[2]! - z[2]! * x[1]!, z[2]! * x[0]! - z[0]! * x[2]!, z[0]! * x[1]! - z[1]! * x[0]!];
@@ -202,13 +234,19 @@ function lookAt(eye: number[], target: number[]): Float32Array {
   ]);
 }
 
+/**
+ * 3차원 벡터를 길이 1로 맞춥니다.
+ */
 function normalize3(v: number[]): number[] {
   const length = Math.hypot(v[0]!, v[1]!, v[2]!) || 1;
   return v.map((value) => value / length);
 }
 
-/** y축으로 yaw, x축으로 pitch 돌리고 z축으로 살짝 기울인 뒤 높이 lift만큼 올린 모델 행렬 */
+/**
+ * 모델 행렬을 만듭니다: y축으로 yaw, x축으로 pitch 돌리고 z축으로 살짝 기울인 뒤 높이 lift만큼 올립니다.
+ */
 function modelMatrix(yaw: number, pitch: number, tilt: number, lift: number): Float32Array {
+  // 각도마다 cos·sin을 미리 구합니다.
   const [cy, sy, cp, sp, ct, st] = [
     Math.cos(yaw),
     Math.sin(yaw),
@@ -217,20 +255,28 @@ function modelMatrix(yaw: number, pitch: number, tilt: number, lift: number): Fl
     Math.cos(tilt),
     Math.sin(tilt),
   ];
+  // 축마다의 회전 행렬입니다. 마지막 행렬(rz)에 높이(lift)를 함께 넣었습니다.
   const ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
   const rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
   const rz = new Float32Array([ct, st, 0, 0, -st, ct, 0, 0, 0, 0, 1, 0, 0, lift, 0, 1]);
+  // 오른쪽 행렬부터 적용됩니다: y축 회전 → x축 회전 → 기울이고 올리기.
   return multiply(rz, multiply(rx, ry));
 }
 
-/** 바닥의 고리 선(가까운 작은 고리와 먼 큰 고리, 큰 고리는 점선) */
+/**
+ * 바닥의 고리 선(가까운 작은 고리, 중간 고리, 먼 큰 고리)을 만듭니다. 가장 큰 고리는 점선입니다.
+ */
 function floorRings(): Float32Array {
   const points: number[] = [];
+  // 원을 짧은 선분 여러 개로 그립니다.
   const ring = (radius: number, segments: number, dashed: boolean) => {
     for (let i = 0; i < segments; i++) {
+      // 점선이면 선분을 하나 걸러 하나씩 건너뜁니다.
       if (dashed && i % 2 === 1) continue;
+      // 선분의 시작 각도와 끝 각도입니다.
       const a = (i / segments) * Math.PI * 2;
       const b = ((i + 1) / segments) * Math.PI * 2;
+      // 선분의 두 끝점(x, y, z)을 넣습니다.
       points.push(
         Math.cos(a) * radius,
         FLOOR_Y,
@@ -247,49 +293,65 @@ function floorRings(): Float32Array {
   return new Float32Array(points);
 }
 
+/**
+ * 캔버스에 3D 무대를 엽니다. 그리기 반복·끌기·보일 때만 그리기를 스스로 관리하고, 조작용 리모컨(SwordScene)을 돌려줍니다.
+ * React 바깥의 "명령형" 코드입니다. React는 이 함수를 effect에서 부르고, 끝낼 때 dispose()를 부릅니다.
+ */
 export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, options: SwordSceneOptions): SwordScene {
+  // WebGL 그리기 도구를 얻습니다. low-power: 노트북에서 내장 그래픽을 써 배터리를 아낍니다.
   const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'low-power' });
+  // WebGL을 못 쓰는 환경이면 오류로 알립니다(화면은 대체 안내를 보여 줌).
   if (!gl) throw new Error('WebGL을 쓸 수 없습니다.');
 
+  // 모델용·선용 셰이더 프로그램을 만듭니다.
   const model = compile(gl, MODEL_VS, MODEL_FS);
   const line = compile(gl, LINE_VS, LINE_FS);
+  // 꼭짓점 자료 네 가지(위치·법선·색·재질)를 [셰이더의 변수 이름, 자료, 묶음 크기]로 적습니다.
   const attributes = [
     ['aPosition', mesh.positions, 3],
     ['aNormal', mesh.normals, 3],
     ['aColor', mesh.colors, 3],
     ['aMaterial', mesh.materials, 2],
   ] as const;
+  // 자료마다 그래픽 카드에 올리고, 셰이더 변수의 위치를 찾아 둡니다.
   const modelBuffers = attributes.map(([name, data, size]) => ({
     location: gl.getAttribLocation(model, name),
     id: buffer(gl, data),
     size,
   }));
-  // 텍스처 좌표(없으면 0)와 그림. 그림이 없으면 재질 색만 씁니다.
+  // 텍스처 좌표(없으면 0으로 채운 배열)와 그림입니다. 그림이 없으면 재질 색만 씁니다.
   const uvLocation = gl.getAttribLocation(model, 'aUv');
   const uvBuffer = buffer(gl, mesh.uvs ?? new Float32Array((mesh.positions.length / 3) * 2));
+  // 그림을 그래픽 카드의 텍스처로 올립니다. unit은 텍스처를 꽂는 자리 번호입니다.
   const makeTexture = (image: ImageBitmap | undefined, unit: number) => {
     if (!image) return null;
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    // 가로·세로가 2의 거듭제곱(512, 1024…)일 때만 밉맵(작게 줄여 둔 사본)과 반복을 쓸 수 있습니다(WebGL 1의 제약). 비트 연산으로 확인합니다.
     const powerOfTwo = (n: number) => (n & (n - 1)) === 0;
     const mips = powerOfTwo(image.width) && powerOfTwo(image.height);
     if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     const wrap = mips ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    // 멀리서 작게 보일 때와 가까이서 크게 보일 때의 보간 방식입니다.
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     return texture;
   };
+  // 텍스처 좌표와 그림이 모두 있을 때만 그림을 씁니다.
   const hasBase = Boolean(mesh.uvs && mesh.textures?.baseColor);
   const hasMetalRough = Boolean(mesh.uvs && mesh.textures?.metalRough);
   const baseTexture = hasBase ? makeTexture(mesh.textures?.baseColor, 0) : null;
   const metalRoughTexture = hasMetalRough ? makeTexture(mesh.textures?.metalRough, 1) : null;
+  // 그릴 꼭짓점 수입니다.
   const vertexCount = mesh.positions.length / 3;
+  // 바닥 고리 선을 만들어 올립니다.
   const rings = floorRings();
   const ringBuffer = buffer(gl, rings);
+  // 셰이더에 값을 넘길 변수(uniform)들의 위치를 미리 찾아 둡니다. 매 프레임 찾지 않으려는 것입니다.
   const uniforms = {
     model: gl.getUniformLocation(model, 'uModel'),
     viewProjection: gl.getUniformLocation(model, 'uViewProjection'),
@@ -304,23 +366,30 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
   };
   const linePosition = gl.getAttribLocation(line, 'aPosition');
 
+  // 무대의 상태입니다. React state가 아니라 보통 객체라, 1초에 60번 바뀌어도 React가 다시 그리지 않습니다.
   const state = {
+    // 가로 회전 각도(yaw)와 세로 기울기(pitch), 놓은 뒤에도 도는 속도(관성)입니다.
     yaw: 0.6,
     pitch: 0,
     yawVelocity: 0,
+    // 지금 확대 배율과 목표 배율입니다. 지금 값이 목표를 부드럽게 따라갑니다.
     zoom: 1,
     targetZoom: 1,
+    // 자동 회전 여부입니다. 동작 줄이기가 켜져 있으면 늘 꺼 둡니다.
     autoRotate: options.autoRotate && !options.reducedMotion,
+    // 끄는 중인지, 한 번이라도 끌었는지, 마지막 포인터 위치입니다.
     dragging: false,
     dragged: false,
     lastX: 0,
     lastY: 0,
+    // 화면에 보이는지, 예약한 프레임 번호, 시작 시각과 직전 프레임 시각입니다.
     visible: true,
     frame: 0,
     start: performance.now(),
     last: performance.now(),
   };
 
+  // 캔버스의 그리기 해상도를 화면 크기에 맞춥니다. 고해상도 화면은 최대 2배까지만 써서 부담을 줄입니다.
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
@@ -331,31 +400,42 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     }
   };
 
+  // 한 프레임을 그립니다. now는 브라우저가 주는 현재 시각(ms)입니다.
   const draw = (now: number) => {
+    // 직전 프레임과의 시간 차(초)입니다. 탭이 멈췄다 돌아왔을 때 크게 튀지 않게 0.05초로 막습니다.
     const dt = Math.min((now - state.last) / 1000, 0.05);
     state.last = now;
+    // 끌고 있지 않을 때: 자동 회전과 관성을 적용하고, 속도와 기울기를 서서히 줄입니다. 시간 차(dt)를 곱해 화면 주사율과 상관없이 같은 속도로 움직입니다.
     if (!state.dragging) {
       if (state.autoRotate) state.yaw += dt * 0.35;
       state.yaw += state.yawVelocity * dt;
       state.yawVelocity *= options.reducedMotion ? 0 : Math.pow(0.04, dt);
       state.pitch *= Math.pow(0.2, dt);
     }
+    // 확대 배율을 목표 쪽으로 조금씩 옮깁니다(동작 줄이기면 한 번에).
     state.zoom += (state.targetZoom - state.zoom) * (options.reducedMotion ? 1 : Math.min(1, dt * 8));
+    // 크기를 맞추고 화면을 지웁니다. DEPTH_TEST는 앞의 것이 뒤의 것을 가리게 합니다.
     resize();
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.02, 0.02, 0.02, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
+    // 가로세로 비율입니다.
     const aspect = canvas.width / canvas.height;
-    // 세로 화면에서는 뒤로 물러나 검 전체가 들어오게 합니다.
+    // 세로 화면에서는 뒤로 물러나 검 전체가 들어오게 합니다. 확대하면 가까이 갑니다.
     const distance = 5.4 / Math.min(1, aspect * 1.8) / state.zoom;
+    // 카메라 위치입니다(살짝 위에서 내려다봄).
     const eye = [0, distance * 0.22, distance];
+    // 원근 투영과 카메라 행렬을 곱해 "보는 방식"을 하나로 만듭니다.
     const viewProjection = multiply(perspective(0.6, aspect, 0.1, 60), lookAt(eye, [0, -0.2, 0]));
     const time = (now - state.start) / 1000;
+    // 검이 위아래로 천천히 떠오르내리는 높이입니다(동작 줄이기면 0).
     const lift = options.reducedMotion ? 0 : Math.sin(time * 1.1) * 0.05;
+    // 검의 회전·기울기·높이 행렬입니다.
     const matrix = modelMatrix(state.yaw, state.pitch, -0.12, lift);
 
+    // 모델을 그립니다. 꼭짓점 자료를 셰이더 변수에 연결합니다.
     gl.useProgram(model);
     for (const { location, id, size } of modelBuffers) {
       gl.bindBuffer(gl.ARRAY_BUFFER, id);
@@ -365,6 +445,7 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
     gl.enableVertexAttribArray(uvLocation);
     gl.vertexAttribPointer(uvLocation, 2, gl.FLOAT, false, 0, 0);
+    // 그림(텍스처) 두 장을 자리 0번·1번에 꽂고 셰이더에 알립니다.
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, baseTexture);
     gl.activeTexture(gl.TEXTURE1);
@@ -373,16 +454,20 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     gl.uniform1i(uniforms.metalRough, 1);
     gl.uniform1f(uniforms.hasBase, baseTexture ? 1 : 0);
     gl.uniform1f(uniforms.hasMetalRough, metalRoughTexture ? 1 : 0);
+    // 모델 행렬·보는 방식·카메라 위치를 셰이더에 넘깁니다.
     gl.uniformMatrix4fv(uniforms.model, false, matrix);
     gl.uniformMatrix4fv(uniforms.viewProjection, false, viewProjection);
     gl.uniform3f(uniforms.eye, eye[0]!, eye[1]!, eye[2]!);
+    // 먼저 바닥에 비친 상(mirror=1)을 그리고, 그 위에 실제 검(mirror=0)을 그립니다.
     gl.uniform1f(uniforms.mirror, 1);
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
     gl.uniform1f(uniforms.mirror, 0);
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+    // 연결을 풉니다.
     for (const { location } of modelBuffers) gl.disableVertexAttribArray(location);
     gl.disableVertexAttribArray(uvLocation);
 
+    // 바닥 고리 선을 그립니다. 반투명이라 섞기(BLEND)를 켜고, 깊이 기록은 잠시 끕니다.
     gl.useProgram(line);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -392,16 +477,19 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     gl.vertexAttribPointer(linePosition, 3, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(uniforms.lineViewProjection, false, viewProjection);
     gl.uniform1f(uniforms.lineAlpha, 0.55);
+    // 점 두 개씩 선분으로 그립니다.
     gl.drawArrays(gl.LINES, 0, rings.length / 3);
     gl.disableVertexAttribArray(linePosition);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   };
 
+  // 그리기 반복입니다. 보이는 동안에는 다음 프레임을 예약하고, 안 보이면 멈춥니다(frame = 0).
   const loop = (now: number) => {
     draw(now);
     state.frame = state.visible ? requestAnimationFrame(loop) : 0;
   };
+  // 멈춰 있었다면 다시 돌리기 시작합니다. 시각을 지금으로 맞춰 멈춘 동안의 시간이 한꺼번에 반영되지 않게 합니다.
   const wake = () => {
     if (!state.frame && state.visible) {
       state.last = performance.now();
@@ -409,61 +497,76 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     }
   };
 
-  // 화면 밖이거나 탭이 가려지면 그리기를 멈춥니다.
+  // 화면 밖이거나 탭이 가려지면 그리기를 멈춥니다. 보이지 않는 것을 그리느라 배터리를 쓰지 않습니다.
+  // IntersectionObserver: 요소가 화면에 들어오고 나가는 것을 알려 주는 브라우저 기능입니다.
   const observer = new IntersectionObserver(([entry]) => {
     state.visible = Boolean(entry?.isIntersecting) && document.visibilityState === 'visible';
     wake();
   });
   observer.observe(canvas);
+  // 탭을 바꾸거나 창을 내렸다 올릴 때도 맞춥니다.
   const onVisibility = () => {
     state.visible = document.visibilityState === 'visible';
     wake();
   };
   document.addEventListener('visibilitychange', onVisibility);
 
+  // 끌기 시작: 위치를 기억하고 관성을 멈춥니다. 포인터 이벤트는 마우스·터치·펜을 한 가지 방식으로 다룹니다.
   const onDown = (event: PointerEvent) => {
     state.dragging = true;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
     state.yawVelocity = 0;
+    // 포인터를 캔버스에 붙잡아, 캔버스 밖으로 나가도 끌기가 이어지게 합니다.
     canvas.setPointerCapture(event.pointerId);
   };
+  // 끄는 중: 움직인 만큼 돌립니다.
   const onMove = (event: PointerEvent) => {
     if (!state.dragging) return;
     const dx = event.clientX - state.lastX;
     const dy = event.clientY - state.lastY;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
+    // 가로로 움직인 만큼 yaw를, 세로로 움직인 만큼 pitch를 바꿉니다(pitch는 ±0.6 안에서만).
     state.yaw += dx * 0.01;
     state.pitch = Math.max(-0.6, Math.min(0.6, state.pitch + dy * 0.006));
+    // 놓았을 때 이어서 돌 속도(관성)를 기억합니다.
     state.yawVelocity = dx * 0.6;
+    // 2px 넘게 움직였으면 "처음 끌었다"고 한 번만 알립니다.
     if (!state.dragged && Math.abs(dx) + Math.abs(dy) > 2) {
       state.dragged = true;
       options.onFirstDrag?.();
     }
   };
+  // 끌기 끝: 붙잡았던 포인터를 놓습니다.
   const onUp = (event: PointerEvent) => {
     state.dragging = false;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
   };
+  // 캔버스에 포인터 이벤트를 연결합니다. pointercancel은 전화가 오는 등으로 끌기가 끊겼을 때입니다.
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
 
+  // 그리기를 시작합니다.
   wake();
 
+  // 바깥에서 쓸 리모컨을 돌려줍니다.
   return {
     setZoom(zoom) {
+      // 목표 배율만 바꿉니다. 실제 배율은 그리기 반복이 부드럽게 따라갑니다.
       state.targetZoom = Math.max(0.7, Math.min(1.6, zoom));
     },
     rotateBy(radians) {
+      // 동작 줄이기면 각도를 바로 바꾸고, 아니면 속도를 줘서 스르륵 돌게 합니다.
       if (options.reducedMotion) state.yaw += radians;
       else state.yawVelocity += radians * 4;
     },
     setAutoRotate(on) {
       state.autoRotate = on && !options.reducedMotion;
     },
+    // 정리: 프레임 예약을 취소하고, 관찰과 이벤트를 모두 풀고, WebGL 자원을 돌려줍니다.
     dispose() {
       cancelAnimationFrame(state.frame);
       state.visible = false;
@@ -473,6 +576,7 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
+      // 브라우저에 "이 WebGL 문맥은 다 썼다"고 알려 메모리를 바로 돌려받습니다(브라우저마다 문맥 수에 한도가 있음).
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };

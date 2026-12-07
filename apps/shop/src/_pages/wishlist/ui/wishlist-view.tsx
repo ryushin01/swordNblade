@@ -1,30 +1,47 @@
+// 'use client': 브라우저에 저장된 찜 목록을 읽어 그리는 클라이언트 컴포넌트입니다.
 'use client';
 
+// 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 
+// 번역 함수·진열대 칸·도검 목록 훅입니다.
 import { localizeForLocale, SwordTile, useSwords } from '@/entities/sword';
+// 찜 저장소와 불러오기 훅입니다.
 import { useWishlistHydrated, useWishlistStore } from '@/entities/wishlist';
+// 언어 경로를 붙여 주는 Link입니다.
 import { Link } from '@/shared/i18n';
+// 항목을 지울 때 초점을 지키는 훅과, 지우기 버튼 표시 이름입니다.
 import { REMOVE_CONTROL_ATTRIBUTE, useRemovalFocus } from '@/shared/lib/use-removal-focus';
+// shadcn/ui 버튼입니다.
 import { Button } from '@/shared/ui';
 
+// 언어 타입입니다.
 import type { Locale } from '@snb/domain';
 
-/** 찜한 도검. 칸은 링크라서 찜 해제 버튼은 칸 바깥(아래)에 둡니다. */
+/**
+ * 찜한 도검 목록입니다. 칸은 링크라서 찜 해제 버튼은 칸 바깥(아래)에 둡니다.
+ * (링크 안에 버튼을 넣으면 HTML 규칙에 어긋나고 키보드·화면 낭독기에서 동작이 꼬입니다.)
+ */
 export function WishlistView() {
+  // 번역과 화면 언어입니다.
   const t = useTranslations('Wishlist');
   const locale = useLocale() as Locale;
+  // 저장된 찜 목록을 불러왔는지입니다.
   const hydrated = useWishlistHydrated();
+  // 찜한 id 목록과 찜/해제 함수입니다.
   const ids = useWishlistStore((state) => state.ids);
   const toggle = useWishlistStore((state) => state.toggle);
+  // 전체 도검 목록입니다. 찜에는 id만 있어 여기서 도검 정보를 찾습니다.
   const { data, isError, refetch } = useSwords();
   // 찜을 빼면 다음 칸의 빼기 버튼으로, 모두 빼면 빈 목록 안내로 초점을 옮깁니다.
   const { fallbackRef, beforeRemove } = useRemovalFocus<HTMLParagraphElement>();
 
+  // 도검을 받지 못했고 보여 줄 옛 값도 없는 경우입니다.
   if (isError && !data) {
     return (
       <div role="alert" className="grid justify-items-center gap-4 py-16 text-center">
         <p>{t('loadError')}</p>
+        {/* 다시 시도 버튼입니다. */}
         <Button variant="outline" className="rounded-sm" onClick={() => void refetch()}>
           {t('retry')}
         </Button>
@@ -32,6 +49,7 @@ export function WishlistView() {
     );
   }
 
+  // 찜이나 도검을 아직 불러오는 중입니다.
   if (!hydrated || !data) {
     return (
       <p role="status" className="py-16 text-center text-ink-muted">
@@ -40,15 +58,17 @@ export function WishlistView() {
     );
   }
 
-  // 찜한 순서대로 보여 주고, 어드민에서 지운 도검은 뺍니다.
+  // 찜한 순서대로 보여 주고, 어드민에서 지운 도검은 뺍니다(flatMap에서 빈 배열을 돌려주면 빠짐).
   const swords = ids.flatMap((id) => {
     const sword = data.find((item) => item.id === id);
     return sword ? [localizeForLocale(sword, locale)] : [];
   });
 
+  // 찜한 도검이 없습니다.
   if (swords.length === 0) {
     return (
       <div className="grid justify-items-center gap-4 py-16 text-center">
+        {/* 마지막 찜을 뺐을 때 초점이 올 자리입니다. */}
         <p ref={fallbackRef} tabIndex={-1}>
           {t('empty')}
         </p>
@@ -61,25 +81,33 @@ export function WishlistView() {
 
   return (
     <>
+      {/* 몇 점인지 알려 줍니다. role="status"라 개수가 바뀌면 화면 낭독기가 읽어 줍니다. */}
       <p role="status" className="px-4 pb-3 text-sm text-ink-muted sm:px-8">
         {t('count', { count: swords.length })}
       </p>
       <ul
+        // 목록의 이름을 화면 제목(h1)에서 빌려 옵니다.
         aria-labelledby="wishlist-title"
         className="grid grid-cols-2 border-l border-t border-line md:grid-cols-3 xl:grid-cols-4"
       >
         {swords.map((sword) => (
           <li key={sword.id} className="grid border-b border-r border-line">
+            {/* 진열대 칸(상세로 가는 링크)입니다. */}
             <SwordTile sword={sword} />
+            {/* 찜 해제 버튼입니다. */}
             <button
               type="button"
+              // 다음·앞 칸의 같은 버튼을 찾기 위한 표시를 붙입니다.
               {...{ [REMOVE_CONTROL_ATTRIBUTE]: '' }}
               onClick={(event) => {
+                // 버튼이 사라지기 전에 초점을 옮기고,
                 beforeRemove(event.currentTarget);
+                // 찜에서 뺍니다(toggle: 있으면 빼고 없으면 넣음).
                 toggle(sword.id);
               }}
               className="min-h-11 border-t border-line px-2 text-sm hover:bg-wall-raised"
             >
+              {/* 버튼 이름에 도검 이름을 넣어 어느 도검을 빼는지 알립니다. */}
               {t('remove', { name: sword.name })}
             </button>
           </li>

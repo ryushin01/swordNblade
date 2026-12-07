@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.18.1-112b46)
+![version](https://img.shields.io/badge/version-1.19.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -35,7 +35,7 @@
 
 | 도검 비교 | 찜 목록 |
 |---|---|
-| ![쌍수도, 클레이모어, 와키자시를 같은 축척으로 나란히 놓은 비교 화면](docs/images/shop-compare.jpg) | ![찜한 도검 네 점과 칸마다 놓인 찜 해제 버튼](docs/images/shop-wishlist.jpg) |
+| ![쌍수도, 클레이모어, 와키자시를 같은 축척으로 나란히 놓은 비교 화면](docs/images/shop-compare.jpg) | ![찜한 도검 네 점과 칸마다 놓인 찜 해제 버튼, 오른쪽 위의 정렬 고르기](docs/images/shop-wishlist.jpg) |
 
 | 전설 금속 | 칠지도 상세 |
 |---|---|
@@ -47,7 +47,7 @@
 
 | 어드민 대시보드 | 어드민 상품 수정 |
 |---|---|
-| ![판매 상품, 재고 부족, 주문, 허가 확인 대기, 매출 통계와 최근 주문 표](docs/images/admin-dashboard.jpg) | ![상품 정보·제원·일러스트 입력 폼과 오른쪽 부조 미리보기](docs/images/admin-product-edit.jpg) |
+| ![판매 상품, 재고 부족, 주문, 허가 확인 대기, 매출 통계와 월별 매출 막대 차트](docs/images/admin-dashboard.jpg) | ![상품 정보·제원·일러스트 입력 폼과 오른쪽 부조 미리보기](docs/images/admin-product-edit.jpg) |
 
 언어·모바일 화면은 [디자인 문서](docs/design.md#화면)에 있습니다.
 
@@ -70,7 +70,7 @@
 | 회원 | 회원가입·로그인, 내 계정(회원 정보·내 주문, 출고 전 주문 취소). 로그인하면 주문서에 이름과 이메일이 채워집니다. |
 | 후기 | 구매한 회원만 별점과 글을 남기고, 프로필 사진이 원형으로 보입니다. |
 | 도검 연표 | 역사 도검을 시대와 지역 표로 펼쳐 봅니다. |
-| 찜·비교 | 도검을 찜해 모아 보고(로그인하면 계정에 저장), 최대 3점을 같은 축척과 제원 표로 비교합니다. 상세 아래에 같은 지역의 도검을 추천하고, 최근 본 도검(기록 지우기 가능)을 보여 줍니다. 상세에서 공유 시트나 주소 복사로 도검을 공유합니다. |
+| 찜·비교 | 도검을 찜해 모아 보고(로그인하면 계정에 저장, 찜한 순·가격·길이로 정렬), 최대 3점을 같은 축척과 제원 표로 비교합니다. 상세 아래에 같은 지역의 도검을 추천하고, 최근 본 도검(정렬·기록 지우기 가능)을 보여 줍니다. 상세에서 공유 시트나 주소 복사로 도검을 공유합니다. |
 
 **어드민** (`apps/admin`, Ant Design, 쇼핑몰 주소의 `/admin`)
 
@@ -78,9 +78,9 @@
 
 | 메뉴 | 내용 |
 |---|---|
-| 대시보드 | 상품·재고 부족·주문·허가 확인 대기·매출 통계 |
+| 대시보드 | 상품·재고 부족·주문·허가 확인 대기·매출 통계, 기간별 매출 막대 차트(일별 14일·월별 6개월, 같은 값을 표로도 제공) |
 | 상품 | 목록(이름 찾기·정렬·필터), 등록·수정·삭제, 할인율·기간 정하기(판매가 미리보기), 사진 여러 장 올리기(대체 텍스트 필수). 칼끝·홈·하몬·상감·손잡이 감기·술 색, 전해지는 이야기, 영어 글까지 고치고 일러스트를 바로 미리 봄 |
-| 주문 | 주문 상세 펼치기, 상태 변경(취소하면 재고 복구) |
+| 주문 | 주문 상세 펼치기, 상태 변경(취소하면 재고 복구), 상태 변경 이력(누가 언제 어떤 상태로 바꿨는지) |
 | 회원 | 쇼핑몰에서 가입한 회원과 회원별 주문 수 |
 | 관세·환율 설정 | 환율, 배송비, 국가별 관세율·부가세율·면세 한도 |
 
@@ -93,7 +93,7 @@
 | 구성 | pnpm 워크스페이스, Turborepo, Feature-Sliced Design v2.1 (Steiger로 검사) |
 | 프레임워크 | Next.js 16 (App Router, multi-zones), React 19, TypeScript 6 |
 | 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, React `<ViewTransition>`(화면 전환), 자체 WebGL 3D 인트로, Spectral SC(영문·숫자), 한글은 운영체제 산세리프 |
-| 어드민 UI | Ant Design 6, @ant-design/icons, Lexend Deca(영문·숫자), 펴진고딕(한글) |
+| 어드민 UI | Ant Design 6, @ant-design/icons, @ant-design/charts(매출 차트, 대시보드에서만 따로 내려받음), Lexend Deca(영문·숫자), 펴진고딕(한글) |
 | 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |

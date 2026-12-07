@@ -7,7 +7,11 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 // 번역 함수·함께 볼 도검 고르기·진열대 칸·도검 목록 훅입니다.
-import { localizeForLocale, relatedSwords, SwordTile, useSwords } from '@/entities/sword';
+import { filterSwords, localizeForLocale, relatedSwords, type SwordSort, SwordTile, useSwords } from '@/entities/sword';
+// 정렬 방식을 고르는 셀렉트입니다.
+import { SwordSortSelect } from '@/features/sort-swords';
+// 분 단위의 '지금'입니다(할인가 계산).
+import { useNow } from '@/shared/lib/use-now';
 // persist 저장소를 마운트 뒤에 불러오는 훅입니다.
 import { useStoreHydrated } from '@/shared/lib/use-store-hydrated';
 
@@ -43,6 +47,10 @@ export function RecentSwords({ swordId, relatedTo }: { swordId: string; relatedT
   const clear = useRecentStore((state) => state.clear);
   // 기록을 지웠는지입니다. 지우면 지우기 버튼이 사라지므로, 지웠다는 안내를 보여 주고 그리로 초점을 옮깁니다.
   const [cleared, setCleared] = useState(false);
+  // 고른 정렬 방식입니다. 처음에는 최근 본 순서 그대로입니다.
+  const [sort, setSort] = useState<SwordSort>('recommended');
+  // 가격순은 지금 시각의 판매가(할인 적용)로 비교합니다.
+  const now = useNow();
   // 전체 도검 목록입니다. 기록에는 id만 있어 여기서 도검 정보를 찾습니다.
   const { data } = useSwords();
   // 같은 분류의 도검입니다. RelatedSwords와 같은 질의라 다시 받지 않습니다(TanStack Query 캐시).
@@ -57,12 +65,14 @@ export function RecentSwords({ swordId, relatedTo }: { swordId: string; relatedT
   }, [hydrated, record, swordId]);
 
   // 보여 줄 도검: 지금 보는 도검을 빼고, 목록에서 정보를 찾아(없으면 빠짐), 앞에서 4점만 씁니다.
-  const swords = hydrated
+  const recent = hydrated
     ? ids
         .filter((id) => id !== swordId)
         .flatMap((id) => data?.find((sword) => sword.id === id) ?? [])
         .slice(0, 4)
     : [];
+  // 고른 방식으로 정렬합니다. 'recommended'(최근 본 순)면 순서를 바꾸지 않습니다.
+  const swords = filterSwords(recent, { sort, now });
   // 방금 기록을 지웠으면 제목과 "지웠습니다" 안내만 보여 줍니다.
   if (cleared) {
     return (
@@ -99,6 +109,12 @@ export function RecentSwords({ swordId, relatedTo }: { swordId: string; relatedT
           {t('clear')}
         </button>
       </p>
+      {/* 정렬 고르기입니다. 한 점뿐이면 정렬할 것이 없어 보여 주지 않습니다. */}
+      {swords.length > 1 ? (
+        <div className="flex justify-center pb-4">
+          <SwordSortSelect id="recent-sort" value={sort} onChange={setSort} defaultLabel={t('sortDefault')} />
+        </div>
+      ) : null}
       {/* 목록의 이름을 구역 제목에서 빌려 옵니다. */}
       <ul aria-labelledby="recent-title" className="grid grid-cols-2 border-l border-t border-line xl:grid-cols-4">
         {swords.map((sword) => (

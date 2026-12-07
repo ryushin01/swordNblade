@@ -35,6 +35,24 @@ test('대시보드: 통계와 최근 주문을 보여 준다', async ({ page }) 
   await expectNoA11yViolations(page);
 });
 
+test('대시보드: 기간별 매출을 차트와 표로 보여 주고, 일별·월별을 바꾼다', async ({ page }) => {
+  await page.goto('/admin/');
+  // 차트는 따로 내려받아 그립니다. 다 그려지면 그림에 표시가 붙습니다.
+  const chart = page.getByRole('img', { name: /월별\(최근 6개월\) 상품 매출 막대 차트/ });
+  await expect(chart).toHaveAttribute('data-chart-ready', '', { timeout: 20_000 });
+  // 같은 값을 표로도 볼 수 있습니다(시드 주문: 10월 4,500,000원, 11월 6,800,000원).
+  await page.getByText('기간별 매출을 표로 보기').click();
+  await expect(page.getByRole('row', { name: /2026-10.*1건.*4,500,000원/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /2026-11.*1건.*6,800,000원/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // 일별로 바꾸면 그림의 이름과 표가 최근 14일로 바뀝니다.
+  await page.getByText('일별(최근 14일)').click();
+  await expect(page.getByRole('img', { name: /일별\(최근 14일\) 상품 매출 막대 차트/ })).toBeVisible();
+  await expect(page.getByRole('table').filter({ hasText: '주문 수' }).getByRole('row')).toHaveCount(15);
+  await expectNoA11yViolations(page);
+});
+
 test('상품: 가격을 바꿔 저장하면 목록에 반영된다', async ({ page }) => {
   await page.goto('/admin/products');
   await expect(page.getByRole('heading', { level: 1, name: '상품' })).toBeVisible();
@@ -107,6 +125,15 @@ test('주문: 상태를 바꾼다', async ({ page }) => {
       .getByText('출고 준비')
       .first(),
   ).toBeVisible();
+
+  // 주문을 펼치면 누가 언제 어떤 상태로 바꿨는지 이력이 보입니다.
+  await page
+    .getByRole('row', { name: /SNB-20261103-0002/ })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(page.getByRole('listitem').filter({ hasText: /출고 준비 · 어드민/ })).toBeVisible();
+  await expectNoA11yViolations(page);
 });
 
 test('설정: 관세율을 바꿔 저장한다', async ({ page }) => {

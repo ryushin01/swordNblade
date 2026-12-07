@@ -14,6 +14,9 @@ import { OrderStatusTag, useOrders, useUpdateOrderStatus } from '@/entities/orde
 // 가로 스크롤 영역입니다.
 import { ScrollRegion } from '@/shared/ui';
 
+// 상태 변경 이력을 그리는 컴포넌트입니다(이 화면에서만 써서 페이지 슬라이스에 둡니다).
+import { OrderHistory } from './order-history';
+
 // 주문 상태 목록입니다. 이름표 객체의 키에서 뽑아, 상태가 늘어도 따로 고칠 곳이 없습니다.
 const STATUSES = Object.keys(ORDER_STATUS_LABEL) as OrderStatus[];
 
@@ -64,6 +67,10 @@ export function OrdersPage() {
                 <Descriptions.Item label="금액 내역">
                   상품 {formatKRW(order.amounts.goods)} · 배송 {formatKRW(order.amounts.shipping)} · 관세{' '}
                   {formatKRW(order.amounts.duty)} · 부가세 {formatKRW(order.amounts.vat)}
+                </Descriptions.Item>
+                {/* 상태 변경 이력: 누가 언제 어떤 상태로 바꿨는지 오래된 것부터 보여 줍니다. */}
+                <Descriptions.Item label="상태 변경 이력">
+                  <OrderHistory order={order} />
                 </Descriptions.Item>
               </Descriptions>
             ),

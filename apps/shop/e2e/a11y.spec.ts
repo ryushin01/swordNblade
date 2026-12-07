@@ -56,6 +56,23 @@ test('찜을 빼면 다음 칸의 빼기 버튼으로, 모두 빼면 빈 찜 목
   await expect(page.getByText('아직 찜한 도검이 없습니다.')).toBeFocused();
 });
 
+test('찜 목록을 가격순으로 정렬하고, 정렬 고르기를 연 화면도 axe를 통과한다', async ({ page }) => {
+  await page.goto('/');
+  // 쌍수도(17,600,000원)를 먼저, 환도(3,200,000원)를 나중에 찜해 둡니다.
+  await page.evaluate(() =>
+    localStorage.setItem('snb-wishlist-v1', JSON.stringify({ state: { ids: ['sw-001', 'sw-002'] }, version: 0 })),
+  );
+  await page.goto('/wishlist');
+  const names = () => page.getByRole('list', { name: '찜 목록' }).getByRole('button', { name: /찜 해제$/ });
+  // 처음에는 찜한 순서입니다.
+  await expect(names().first()).toHaveAccessibleName('쌍수도 찜 해제');
+  await page.getByRole('combobox', { name: '정렬' }).selectOption({ label: '가격 낮은 순' });
+  await expect(names().first()).toHaveAccessibleName('환도 찜 해제');
+  await page.getByRole('combobox', { name: '정렬' }).selectOption({ label: '찜한 순' });
+  await expect(names().first()).toHaveAccessibleName('쌍수도 찜 해제');
+  await expectNoA11yViolations(page);
+});
+
 test('404 화면은 제목으로 다른 화면과 구분된다', async ({ page }) => {
   // 404 화면의 제목이 한국어·영어 모두 다른 화면과 구분되는지 봅니다.
   await page.goto('/no-such-page');

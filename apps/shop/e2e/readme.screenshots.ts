@@ -105,6 +105,8 @@ test.describe('데스크톱', () => {
     await page.goto('/admin/login');
     await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '대시보드' })).toBeVisible();
+    // 기간별 매출 차트는 따로 내려받아 그리므로 다 그려진 뒤에 찍습니다.
+    await expect(page.locator('[data-chart-ready]')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/admin-dashboard.jpg`, type: 'jpeg', quality: 82 });
     await page.goto('/admin/users');

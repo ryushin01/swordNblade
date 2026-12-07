@@ -143,7 +143,10 @@ describe('회원 Mock API', () => {
     const response = await fetch(`${BASE}/api/me/orders/SNB-TEST/cancel`, { method: 'POST', headers: authed(token) });
     expect(response.status).toBe(200);
     expect(db.read().swords.find((s) => s.id === swordId)?.stock).toBe(3);
-    expect(db.read().orders.find((o) => o.id === 'SNB-TEST')?.status).toBe('cancelled');
+    const cancelled = db.read().orders.find((o) => o.id === 'SNB-TEST');
+    expect(cancelled?.status).toBe('cancelled');
+    // 고객이 취소했다는 기록이 이력에 남습니다.
+    expect(cancelled?.history?.at(-1)).toMatchObject({ status: 'cancelled', by: 'customer' });
   });
 
   it('출고한 주문과 다른 회원의 주문은 취소하지 못한다', async () => {

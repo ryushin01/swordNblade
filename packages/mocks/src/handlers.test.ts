@@ -274,6 +274,48 @@ describe('Mock API', () => {
     });
     expect(((await response.json()) as Order).status).toBe('shipped');
   });
+
+  it('주문하면 이력의 첫 줄이 남고, 어드민이 상태를 바꿀 때마다 한 줄씩 덧붙는다(같은 상태는 겹쳐 쌓지 않음)', async () => {
+    const created = (await (
+      await fetch(`${BASE}/api/orders`, {
+        method: 'POST',
+        body: JSON.stringify({
+          destination: 'KR',
+          customer,
+          // 연습용 칼(날 없음)이라 허가 확인 없이 '결제 완료'로 시작합니다.
+          lines: [{ swordId: db.read().swords.find((sword) => sword.specs.edge !== 'sharp')!.id, quantity: 1 }],
+          paymentMethod: 'card',
+          permitConfirmed: false,
+        }),
+      })
+    ).json()) as Order;
+    expect(created.history).toEqual([{ status: 'paid', at: created.createdAt, by: 'customer' }]);
+
+    const patch = async (status: string) =>
+      (await (
+        await fetch(`${BASE}/api/orders/${created.id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
+      ).json()) as Order;
+    await patch('preparing');
+    // 같은 상태를 다시 고르면 줄이 늘지 않습니다.
+    await patch('preparing');
+    const cancelled = await patch('cancelled');
+    expect(cancelled.history?.map((change) => [change.status, change.by])).toEqual([
+      ['paid', 'customer'],
+      ['preparing', 'admin'],
+      ['cancelled', 'admin'],
+    ]);
+  });
+
+  it('이력을 남기기 전에 만든 주문(시드 주문)은 다음 상태 변경부터 기록한다', async () => {
+    expect(db.read().orders.find((order) => order.id === 'SNB-20261103-0002')?.history).toBeUndefined();
+    const response = await fetch(`${BASE}/api/orders/SNB-20261103-0002`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'preparing' }),
+    });
+    const history = ((await response.json()) as Order).history;
+    expect(history).toHaveLength(1);
+    expect(history?.[0]).toMatchObject({ status: 'preparing', by: 'admin' });
+  });
 });
 
 describe('상품 사진 Mock API', () => {

@@ -1,6 +1,6 @@
 // Mock DB 상태와 도메인 타입입니다.
 import type { DbState } from './db';
-import type { Order, Sword } from '@snb/domain';
+import type { Order, OrderActor, OrderStatus, Sword } from '@snb/domain';
 
 /**
  * 영어 이름을 남기기 전에 만든 주문은 지금 도검 목록에서 영어 이름을 채웁니다. 목록에 없는 도검은 그대로 둡니다.
@@ -29,6 +29,14 @@ export function withoutAccessKey(order: Order): Order {
 }
 
 /**
+ * 주문의 상태를 바꾸면서 "누가 언제 어떤 상태로 바꿨는지"를 이력 끝에 덧붙입니다.
+ * 원본을 고치지 않고 새 주문 객체를 돌려줍니다. 이력이 없던 예전 주문은 이 변경부터 기록이 시작됩니다.
+ */
+export function withStatus(order: Order, status: OrderStatus, by: OrderActor, at = new Date().toISOString()): Order {
+  return { ...order, status, history: [...(order.history ?? []), { status, at, by }] };
+}
+
+/**
  * 주문 수량만큼 재고를 되돌립니다(sign 1) 또는 다시 뺍니다(sign -1). 지워진 도검은 건너뜁니다.
  * 상태를 직접 고치지 않고 바뀐 새 상태를 돌려줍니다(불변). DB의 write가 이 값을 저장합니다.
  */
@@ -49,10 +57,10 @@ function moveStock(state: DbState, order: Order, sign: 1 | -1): DbState {
 /**
  * 주문을 취소하면서 재고를 되돌립니다.
  */
-export function cancelOrderInState(state: DbState, order: Order): DbState {
+export function cancelOrderInState(state: DbState, order: Order, by: OrderActor): DbState {
   return {
     ...moveStock(state, order, 1),
-    orders: state.orders.map((item) => (item.id === order.id ? { ...item, status: 'cancelled' } : item)),
+    orders: state.orders.map((item) => (item.id === order.id ? withStatus(item, 'cancelled', by) : item)),
   };
 }
 
@@ -69,9 +77,9 @@ export function reviveShortage(state: DbState, order: Order): string | undefined
 /**
  * 취소한 주문을 되살리면서 재고를 다시 뺍니다.
  */
-export function reviveOrderInState(state: DbState, order: Order, status: Order['status']): DbState {
+export function reviveOrderInState(state: DbState, order: Order, status: Order['status'], by: OrderActor): DbState {
   return {
     ...moveStock(state, order, -1),
-    orders: state.orders.map((item) => (item.id === order.id ? { ...item, status } : item)),
+    orders: state.orders.map((item) => (item.id === order.id ? withStatus(item, status, by) : item)),
   };
 }

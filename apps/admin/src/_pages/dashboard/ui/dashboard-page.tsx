@@ -18,6 +18,8 @@ import { ScrollRegion } from '@/shared/ui';
 
 // 통계 훅입니다.
 import { useStats } from '../api/stats';
+// 기간별 매출 카드입니다(차트는 이 카드가 따로 내려받습니다).
+import { SalesCard } from './sales-card';
 
 /**
  * 대시보드입니다: 위에 숫자 통계 다섯 칸, 아래에 최근 주문과 재고 부족 상품.
@@ -57,6 +59,11 @@ export function DashboardPage() {
           </Col>
         ))}
       </Row>
+
+      {/* 기간별 매출: 주문 목록에서 일별·월별 상품 매출을 계산해 막대 차트와 표로 보여 줍니다. */}
+      <div style={{ marginTop: 16 }}>
+        <SalesCard orders={orders.data} loading={orders.isPending} />
+      </div>
 
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} xl={14}>

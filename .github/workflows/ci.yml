@@ -199,7 +199,7 @@ jobs:
     runs-on: ubuntu-latest
     # 기준 이미지와 같은 환경(글꼴·Chromium)에서 찍도록 Playwright 공식 이미지 안에서 돌립니다(버전은 package.json과 같게).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup

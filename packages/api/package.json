@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@snb/mocks": "workspace:*",
-    "jsdom": "^31.0.0",
-    "msw": "^3.0.4"
+    "jsdom": "^31.0.1",
+    "msw": "^3.0.7"
   }
 }

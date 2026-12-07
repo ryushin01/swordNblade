@@ -10,6 +10,9 @@ import { useLocale, useTranslations } from 'next-intl';
 // 토스트 알림입니다.
 import { toast } from 'sonner';
 
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
+
 // 회원 정보·내 주문·세션 훅과 저장소입니다.
 import { useMe, useMyOrders, useSessionHydrated, useSessionStore } from '@/entities/session';
 // 언어 경로를 붙여 주는 Link와 지금 주소 훅입니다.
@@ -69,7 +72,7 @@ export function ReviewForm({ slug }: { slug: string }) {
   // 지금 보여 줄 오류입니다. 한 번에 하나만 알립니다.
   const [error, setError] = useState<ReviewError | null>(null);
   // 중복 제출 잠금입니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
   // 오류 문구 요소의 id입니다. 칸과 연결하는 데 씁니다.
   const errorId = useId();
   // 오류가 났을 때 초점을 옮길 첫 별점 라디오와 글 칸입니다.
@@ -79,7 +82,7 @@ export function ReviewForm({ slug }: { slug: string }) {
   // 폼을 제출하면 불립니다.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (lockRef.current) return;
+    if (lock.isLocked()) return;
     // 입력값은 제출할 때 FormData로 읽습니다. 별점을 고르지 않았으면 Number(null) → 0입니다.
     const form = new FormData(event.currentTarget);
     const rating = Number(form.get('rating'));
@@ -100,14 +103,14 @@ export function ReviewForm({ slug }: { slug: string }) {
     }
     // 검사를 통과했으면 오류를 지우고 잠근 뒤 보냅니다.
     setError(null);
-    lockRef.current = true;
+    lock.acquire();
     create.mutate(
       { rating, text },
       {
         // 성공하면 이 폼이 사라지므로(이미 쓴 회원 안내로 바뀜) 잠금은 실패했을 때만 풉니다.
         onSuccess: () => toast.success(t('saved')),
         onError: () => {
-          lockRef.current = false;
+          lock.release();
           setError({ field: 'submit', message: t('failed') });
         },
       },

@@ -1,13 +1,15 @@
 // 'use client': 제출과 오류 표시를 다루는 폼이라 클라이언트 컴포넌트입니다.
 'use client';
 
-// FormEvent: 제출 이벤트 타입, useRef: 중복 제출 잠금.
-import { type FormEvent, useRef } from 'react';
+// FormEvent: 제출 이벤트의 타입.
+import { type FormEvent } from 'react';
 // 번역을 읽는 훅입니다.
 import { useTranslations } from 'next-intl';
 
 // 이메일 형식 검사 함수입니다(Mock 서버와 같은 함수를 씁니다).
 import { isValidEmail } from '@snb/domain';
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // 로그인 요청 훅입니다.
 import { useLogin } from '@/entities/session';
@@ -34,14 +36,14 @@ export function LoginForm({ next }: { next: string }) {
   // 칸별 오류 문구(errors)·요약 제목(message)·요약 ref와, 오류를 보여 주며 요약으로 초점을 옮기는 show를 한 번에 받습니다.
   const { errors, message, summaryRef, show } = useFormErrors<Field>();
   // 중복 제출 잠금입니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
 
   // 폼을 제출하면 불립니다.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     // 페이지가 새로 고쳐지는 기본 동작을 막습니다.
     event.preventDefault();
     // 이미 요청 중이면 무시합니다.
-    if (lockRef.current) return;
+    if (lock.isLocked()) return;
     // 이 폼은 입력값을 state로 들고 있지 않습니다(비제어 입력). 제출할 때 FormData로 한 번에 읽습니다.
     // 글자를 칠 때마다 다시 그리지 않아 가볍고, 코드도 짧습니다.
     const form = new FormData(event.currentTarget);
@@ -57,7 +59,7 @@ export function LoginForm({ next }: { next: string }) {
     if (Object.keys(nextErrors).length > 0) return show(nextErrors, t('checkError'));
 
     // 잠그고 요청을 보냅니다.
-    lockRef.current = true;
+    lock.acquire();
     login.mutate(
       { email, password },
       {
@@ -65,7 +67,7 @@ export function LoginForm({ next }: { next: string }) {
         onSuccess: () => router.replace(next),
         onError: (error) => {
           // 실패하면 잠금을 풀어 다시 시도할 수 있게 합니다.
-          lockRef.current = false;
+          lock.release();
           // 401(이메일·비밀번호 불일치)이면 그 안내를, 그 밖에는 일반 오류 안내를 보여 줍니다.
           show({}, error instanceof ApiRequestError && error.status === 401 ? t('loginFailed') : t('genericError'));
         },

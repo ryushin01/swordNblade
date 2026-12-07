@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
   // 워크스페이스 패키지는 빌드하지 않은 TS 소스라, Next.js가 직접 변환하도록 알려 줍니다.
-  transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/sword-art'],
+  transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/react-kit', '@snb/sword-art'],
   // 개발 중 잠재적 문제를 찾도록 컴포넌트를 두 번 그려 보는 엄격 모드입니다.
   reactStrictMode: true,
   async headers() {

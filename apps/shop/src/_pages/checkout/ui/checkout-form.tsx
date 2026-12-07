@@ -1,13 +1,15 @@
 // 'use client': 입력값과 제출을 다루는 폼이라 클라이언트 컴포넌트입니다.
 'use client';
 
-// FormEvent: 폼 제출 이벤트의 타입, useRef: 중복 제출 잠금, useState: 입력값·오류 상태.
-import { type FormEvent, useRef, useState } from 'react';
+// FormEvent: 제출 이벤트의 타입, useState: 상태.
+import { type FormEvent, useState } from 'react';
 // 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 
 // 국가 코드·금액 형식·주문 타입입니다.
 import { type CountryCode, formatKRW, type Locale, type Order } from '@snb/domain';
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // 주문을 만드는 요청 훅입니다.
 import { useCreateOrder } from '@/entities/order';
@@ -86,7 +88,7 @@ export function CheckoutForm({
   // 오류 요약을 가리키는 ref와, 그리로 초점을 옮기는 함수입니다.
   const { ref: summaryRef, moveFocus } = useErrorFocus();
   // 제출 중인지 표시하는 잠금입니다(빠른 연속 클릭 방지).
-  const submittingRef = useRef(false);
+  const lock = useSubmitLock();
   // 주문 요청입니다.
   const createOrder = useCreateOrder();
   // 로그인한 회원 정보입니다.
@@ -127,7 +129,7 @@ export function CheckoutForm({
     // 브라우저의 기본 동작(페이지 새로 고침)을 막습니다.
     event.preventDefault();
     // 결제 요청 중에는 다시 보내지 않습니다. isPending은 다음 렌더에야 바뀌므로 빠른 연속 클릭은 ref로 막습니다.
-    if (submittingRef.current || createOrder.isPending) return;
+    if (lock.isLocked() || createOrder.isPending) return;
 
     // 먼저 브라우저에서 검사합니다.
     const nextErrors = validateCheckout(values, needsPermit);
@@ -138,7 +140,7 @@ export function CheckoutForm({
     }
 
     // 잠그고, 이전 오류를 지운 뒤 주문을 보냅니다.
-    submittingRef.current = true;
+    lock.acquire();
     setErrors({});
     setMessage(null);
     createOrder.mutate(
@@ -164,7 +166,7 @@ export function CheckoutForm({
         onSuccess: onPlaced,
         onError: (error) => {
           // 실패했으니 다시 제출할 수 있게 잠금을 풉니다.
-          submittingRef.current = false;
+          lock.release();
           // 실패 이유에 따라 안내를 달리합니다.
           if (error instanceof ApiRequestError && error.code === 'price-changed' && error.total !== undefined) {
             // 금액이 바뀜: 주문하지 않았습니다. 주문 요약이 새 금액으로 바뀌고, 고객이 확인한 뒤 다시 결제하면 주문합니다.

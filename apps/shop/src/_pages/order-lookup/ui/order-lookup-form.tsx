@@ -1,13 +1,15 @@
 // 'use client': 제출과 오류 표시를 다루는 폼이라 클라이언트 컴포넌트입니다.
 'use client';
 
-// FormEvent: 제출 이벤트 타입, useRef: 중복 제출 잠금.
-import { type FormEvent, useRef } from 'react';
+// FormEvent: 제출 이벤트의 타입.
+import { type FormEvent } from 'react';
 // 번역을 읽는 훅입니다.
 import { useTranslations } from 'next-intl';
 
 // 이메일 형식 검사 함수입니다.
 import { isValidEmail } from '@snb/domain';
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // 주문 조회 요청 훅입니다.
 import { useLookupOrder } from '@/entities/order';
@@ -36,13 +38,13 @@ export function OrderLookupForm() {
   // 칸별 오류 문구·요약 제목·요약 ref와, 오류 보여 주기(show)·지우기(clear)를 한 번에 받습니다.
   const { errors, message, summaryRef, show, clear } = useFormErrors<Field>();
   // isPending은 다음 렌더에야 바뀌므로 빠른 연속 클릭은 ref로 막습니다. 찾으면 화면을 떠나므로 실패했을 때만 풉니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
 
   // 폼을 제출하면 불립니다.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     // 페이지가 새로 고쳐지는 기본 동작을 막습니다.
     event.preventDefault();
-    if (lockRef.current) return;
+    if (lock.isLocked()) return;
     // 입력값은 제출할 때 FormData로 한 번에 읽습니다(비제어 입력).
     const form = new FormData(event.currentTarget);
     const id = String(form.get('id') ?? '').trim();
@@ -54,7 +56,7 @@ export function OrderLookupForm() {
     // 틀린 칸이 있으면 보여 주고 끝냅니다.
     if (Object.keys(nextErrors).length > 0) return show(nextErrors, t('checkError'));
 
-    lockRef.current = true;
+    lock.acquire();
     // 고쳐서 다시 보낼 때는 앞서 보인 오류를 지웁니다(고친 칸이 응답을 기다리는 동안에도 틀렸다고 표시되지 않게).
     clear();
     lookup.mutate(
@@ -64,7 +66,7 @@ export function OrderLookupForm() {
         onSuccess: (found) => router.push(`/orders/${encodeURIComponent(found.id)}`),
         onError: (error) => {
           // 실패하면 잠금을 풉니다.
-          lockRef.current = false;
+          lock.release();
           // 404면 "찾을 수 없음"(어느 칸이 틀렸는지는 말하지 않음), 그 밖에는 일반 오류 안내입니다.
           show({}, error instanceof ApiRequestError && error.status === 404 ? t('notFound') : t('genericError'));
         },

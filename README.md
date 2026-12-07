@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.18.0-112b46)
+![version](https://img.shields.io/badge/version-1.18.1-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -137,6 +137,7 @@ packages/
 ├─ api/        Mock API 계약(zod + Zodios), axios 클라이언트
 ├─ domain/     타입, 관세 계산, 표시 형식
 ├─ mocks/      시드 데이터, Mock DB, MSW 핸들러
+├─ react-kit/  두 앱이 함께 쓰는 React 훅
 └─ sword-art/  도검 부조 SVG 렌더러, 칼날 로고
 docs/          문서와 스크린샷
 ```

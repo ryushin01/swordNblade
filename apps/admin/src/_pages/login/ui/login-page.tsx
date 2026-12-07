@@ -1,8 +1,8 @@
 // 'use client': 폼 제출과 상태를 다루는 클라이언트 컴포넌트입니다.
 'use client';
 
-// useRef: 중복 제출 잠금, useState: 오류·진행 상태.
-import { useRef, useState } from 'react';
+// useState: 상태.
+import { useState } from 'react';
 // 로그인 뒤 이동하는 데 씁니다.
 import { useRouter } from 'next/navigation';
 // Ant Design의 알림 띠·버튼·카드·배치·폼·입력·글자입니다.
@@ -10,6 +10,8 @@ import { Alert, Button, Card, Flex, Form, Input, Typography } from 'antd';
 
 // 화면에 공개하는 데모 계정입니다. 하위 경로로 가져와 도검 시드가 번들에 따라오지 않게 합니다.
 import { ADMIN_DEMO_ACCOUNT } from '@snb/mocks/admin-account';
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // API 클라이언트와 실패 응답 오류 클래스입니다.
 import { api, ApiRequestError } from '@/shared/api';
@@ -34,13 +36,12 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   // 빠른 연속 클릭을 막는 잠금입니다. state(pending)는 다음 렌더에야 바뀌므로 ref로 즉시 막습니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
 
   // 로그인을 시도합니다. 폼 제출과 데모 버튼이 함께 씁니다.
   const submit = async (values: Credentials) => {
     // 이미 요청 중이면 무시합니다.
-    if (lockRef.current) return;
-    lockRef.current = true;
+    if (!lock.acquire()) return;
     setPending(true);
     setError(null);
     try {
@@ -52,7 +53,7 @@ export function LoginPage() {
       router.replace('/');
     } catch (cause) {
       // 실패하면 잠금과 진행 표시를 풀고 오류를 보여 줍니다. (성공하면 화면을 떠나므로 풀지 않습니다.)
-      lockRef.current = false;
+      lock.release();
       setPending(false);
       setError(cause instanceof ApiRequestError ? cause.message : '로그인하지 못했습니다. 다시 시도해 주세요.');
     }

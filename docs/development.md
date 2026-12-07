@@ -7,6 +7,7 @@
 | `@snb/api` | Mock API 계약(`contract.ts`, zod 스키마 + Zodios `makeApi`), 클라이언트 `createApiClient`(axios 인스턴스 `http`와 Zodios `api`), `ApiRequestError`. 스키마가 도메인 타입과 같은지는 `type-checks.ts`가 타입 검사로 확인 |
 | `@snb/domain` | 타입(`Sword`, `Order`, `CustomsConfig`), 관세 계산 `estimateCustoms`, 소지허가 판단, 금액·길이 표시 형식 |
 | `@snb/mocks` | 374점 시드 데이터(`seed.ts`의 16점과 `catalog/`의 358점)와 시드 묶음(`/seed-bundle`), 메모리 DB(`createDbWithSeed`, 서버·테스트용 `createDb`), MSW 핸들러, 브라우저(`/browser`)·Node(`/node`) 진입점 |
+| `@snb/react-kit` | 두 앱이 함께 쓰는 React 훅(`useRouteId`, `useMinuteNow`, `useStorageChange`, `useSubmitLock`). 앱은 `shared/lib`에서 다시 내보내거나 바로 가져옴 |
 | `@snb/sword-art` | 도검 부조 `SwordRelief`, 칼날 로고 `BladeMark` |
 | `@snb/shop` | 쇼핑몰 (포트 3000) |
 | `@snb/admin` | 어드민 (포트 3001, `basePath: '/admin'`) |
@@ -146,7 +147,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - husky: 커밋 전에 바뀐 파일에 ESLint·Prettier(lint-staged), 전체 타입 검사, 단위 테스트를 실행합니다.
 - TypeScript는 6.0으로 고정합니다. typescript-eslint가 아직 7.0을 지원하지 않습니다.
 - 주석(1.17.9~): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 줄마다 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. import에는 무엇을 가져오는지, 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄 위에 `//`를 답니다. 코드를 고치면 주석도 함께 고칩니다. 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다. Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
-- React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`_app/query-client/providers.tsx`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`)를 씁니다. 화면 전환은 React `<ViewTransition>`입니다(아래 '품질 예산'의 화면 전환).
+- React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`packages/react-kit/src/use-storage-change.ts`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`), 같은 요청을 두 번 보내지 않는 잠금은 `useSubmitLock`(`@snb/react-kit`)을 씁니다. 화면 전환은 React `<ViewTransition>`입니다(아래 '품질 예산'의 화면 전환).
 
 ## 언어 (next-intl)
 

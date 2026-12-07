@@ -183,10 +183,19 @@ function buffer(gl: WebGLRenderingContext, data: Float32Array): WebGLBuffer {
 }
 
 /**
- * 4×4 행렬 곱 a·b입니다(열 우선 배열). 변환 두 개를 이어 붙입니다.
+ * 아래 행렬 함수들은 결과를 새 배열로 돌려주지 않고, 받은 배열(out)에 써 넣습니다.
+ * 그리기는 1초에 60번 일어나는데, 그때마다 배열을 새로 만들면 쓰레기 수집(GC)이 자주 돌아 저사양 기기에서 화면이 끊깁니다.
+ * 그래서 필요한 배열을 처음에 한 번만 만들어 두고 매 프레임 다시 씁니다.
  */
-function multiply(a: Float32Array, b: Float32Array): Float32Array {
-  const out = new Float32Array(16);
+
+/** 4×4 행렬을 담는 빈 배열을 만듭니다(열 우선, 숫자 16개). */
+const mat4 = () => new Float32Array(16);
+
+/**
+ * 4×4 행렬 곱 a·b를 out에 씁니다(열 우선 배열). 변환 두 개를 이어 붙입니다.
+ * out은 a·b와 다른 배열이어야 합니다(계산하는 동안 읽는 값이 덮어써지지 않게).
+ */
+function multiply(a: Float32Array, b: Float32Array, out: Float32Array): Float32Array {
   for (let col = 0; col < 4; col++)
     for (let row = 0; row < 4; row++) {
       let sum = 0;
@@ -197,70 +206,115 @@ function multiply(a: Float32Array, b: Float32Array): Float32Array {
 }
 
 /**
- * 원근 투영 행렬을 만듭니다. 먼 것은 작게, 가까운 것은 크게 보이게 합니다. fovY는 세로 시야각, aspect는 가로세로 비율입니다.
+ * 원근 투영 행렬을 out에 씁니다. 먼 것은 작게, 가까운 것은 크게 보이게 합니다. fovY는 세로 시야각, aspect는 가로세로 비율입니다.
  */
-function perspective(fovY: number, aspect: number, near: number, far: number): Float32Array {
+function perspective(fovY: number, aspect: number, near: number, far: number, out: Float32Array): Float32Array {
   const f = 1 / Math.tan(fovY / 2);
   const nf = 1 / (near - far);
-  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+  // 값이 들어가지 않는 자리는 0으로 채웁니다(앞 프레임의 값이 남지 않게).
+  out.fill(0);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1;
+  out[14] = 2 * far * near * nf;
+  return out;
 }
 
 /**
- * 카메라 행렬을 만듭니다. eye(카메라 위치)에서 target(바라보는 곳)을 보도록 세상을 돌리고 옮깁니다.
+ * 카메라(eye)가 target을 바라보는 뷰 행렬을 out에 씁니다. 세상을 카메라 기준 좌표로 옮기는 변환입니다.
+ * 벡터를 배열로 만들지 않고 숫자 변수로 계산해 프레임마다 생기는 작은 배열도 없앱니다.
  */
-function lookAt(eye: number[], target: number[]): Float32Array {
-  // 카메라의 뒤(z)·오른쪽(x)·위(y) 방향을 구합니다.
-  const z = normalize3([eye[0]! - target[0]!, eye[1]! - target[1]!, eye[2]! - target[2]!]);
-  const x = normalize3([z[2]!, 0, -z[0]!]);
-  const y = [z[1]! * x[2]! - z[2]! * x[1]!, z[2]! * x[0]! - z[0]! * x[2]!, z[0]! * x[1]! - z[1]! * x[0]!];
-  const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
-  return new Float32Array([
-    x[0]!,
-    y[0]!,
-    z[0]!,
-    0,
-    x[1]!,
-    y[1]!,
-    z[1]!,
-    0,
-    x[2]!,
-    y[2]!,
-    z[2]!,
-    0,
-    -dot(x, eye),
-    -dot(y, eye),
-    -dot(z, eye),
-    1,
-  ]);
+function lookAt(
+  eyeX: number,
+  eyeY: number,
+  eyeZ: number,
+  targetX: number,
+  targetY: number,
+  targetZ: number,
+  out: Float32Array,
+): Float32Array {
+  // z축: target에서 카메라로 향하는 방향입니다(길이 1로 맞춤). 길이가 0이면 1로 나눠 NaN을 피합니다.
+  let zx = eyeX - targetX;
+  let zy = eyeY - targetY;
+  let zz = eyeZ - targetZ;
+  const zLength = Math.hypot(zx, zy, zz) || 1;
+  zx /= zLength;
+  zy /= zLength;
+  zz /= zLength;
+  // x축: 위쪽(0, 1, 0)과 z축에 모두 수직인 방향입니다.
+  let xx = zz;
+  let xz = -zx;
+  const xLength = Math.hypot(xx, 0, xz) || 1;
+  xx /= xLength;
+  xz /= xLength;
+  // y축: z축과 x축에 수직인 방향입니다(외적). x축의 y 성분은 0입니다.
+  const yx = zy * xz;
+  const yy = zz * xx - zx * xz;
+  const yz = -zy * xx;
+  out[0] = xx;
+  out[1] = yx;
+  out[2] = zx;
+  out[3] = 0;
+  out[4] = 0;
+  out[5] = yy;
+  out[6] = zy;
+  out[7] = 0;
+  out[8] = xz;
+  out[9] = yz;
+  out[10] = zz;
+  out[11] = 0;
+  // 마지막 열은 카메라 위치를 각 축에 비춘 값(내적)의 반대입니다.
+  out[12] = -(xx * eyeX + xz * eyeZ);
+  out[13] = -(yx * eyeX + yy * eyeY + yz * eyeZ);
+  out[14] = -(zx * eyeX + zy * eyeY + zz * eyeZ);
+  out[15] = 1;
+  return out;
+}
+
+// 모델 행렬을 만들 때 쓰는 임시 배열입니다. 한 번만 만들어 다시 씁니다(그리기는 한 번에 하나씩 차례로 일어남).
+const rotationY = mat4();
+const rotationX = mat4();
+const rotationZ = mat4();
+const rotationXY = mat4();
+
+/** 단위 행렬(아무 변환도 하지 않는 행렬)로 되돌립니다. */
+function identity(out: Float32Array): Float32Array {
+  out.fill(0);
+  out[0] = out[5] = out[10] = out[15] = 1;
+  return out;
 }
 
 /**
- * 3차원 벡터를 길이 1로 맞춥니다.
+ * 검의 자세를 정하는 모델 행렬을 out에 씁니다: 세로축 회전(yaw) → 앞뒤 기울기(pitch) → 옆 기울기(tilt)와 높이(lift) 순서입니다.
  */
-function normalize3(v: number[]): number[] {
-  const length = Math.hypot(v[0]!, v[1]!, v[2]!) || 1;
-  return v.map((value) => value / length);
-}
-
-/**
- * 모델 행렬을 만듭니다: y축으로 yaw, x축으로 pitch 돌리고 z축으로 살짝 기울인 뒤 높이 lift만큼 올립니다.
- */
-function modelMatrix(yaw: number, pitch: number, tilt: number, lift: number): Float32Array {
-  // 각도마다 cos·sin을 미리 구합니다.
-  const [cy, sy, cp, sp, ct, st] = [
-    Math.cos(yaw),
-    Math.sin(yaw),
-    Math.cos(pitch),
-    Math.sin(pitch),
-    Math.cos(tilt),
-    Math.sin(tilt),
-  ];
-  // 축마다의 회전 행렬입니다. 마지막 행렬(rz)에 높이(lift)를 함께 넣었습니다.
-  const ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
-  const rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
-  const rz = new Float32Array([ct, st, 0, 0, -st, ct, 0, 0, 0, 0, 1, 0, 0, lift, 0, 1]);
-  // 오른쪽 행렬부터 적용됩니다: y축 회전 → x축 회전 → 기울이고 올리기.
-  return multiply(rz, multiply(rx, ry));
+function modelMatrix(yaw: number, pitch: number, tilt: number, lift: number, out: Float32Array): Float32Array {
+  const cy = Math.cos(yaw);
+  const sy = Math.sin(yaw);
+  const cp = Math.cos(pitch);
+  const sp = Math.sin(pitch);
+  const ct = Math.cos(tilt);
+  const st = Math.sin(tilt);
+  // 세로축(y) 회전입니다.
+  identity(rotationY);
+  rotationY[0] = cy;
+  rotationY[2] = -sy;
+  rotationY[8] = sy;
+  rotationY[10] = cy;
+  // 가로축(x) 회전입니다.
+  identity(rotationX);
+  rotationX[5] = cp;
+  rotationX[6] = sp;
+  rotationX[9] = -sp;
+  rotationX[10] = cp;
+  // 앞뒤축(z) 회전과 위아래 이동입니다.
+  identity(rotationZ);
+  rotationZ[0] = ct;
+  rotationZ[1] = st;
+  rotationZ[4] = -st;
+  rotationZ[5] = ct;
+  rotationZ[13] = lift;
+  return multiply(rotationZ, multiply(rotationX, rotationY, rotationXY), out);
 }
 
 /**
@@ -400,6 +454,8 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     }
   };
 
+  // 매 프레임 다시 쓰는 행렬 배열입니다. 장면을 만들 때 한 번만 만듭니다.
+  const matrices = { projection: mat4(), view: mat4(), viewProjection: mat4(), model: mat4() };
   // 한 프레임을 그립니다. now는 브라우저가 주는 현재 시각(ms)입니다.
   const draw = (now: number) => {
     // 직전 프레임과의 시간 차(초)입니다. 탭이 멈췄다 돌아왔을 때 크게 튀지 않게 0.05초로 막습니다.
@@ -425,15 +481,16 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     const aspect = canvas.width / canvas.height;
     // 세로 화면에서는 뒤로 물러나 검 전체가 들어오게 합니다. 확대하면 가까이 갑니다.
     const distance = 5.4 / Math.min(1, aspect * 1.8) / state.zoom;
-    // 카메라 위치입니다(살짝 위에서 내려다봄).
-    const eye = [0, distance * 0.22, distance];
-    // 원근 투영과 카메라 행렬을 곱해 "보는 방식"을 하나로 만듭니다.
-    const viewProjection = multiply(perspective(0.6, aspect, 0.1, 60), lookAt(eye, [0, -0.2, 0]));
+    // 원근 투영 행렬과, 살짝 위에서 내려다보는 카메라의 뷰 행렬을 곱해 "보는 방식"을 하나로 만듭니다.
+    // 결과는 미리 만들어 둔 배열(matrices)에 써 넣습니다.
+    perspective(0.6, aspect, 0.1, 60, matrices.projection);
+    lookAt(0, distance * 0.22, distance, 0, -0.2, 0, matrices.view);
+    const viewProjection = multiply(matrices.projection, matrices.view, matrices.viewProjection);
     const time = (now - state.start) / 1000;
     // 검이 위아래로 천천히 떠오르내리는 높이입니다(동작 줄이기면 0).
     const lift = options.reducedMotion ? 0 : Math.sin(time * 1.1) * 0.05;
     // 검의 회전·기울기·높이 행렬입니다.
-    const matrix = modelMatrix(state.yaw, state.pitch, -0.12, lift);
+    const matrix = modelMatrix(state.yaw, state.pitch, -0.12, lift, matrices.model);
 
     // 모델을 그립니다. 꼭짓점 자료를 셰이더 변수에 연결합니다.
     gl.useProgram(model);
@@ -457,7 +514,7 @@ export function createSwordScene(canvas: HTMLCanvasElement, mesh: SwordMesh, opt
     // 모델 행렬·보는 방식·카메라 위치를 셰이더에 넘깁니다.
     gl.uniformMatrix4fv(uniforms.model, false, matrix);
     gl.uniformMatrix4fv(uniforms.viewProjection, false, viewProjection);
-    gl.uniform3f(uniforms.eye, eye[0]!, eye[1]!, eye[2]!);
+    gl.uniform3f(uniforms.eye, 0, distance * 0.22, distance);
     // 먼저 바닥에 비친 상(mirror=1)을 그리고, 그 위에 실제 검(mirror=0)을 그립니다.
     gl.uniform1f(uniforms.mirror, 1);
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount);

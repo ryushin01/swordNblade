@@ -1,5 +1,17 @@
 # 버전 기록
 
+## 1.18.1 - 2026-12-07
+
+쇼핑몰과 어드민에 한 벌씩 있던 같은 코드를 공용 패키지로 묶고, 3D 인트로가 프레임마다 만들던 배열을 없앴습니다. 찜 목록의 이름·가격이 칸 테두리에 붙던 것을 고쳤습니다.
+
+- 추가: 공용 훅 패키지 `@snb/react-kit`(`packages/react-kit`). `useRouteId`(정적 배포의 자리표시 주소에서 번호 읽기), `useMinuteNow`(분 단위 '지금'), `useStorageChange`(다른 탭의 저장소 변경 듣기), `useSubmitLock`(같은 요청을 두 번 보내지 않는 잠금). 두 앱의 `next.config.ts` `transpilePackages`에 더함
+- 리팩터링: 두 앱의 `shared/lib`에 따로 있던 `route-id`·`route-id-placeholder`·`use-now`와 Query 제공자의 `storage` 리스너를 이 패키지로 옮김. 주문서·로그인·회원가입·비회원 주문 조회·후기·프로필 사진·주문 취소·어드민 로그인의 `lockRef` 여덟 곳을 `useSubmitLock`으로 바꿈. 동작은 같음
+- 성능: 3D 인트로(`sword-scene.ts`)의 행렬 계산이 프레임마다 새 `Float32Array`와 작은 배열을 만들던 것을, 처음에 만든 배열에 써 넣도록 바꿈. 무작위 입력 2만 번으로 이전 계산과 값이 같은지 확인함
+- 디자인: 찜 목록 칸의 이름·가격 줄에 좌우·아래 여백을 줌(사용자 결정). 다른 목록은 그대로
+- 번들: 쇼핑몰 JS 509.33 kB(예산 540 kB), CSS 8.76 kB(예산 12 kB)
+- 테스트: 공용 훅 단위 테스트 10건(커버리지 표와 `pnpm check quality`에 포함)
+- 문서: AGENTS·README·ARCHITECTURE·`docs/development.md`·ROADMAP에 공용 패키지 설명
+
 ## 1.18.0 - 2026-12-07
 
 화면 전환을 SSGOI에서 React `<ViewTransition>`(브라우저 View Transitions API)으로 바꿨습니다. 카드의 부조가 상세의 큰 부조로 이어지는 전환과 옅어지며 바뀌는 화면 이동은 그대로이고, 쇼핑몰 JS가 약 29 kB 줄었습니다.

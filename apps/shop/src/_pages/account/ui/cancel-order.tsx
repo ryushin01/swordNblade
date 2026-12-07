@@ -8,6 +8,9 @@ import { useTranslations } from 'next-intl';
 // 토스트 알림입니다.
 import { toast } from 'sonner';
 
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
+
 // 내 주문 취소 요청 훅입니다.
 import { useCancelOrder } from '@/entities/session';
 // shadcn/ui 버튼입니다.
@@ -27,7 +30,7 @@ export function CancelOrder({ orderId }: { orderId: string }) {
   // 취소에 실패했는지입니다.
   const [failed, setFailed] = useState(false);
   // 중복 요청을 막는 잠금입니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
   // 처음의 '주문 취소' 버튼을 가리킵니다.
   const openRef = useRef<HTMLButtonElement>(null);
   // '취소 확정' 버튼을 가리킵니다.
@@ -48,8 +51,7 @@ export function CancelOrder({ orderId }: { orderId: string }) {
   // 취소를 확정합니다.
   const submit = () => {
     // 이미 요청 중이면 무시합니다. 두 번 취소되면 재고가 두 번 돌아가기 때문입니다.
-    if (lockRef.current) return;
-    lockRef.current = true;
+    if (!lock.acquire()) return;
     setFailed(false);
     cancel.mutate(orderId, {
       onSuccess: () => {
@@ -60,7 +62,7 @@ export function CancelOrder({ orderId }: { orderId: string }) {
       },
       // 실패하면 잠금을 풀어 다시 시도할 수 있게 하고 안내를 보여 줍니다. (성공하면 영역이 사라지므로 풀 필요가 없습니다.)
       onError: () => {
-        lockRef.current = false;
+        lock.release();
         setFailed(true);
       },
     });

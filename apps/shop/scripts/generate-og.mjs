@@ -35,9 +35,10 @@ for (const slug of unique) {
     svg.removeAttribute('class');
     svg.style.cssText = 'width:600px;height:600px;flex:none';
     // 화면 전체를 덮는 판을 만들어 왼쪽에 부조, 오른쪽에 로고·이름·영문 이름을 놓습니다.
+    // 바탕은 목록의 상품 칸과 같은 연한 회색(--wall-sunk #ebebeb), 글자는 본문색(--ink #111)입니다.
     const wrap = document.createElement('div');
     wrap.style.cssText =
-      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;gap:32px;padding:0 64px;background:#dddcd7;color:#2b2926';
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;gap:32px;padding:0 64px;background:#ebebeb;color:#111';
     const text = document.createElement('div');
     text.style.cssText = 'display:grid;gap:16px;min-width:0';
     text.innerHTML = '<p style="font-size:22px;letter-spacing:.2em">SWORD &amp; BLADE</p>';

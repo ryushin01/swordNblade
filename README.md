@@ -125,7 +125,7 @@ pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000
 | `pnpm --filter @snb/shop visual` / `pnpm visual:docker [--update]` | 시각 회귀: 주요 화면(데스크톱·모바일, 한·영)과 모든 스토리를 기준 이미지와 비교 (Linux만, macOS는 Docker로) |
 | `pnpm --filter @snb/shop screenshots` | README 화면과 사이트 공유 그림(`public/og.jpg`) 다시 찍기 (먼저 `ADMIN_ORIGIN=http://localhost:3102 pnpm build`, 브라우저 안 Mock 데이터) |
 | `pnpm --filter @snb/shop storybook` | 쇼핑몰 Storybook (`http://localhost:6006`) |
-| `pnpm --filter @snb/shop fonts` | 한글 웹 폰트(화면·상세 글자 파일과 나머지 조각) 다시 만들기 (화면 글자를 바꾼 뒤, `pip install fonttools brotli` 필요) |
+| `pnpm --filter @snb/shop fonts` | 한글 웹 폰트(화면·상세 글자 파일과 나머지 조각) 다시 만들기 (화면 글자를 바꾼 뒤. 파이썬의 fontTools·brotli가 필요하며, 설치가 막힌 환경은 가상 환경을 만들어 `FONTS_PYTHON`으로 알려 줌: `docs/development.md` '한글 글꼴 다시 만들기') |
 
 ## 프로젝트 구조
 

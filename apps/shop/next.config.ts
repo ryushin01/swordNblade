@@ -1,3 +1,4 @@
+// next-intl 플러그인입니다. 번역 설정 파일(request.ts)의 위치를 Next.js에 알려 줍니다.
 import createNextIntlPlugin from 'next-intl/plugin';
 
 import type { NextConfig } from 'next';
@@ -35,11 +36,15 @@ const SECURITY_HEADERS = [
  */
 const STATIC_EXPORT = process.env.STATIC_EXPORT === '1';
 
+// Next.js 설정 본체입니다.
 const nextConfig: NextConfig = {
+  // 정적 내보내기일 때만 output: 'export'를 넣습니다(조건부 속성 펼치기).
   ...(STATIC_EXPORT ? { output: 'export' as const, images: { unoptimized: true } } : {}),
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
+  // 워크스페이스 패키지는 빌드하지 않은 TS 소스라, Next.js가 직접 변환하도록 알려 줍니다.
   transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/sword-art'],
+  // 개발 중 잠재적 문제를 찾도록 컴포넌트를 두 번 그려 보는 엄격 모드입니다.
   reactStrictMode: true,
   async headers() {
     // /admin은 어드민 앱으로 넘기고 어드민이 같은 헤더를 붙이므로 뺍니다(겹치면 X-Frame-Options가 두 번 붙음).
@@ -50,6 +55,7 @@ const nextConfig: NextConfig = {
     // 재작성(rewrite)하면 주소가 /storybook으로 남아 Storybook의 상대 경로 파일을 못 찾으므로 주소를 바꿉니다.
     return [{ source: '/storybook', destination: '/storybook/index.html', permanent: false }];
   },
+  // /admin으로 온 요청을 어드민 앱으로 넘깁니다(주소는 그대로, 응답만 어드민 앱이 만듦).
   async rewrites() {
     return [
       { source: '/admin', destination: `${ADMIN_ORIGIN}/admin` },
@@ -58,4 +64,5 @@ const nextConfig: NextConfig = {
   },
 };
 
+// next-intl 플러그인으로 설정을 감싸 내보냅니다.
 export default withNextIntl(nextConfig);

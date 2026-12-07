@@ -1,8 +1,10 @@
+// 이 파일은 로직이 거의 없는 "자료" 파일입니다. 도검 한 점이 객체 하나이고, 칸의 뜻은 catalog/build.ts의 CatalogEntry(시드 16점은 @snb/domain의 Sword)에 적혀 있습니다.
 import { CATALOG_SWORDS } from './catalog';
 import { SEED_TRANSLATIONS_EN } from './seed-en';
 
 import type { Order, Sword } from '@snb/domain';
 
+// 그림에 되풀이해 쓰는 색 이름표입니다. 색 코드를 이름으로 불러 목록이 읽기 쉬워집니다.
 const BRASS = '#a8823a';
 const GOLD = '#b48a3c';
 const SILVER = '#9a9a96';
@@ -506,6 +508,7 @@ const SWORDS_KO: Sword[] = [
  */
 export const SEED_VERSION = 20;
 
+// 처음 16점에는 영어 번역(seed-en.ts)을 id로 찾아 붙이고, 그 뒤에 카탈로그 도검을 잇습니다.
 /** 영어 번역을 붙인 시드 도검 */
 export const SEED_SWORDS: Sword[] = [
   ...SWORDS_KO.map((sword) => {
@@ -513,6 +516,7 @@ export const SEED_SWORDS: Sword[] = [
     return en ? { ...sword, translations: { en } } : sword;
   }),
   ...CATALOG_SWORDS,
+  // 처음부터 들어 있는 주문 두 건입니다. 어드민 주문 목록·대시보드가 비어 보이지 않게 합니다.
 ];
 
 export const SEED_ORDERS: Order[] = [

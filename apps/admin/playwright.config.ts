@@ -1,3 +1,4 @@
+// 어드민 E2E(Playwright) 설정입니다. 프로덕션 빌드를 띄워 검사합니다.
 import { defineConfig, devices } from '@playwright/test';
 
 /** 배포된 사이트를 검사할 때는 E2E_BASE_URL을 주면 로컬 서버를 띄우지 않습니다. */

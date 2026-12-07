@@ -1,3 +1,5 @@
+// 시드 JSON을 받는 함수가 실패·잘못된 모양을 오류로 알리는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 // @vitest-environment jsdom
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -7,11 +9,13 @@ import { loadSeed } from './seed-loader';
 
 const SEED = { version: 20, swords: [], orders: [], addedIn: { 'sw-chiljido': 20 } };
 const server = setupServer();
+// 모든 테스트 전에 Mock 서버를 켭니다. 핸들러가 없는 요청이 나가면 오류로 알려 빠뜨린 주소를 바로 찾습니다.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   vi.restoreAllMocks();
 });
+// 다 끝나면 서버를 끕니다.
 afterAll(() => server.close());
 
 describe('loadSeed', () => {

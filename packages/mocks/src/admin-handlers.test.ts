@@ -1,3 +1,5 @@
+// 어드민 전용 주소가 로그인 없이는 막히고, 데모 계정으로 로그인하면 열리는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -8,7 +10,9 @@ import { createDb } from './seed-bundle';
 const BASE = 'http://localhost';
 const server = setupServer(...createHandlers(createDb(), { requireAdmin: true }));
 
+// 모든 테스트 전에 Mock 서버를 켭니다. 핸들러가 없는 요청이 나가면 오류로 알려 빠뜨린 주소를 바로 찾습니다.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+// 다 끝나면 서버를 끕니다.
 afterAll(() => server.close());
 
 describe('어드민 권한', () => {

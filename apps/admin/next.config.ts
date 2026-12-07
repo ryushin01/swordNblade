@@ -1,3 +1,4 @@
+// 어드민 앱의 Next.js 설정입니다. basePath '/admin' 아래에서 열리고, 쇼핑몰과 같은 보안 헤더를 씁니다.
 import type { NextConfig } from 'next';
 
 /**

@@ -1,6 +1,9 @@
+// 목록 항목과 그 조각의 타입입니다.
 import type { CatalogEntry, Pair, StoryRow } from './build';
+// 도메인 타입입니다.
 import type { CountryCode, SwordArt, SwordDiscount, SwordKind } from '@snb/domain';
 
+// 전설의 검 그림에 되풀이해 쓰는 색 이름표입니다. 색 코드를 이름으로 불러 목록이 읽기 쉬워집니다.
 export const GOLD = '#b48a3c';
 export const GOLD_LIGHT = '#d9b65a';
 export const SILVER = '#9a9a96';
@@ -16,7 +19,10 @@ export const FLAME = '#b5552e';
 export const ICE = '#9fc3d6';
 export const NIGHT = '#2d2a33';
 
-/** 전설의 출전 [한국어, 영어] */
+/**
+ * 전설의 출전 [한국어, 영어]입니다.
+ * `as const satisfies …`: 값은 글자 그대로 고정하면서(as const) 모양이 Pair 표인지도 검사합니다(satisfies).
+ */
 export const SOURCE = {
   arthur: ['아서왕 전설', 'Arthurian legend'],
   norse: ['북유럽 신화', 'Norse mythology'],
@@ -40,13 +46,16 @@ export const SOURCE = {
   christian: ['기독교 전설', 'Christian legend'],
 } as const satisfies Record<string, Pair>;
 
+// 모든 신화·전설 재현품의 설명 끝에 붙이는 안내 문구입니다.
 const NOTE_KO = '전설 속 묘사를 바탕으로 상상해 만든 장식용 재현품이며, 날은 세우지 않았습니다.';
 const NOTE_EN = 'An imagined display piece based on the legend’s descriptions, with no edge.';
+// 재료를 따로 적지 않았을 때 쓰는 기본 재료입니다.
 const MATERIAL: Pair = [
   '스테인리스강(날 없음), 금도금 황동, 유리 보석',
   'Stainless steel (unsharpened), gilt brass, glass gems',
 ];
 
+// 신화·전설의 검 한 점을 적는 형식입니다.
 export interface LegendSpec {
   slug: string;
   name: readonly [ko: string, original: string, en: string];
@@ -54,7 +63,7 @@ export interface LegendSpec {
   origin: CountryCode;
   source: Pair;
   summary: Pair;
-  /** 재현품 안내 문구는 자동으로 붙습니다. */
+  // 재현품 안내 문구는 자동으로 붙습니다.
   description: Pair;
   story: StoryRow;
   specs: readonly [blade: number, total: number, weight: number];
@@ -65,7 +74,9 @@ export interface LegendSpec {
   art: SwordArt;
 }
 
-/** 신화·전설 재현품: 분류는 legend, 날은 무딤, 설명 끝에 재현품 안내를 붙입니다. */
+/**
+ * 신화·전설 재현품을 적는 도우미입니다. 분류는 legend, 날은 무딤, 설명 끝에 재현품 안내를 붙입니다.
+ */
 export function legend(spec: LegendSpec): CatalogEntry {
   return {
     slug: spec.slug,

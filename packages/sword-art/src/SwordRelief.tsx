@@ -1,5 +1,11 @@
+// 이 파일은 도검 한 점을 "석고 부조"(돋을새김)처럼 보이는 SVG로 그립니다. 이미지 파일은 하나도 쓰지 않습니다.
+// 원리: ① 부품을 회색 농담으로 그려 "높이 지도"를 만들고(밝을수록 높음) ② SVG 필터가 그 높이에 빛을 비춰 입체로 만들고
+// ③ 그 위에 같은 모양을 색으로 한 번 더 그려 곱하기(multiply)로 겹쳐 채색합니다. 그래서 모든 부품은 두 번(높이·채색) 그려집니다.
+//
+// ReactNode: 화면에 그릴 수 있는 모든 것의 타입, useId: 겹치지 않는 id를 만드는 훅입니다.
 import { type ReactNode, useId } from 'react';
 
+// 좌표를 계산하는 함수들입니다. 이 파일은 "어떻게 칠할지"만 맡고, "어디에 그릴지"는 geometry.ts가 맡습니다.
 import {
   bladeCenterX,
   bladeLine,
@@ -25,8 +31,10 @@ import {
   twinBladeOutline,
 } from './geometry';
 
+// 도검 그림 설정의 타입입니다.
 import type { SwordArt } from '@snb/domain';
 
+// 한 부품을 그리는 두 가지 층입니다. height는 높이 지도(회색), pigment는 채색입니다.
 type Layer = 'height' | 'pigment';
 
 /** 높이 지도용 회색 값. 밝을수록 높게 솟아 보입니다. */
@@ -38,10 +46,12 @@ const H = {
   top: '#e8e8e8',
 };
 
+// 기본 강철 색과 금색입니다.
 const STEEL = '#bfc5ca';
 const GOLD = '#b48a3c';
 
 /** 칼날 재질별 채색과 진하기 */
+// Record<재질, [색, 진하기]>: 모든 재질에 값이 있는지 TypeScript가 확인합니다. NonNullable은 undefined를 뺀 타입입니다.
 const BLADE_PIGMENT: Record<NonNullable<SwordArt['blade']['material']>, [string, number]> = {
   steel: [STEEL, 0.55],
   bronze: ['#b5884a', 0.8],
@@ -61,6 +71,7 @@ const BLADE_PIGMENT: Record<NonNullable<SwordArt['blade']['material']>, [string,
 
 /** 전설 금속 재질 */
 type LegendaryMetal = 'mithril' | 'orichalcum' | 'adamantite' | 'damascus' | 'meteoric' | 'hihiirokane' | 'uru';
+// `satisfies`로 목록의 값이 모두 LegendaryMetal인지 검사합니다(오타 방지).
 const LEGENDARY_METALS: readonly string[] = [
   'mithril',
   'orichalcum',
@@ -70,6 +81,7 @@ const LEGENDARY_METALS: readonly string[] = [
   'hihiirokane',
   'uru',
 ] satisfies readonly LegendaryMetal[];
+// 타입 가드입니다. true면 TypeScript가 material을 LegendaryMetal로 봅니다.
 const isLegendaryMetal = (material: string | undefined): material is LegendaryMetal =>
   material !== undefined && LEGENDARY_METALS.includes(material);
 
@@ -82,6 +94,7 @@ const CUSTOM_STEEL_OPACITY = 0.9;
 /** polyline의 points 값 */
 const toPoints = (points: Point[]): string => points.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
 
+// 도검 부조 컴포넌트가 받는 속성입니다.
 export interface SwordReliefProps {
   art: SwordArt;
   /** 있으면 role="img"와 함께 이름을 붙이고, 없으면 장식 이미지로 숨깁니다. */
@@ -102,6 +115,9 @@ export interface SwordReliefProps {
   transition?: { side: 'exit' | 'enter'; key: string };
 }
 
+/**
+ * 도검 부조를 그리는 컴포넌트입니다. 훅은 useId뿐이고 상태가 없어 서버에서도 그대로 그려집니다.
+ */
 export function SwordRelief({
   art,
   label,
@@ -112,10 +128,14 @@ export function SwordRelief({
   className,
   transition,
 }: SwordReliefProps) {
+  // 필터·그라디언트·clipPath의 id가 다른 도검 그림과 겹치지 않게 그림마다 고유한 머리말을 붙입니다.
   const rawId = useId();
   const id = (name: string) => `snb${rawId.replace(/[^a-zA-Z0-9]/g, '')}-${name}`;
+  // 손잡이 쪽 부품의 배치를 계산합니다.
   const layout = hiltLayout(art);
+  // 전체 보기면 칼 전체가 들어가는 영역을, 확대 보기면 그 구도의 영역을 씁니다.
   const viewBox = focus === 'full' ? squareViewBox(art, frame) : focusViewBox(art, focus);
+  // viewBox 글자("x y 너비 높이")의 세 번째 값이 한 변의 길이입니다.
   const side = Number(viewBox.split(' ')[2]);
   // viewBox가 클수록 1mm가 작게 그려지므로 흐림 반경을 맞춰 줍니다.
   const blur = (side / 260) * depth;
@@ -125,13 +145,19 @@ export function SwordRelief({
       viewBox={viewBox}
       className={className}
       xmlns="http://www.w3.org/2000/svg"
+      // 화면 전환의 짝 표시입니다. `[계산한 이름]: 값` 문법으로 data-hero-exit-key 또는 data-hero-enter-key 속성을 답니다.
       {...(transition ? { [`data-hero-${transition.side}-key`]: transition.key } : {})}
+      // 접근성: 이름이 있으면 그림으로 읽히게 하고, 없으면 스크린 리더가 건너뛰게 숨깁니다.
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true, focusable: false })}
     >
       <defs>
+        {/* 부조 필터입니다. 필터는 "그려진 그림을 받아 가공하는 공정"이고, 아래 단계가 차례로 이어집니다(result 이름으로 다음 단계에 넘김). */}
         <filter id={id('relief')} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+          {/* 1) 회색의 밝기를 투명도로 바꿔 "높이 지도"를 만듭니다. */}
           <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="height" />
+          {/* 2) 살짝 흐려 모서리를 둥글립니다(깎은 돌의 부드러운 모서리). */}
           <feGaussianBlur in="height" stdDeviation={blur} result="soft" />
+          {/* 3) 높이 지도에 왼쪽 위에서 빛을 비춥니다(난반사: 면의 기울기에 따른 밝기). */}
           <feDiffuseLighting
             in="soft"
             surfaceScale={11 * depth}
@@ -141,6 +167,7 @@ export function SwordRelief({
           >
             <feDistantLight azimuth={225} elevation={42} />
           </feDiffuseLighting>
+          {/* 4) 반짝이는 하이라이트(정반사)를 구합니다. */}
           <feSpecularLighting
             in="soft"
             surfaceScale={11 * depth}
@@ -151,27 +178,34 @@ export function SwordRelief({
           >
             <feDistantLight azimuth={225} elevation={40} />
           </feSpecularLighting>
+          {/* 5) 두 빛을 더합니다(arithmetic에서 k2·k3이 1이면 단순 덧셈). */}
           <feComposite in="specular" in2="diffuse" operator="arithmetic" k1={0} k2={1} k3={1} k4={0} result="lit" />
+          {/* 6) 도검 모양 안쪽만 남깁니다. */}
           <feComposite in="lit" in2="SourceAlpha" operator="in" result="carved" />
+          {/* 7) 도검 모양을 흐리고 오른쪽 아래로 밀어 그림자를 만듭니다. */}
           <feGaussianBlur in="SourceAlpha" stdDeviation={blur * 2.6} result="shadowBlur" />
           <feOffset in="shadowBlur" dx={blur * 1.6} dy={blur * 2.4} result="shadowOffset" />
           <feFlood floodColor="#4c4a43" floodOpacity={0.32} />
           <feComposite in2="shadowOffset" operator="in" result="shadow" />
+          {/* 8) 그림자 위에 부조를 얹습니다. */}
           <feMerge>
             <feMergeNode in="shadow" />
             <feMergeNode in="carved" />
           </feMerge>
         </filter>
+        {/* 양날 칼날의 높이: 가운데가 높고 양쪽 날이 낮습니다(가로 방향 그라디언트). */}
         <linearGradient id={id('blade-double')} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor={H.low} />
           <stop offset="0.5" stopColor={H.raised} />
           <stop offset="1" stopColor={H.low} />
         </linearGradient>
+        {/* 외날 칼날의 높이: 등 쪽이 높고 날 쪽으로 낮아집니다. */}
         <linearGradient id={id('blade-single')} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor={H.mid} />
           <stop offset="0.32" stopColor={H.raised} />
           <stop offset="1" stopColor={H.low} />
         </linearGradient>
+        {/* 손잡이 감개 무늬가 손잡이 밖으로 나가지 않게 자르는 틀입니다. */}
         <clipPath id={id('grip')}>
           <path d={gripPath(layout)} />
         </clipPath>
@@ -181,9 +215,11 @@ export function SwordRelief({
         </clipPath>
       </defs>
 
+      {/* 높이 층: 회색으로 그린 뒤 부조 필터를 통과시킵니다. */}
       <g filter={`url(#${id('relief')})`}>
         <g transform={`rotate(${ROTATION_DEG})`}>{renderParts(art, layout, 'height', id)}</g>
       </g>
+      {/* 채색 층: 같은 부품을 색으로 그려 곱하기로 겹칩니다. opacity가 채색의 진하기입니다. */}
       <g style={{ mixBlendMode: 'multiply' }} opacity={pigment}>
         <g transform={`rotate(${ROTATION_DEG})`}>{renderParts(art, layout, 'pigment', id)}</g>
       </g>
@@ -191,6 +227,9 @@ export function SwordRelief({
   );
 }
 
+/**
+ * 손잡이의 외곽선입니다. 가운데가 살짝 불룩한 통 모양이고, Q는 "2차 베지어 곡선" 명령입니다.
+ */
 function gripPath(layout: HiltLayout): string {
   const { gripStart: y0, gripEnd: y1, gripWidth: w } = layout;
   const half = w / 2;
@@ -204,12 +243,16 @@ function gripPath(layout: HiltLayout): string {
   ].join(' ');
 }
 
+/**
+ * 도검의 모든 부품을 한 층(높이 또는 채색)으로 그립니다. 뒤에 그린 것이 위에 놓이므로 순서가 곧 겹치는 순서입니다.
+ */
 function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name: string) => string): ReactNode {
   const isHeight = layer === 'height';
   const material = art.blade.material ?? 'steel';
   const [pigmentColor, pigmentOpacity] = BLADE_PIGMENT[material];
   // 나무·대나무·스펀지는 능선이 없는 납작한 면으로 칠합니다.
   const flat = material === 'wood' || material === 'bamboo' || material === 'foam';
+  // 높이 층이면 회색(또는 그라디언트)을, 채색 층이면 정한 색이나 재질의 색을 씁니다.
   const bladeFill = isHeight
     ? flat
       ? H.mid
@@ -219,6 +262,7 @@ function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name:
 
   return (
     <>
+      {/* 조건부 렌더링: 설정에 그 부품이 있을 때만 그립니다. null은 "아무것도 그리지 않음"입니다. */}
       {art.blade.twin ? <TwinBlade art={art} fill={bladeFill} opacity={bladeOpacity} /> : null}
       <Blade art={art} fill={bladeFill} opacity={bladeOpacity} layer={layer} clipId={id('blade')} />
       {art.blade.keyBit ? <KeyBit art={art} fill={bladeFill} opacity={bladeOpacity} /> : null}
@@ -232,6 +276,9 @@ function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name:
   );
 }
 
+/**
+ * 칼날과 그 위의 장식을 그립니다.
+ */
 function Blade({
   art,
   fill,
@@ -247,11 +294,14 @@ function Blade({
 }) {
   const isHeight = layer === 'height';
   const { blade } = art;
+  // 칼날 외곽선을 path 글자로 바꿉니다.
   const outline = pointsToPath(bladeOutline(art));
 
   return (
     <g>
+      {/* 칼날 본체입니다. */}
       <path d={outline} fill={fill} fillOpacity={opacity} />
+      {/* 칼끝이 낫·갈고리 모양이면 그 부분을 더 그립니다. */}
       {blade.tip === 'sickle' ? (
         <path d={sickleHookPath(art)} fill={isHeight ? H.mid : fill} fillOpacity={opacity} />
       ) : null}
@@ -268,7 +318,9 @@ function Blade({
       {blade.material === 'bamboo' ? <BambooSlats art={art} layer={layer} /> : null}
       {blade.teeth ? <ObsidianTeeth art={art} layer={layer} /> : null}
 
+      {/* 여기부터는 칼날 표면의 장식입니다. clipPath로 칼날 안쪽에만 보이게 합니다. */}
       <g clipPath={`url(#${clipId})`}>
+        {/* 홈(fuller): 무게를 줄이려고 판 긴 홈입니다. 높이 층에서는 낮게(어둡게) 칠합니다. */}
         {blade.fuller ? (
           <path
             d={pointsToPath(
@@ -281,6 +333,7 @@ function Blade({
           />
         ) : null}
 
+        {/* 능선(ridge): 칼날 가운데의 솟은 선입니다. 홈이 있으면 그리지 않습니다. */}
         {blade.ridge && !blade.fuller ? (
           <path
             d={pointsToPath(bladeStrip(art, 0.0, 0.985, 0.5, 0.05))}
@@ -289,6 +342,7 @@ function Blade({
           />
         ) : null}
 
+        {/* 하몬: 일본도 날을 따라가는 물결 무늬입니다. */}
         {blade.hamon ? (
           <path
             d={hamonPath(art)}
@@ -300,6 +354,7 @@ function Blade({
           />
         ) : null}
 
+        {/* 재질·설정에 따른 표면 장식들입니다. 장식마다 아래에 작은 컴포넌트로 나눠 두었습니다. */}
         {blade.material === 'crystal' ? <CrystalFacets art={art} layer={layer} /> : null}
         {isLegendaryMetal(blade.material) ? <MetalSurface art={art} metal={blade.material} layer={layer} /> : null}
         {blade.segments ? <Segments art={art} layer={layer} /> : null}
@@ -687,7 +742,6 @@ function Stars({ art, layer }: { art: SwordArt; layer: Layer }) {
   );
 }
 
-/** 룬 문자처럼 보이는 새김 (특정 문자를 쓰지 않은 장식 획) */
 /**
  * 룬 새김: 칼날 가운데 줄을 따라 작은 룬 글자를 새깁니다. 높이 층에서는 얕게 파인 선으로 그려 돋을새김 덩어리처럼
  * 번지지 않게 하고, 글자는 칼날 너비의 45% 높이로 작게, 칼날 밑동부터 6할 남짓까지 고르게 늘어놓습니다.
@@ -943,6 +997,7 @@ function MetalSurface({ art, metal, layer }: { art: SwordArt; metal: LegendaryMe
   }
 }
 
+// 깃(collar): 칼날 밑동과 코등이 사이를 잇는 짧은 쇠 띠입니다.
 function Collar({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; layer: Layer }) {
   const w = art.blade.width + 10;
   const h = layout.collarHeight;
@@ -959,6 +1014,8 @@ function Collar({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
   );
 }
 
+// 코등이(guard): 손을 지키는 부품입니다. 종류(type)마다 모양이 달라 switch로 갈라 그립니다.
+// 모든 종류가 같은 규칙을 따릅니다: 높이 층이면 회색(H.*)으로, 채색 층이면 정한 색(color·accent)으로 칠합니다.
 function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; layer: Layer }) {
   const isHeight = layer === 'height';
   const { guard } = art;
@@ -969,8 +1026,10 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
   const cy = t / 2;
 
   switch (guard.type) {
+    // 코등이 없음
     case 'none':
       return null;
+    // 원판 코등이(일본도의 쓰바처럼 둥근 판)
     case 'disc':
       return (
         <g>
@@ -982,6 +1041,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           <rect x={-layout.gripWidth / 2 - 2} y={t - 1} width={layout.gripWidth + 4} height={4} rx={1} fill={accent} />
         </g>
       );
+    // 판 코등이(두툼한 원판과 깃)
     case 'plate': {
       // 손잡이 쪽 면이 보이도록 비스듬히 그려, 칼날 쪽으로 두툼한 테두리가 드러납니다.
       // 사진처럼 판의 면이 넓게 보이도록 덜 눕혀 그립니다.
@@ -1015,6 +1075,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
         </g>
       );
     }
+    // 십자 가로대(서양 장검)
     case 'cross':
       return (
         <g>
@@ -1024,6 +1085,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           <path d={`M0 ${cy - 14} L14 ${cy} L0 ${cy + 14} L-14 ${cy} Z`} fill={accent} />
         </g>
       );
+    // 끝이 휜 가로대
     case 'quillon': {
       const arm = (dir: 1 | -1) =>
         `M0 ${cy} C${dir * half * 0.35} ${cy + 8} ${dir * half * 0.8} ${cy + 6} ${dir * half * 0.95} ${cy - 22} S${dir * half * 0.72} ${cy - 40} ${dir * half * 0.66} ${cy - 30}`;
@@ -1037,6 +1099,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
         </g>
       );
     }
+    // 중국 검의 날개 모양 코등이
     case 'jian':
       return (
         <g>
@@ -1052,6 +1115,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           />
         </g>
       );
+    // 네모난 덩어리 코등이
     case 'block':
       return (
         <g>
@@ -1059,6 +1123,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           <rect x={-half + 6} y={t * 0.4} width={guard.width - 12} height={3} rx={1.5} fill={accent} />
         </g>
       );
+    // 손등을 감싸는 D자 보호대(아래 swept·cup과 같은 틀을 씁니다)
     case 'dguard':
     case 'swept':
     case 'cup': {
@@ -1086,6 +1151,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
         </g>
       );
     }
+    // 바구니 모양 보호대
     case 'basket': {
       // 바구니 힐트: 손을 감싸는 쇠창살
       const gw = layout.gripWidth / 2 + 22;
@@ -1107,6 +1173,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
         </g>
       );
     }
+    // 카타르의 두 옆 막대와 가로 손잡이
     case 'katar': {
       // 카타르: 손잡이 양옆의 긴 막대와 칼날 쪽 넓은 받침
       const sx = layout.gripWidth / 2;
@@ -1121,6 +1188,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
         </g>
       );
     }
+    // 초승달 모양 코등이
     case 'crescent':
       // 구(호두구)의 초승달 코등이: 양 끝이 칼날 쪽을 향합니다.
       return (
@@ -1129,6 +1197,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           fill={fill}
         />
       );
+    // 고리 코등이
     case 'ring':
       // 총검식: 짧은 십자와 등 쪽 총구 고리
       return (
@@ -1137,6 +1206,7 @@ function Guard({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; laye
           <circle cx={-half - 12} cy={cy} r={13} fill="none" stroke={fill} strokeWidth={5} />
         </g>
       );
+    // 크리스의 비대칭 받침(간자)
     case 'ganja':
       // 크리스의 간자: 날 쪽으로 길게 뻗은 비대칭 받침
       return (
@@ -1186,6 +1256,7 @@ function Ferrule({
   );
 }
 
+// 손잡이(grip): 바탕 통을 그리고, 감개 종류(wrap)에 따라 무늬를 얹습니다. 무늬는 clipPath로 손잡이 안쪽에만 보입니다.
 function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayout; layer: Layer; clipId: string }) {
   const isHeight = layer === 'height';
   const { grip } = art;
@@ -1197,6 +1268,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
 
   let wrap: ReactNode = null;
   switch (grip.wrap) {
+    // 마름모 감개(일본도의 끈 감기)
     case 'diamond': {
       // 손잡이 끈(이토)이 엇갈려 감기며 마름모 창을 만듭니다.
       const step = w * 0.95;
@@ -1223,6 +1295,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       });
       break;
     }
+    // 끈 감개
     case 'cord': {
       const step = 11;
       const count = Math.ceil(length / step) + 2;
@@ -1238,6 +1311,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       });
       break;
     }
+    // 철사 감개
     case 'wire': {
       const step = 4.2;
       const count = Math.ceil(length / step) + 2;
@@ -1261,6 +1335,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       );
       break;
     }
+    // 가죽 감개
     case 'leather': {
       const risers = [0.28, 0.52, 0.76];
       wrap = risers.map((r) => (
@@ -1268,6 +1343,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       ));
       break;
     }
+    // 마디가 있는 손잡이
     case 'ribbed': {
       const ribs = 4;
       wrap = Array.from({ length: ribs }, (_, index) => {
@@ -1276,6 +1352,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       });
       break;
     }
+    // 나선으로 감은 끈
     case 'helix': {
       // 촘촘한 나선 끈(쌍수도): 가는 끈이 빈틈없이 비스듬히 감깁니다.
       const step = 4.6;
@@ -1294,6 +1371,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
       });
       break;
     }
+    // 둘로 갈라 댄 손잡이
     case 'split':
       // 발리송: 둘로 나뉜 손잡이 사이의 틈과 고정 핀
       wrap = (
@@ -1304,6 +1382,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
         </>
       );
       break;
+    // 민무늬 손잡이(카타르 포함)
     case 'plain':
     case 'katar':
       break;
@@ -1332,6 +1411,7 @@ function Grip({ art, layout, layer, clipId }: { art: SwordArt; layout: HiltLayou
   );
 }
 
+// 끝장식(pommel): 손잡이 끝의 추입니다. 종류마다 모양이 달라 switch로 갈라 그립니다.
 function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; layer: Layer }) {
   const isHeight = layer === 'height';
   const { pommel } = art;
@@ -1341,6 +1421,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
   const w = layout.gripWidth;
 
   switch (pommel.type) {
+    // 납작한 끝마개
     case 'cap':
       return (
         <g>
@@ -1355,6 +1436,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           />
         </g>
       );
+    // 바퀴 모양 끝장식(gem은 가운데에 보석)
     case 'wheel':
     case 'gem':
       return (
@@ -1374,6 +1456,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           ) : null}
         </g>
       );
+    // 여러 갈래로 나뉜 끝장식(바이킹 검)
     case 'lobed':
       return (
         <g>
@@ -1383,6 +1466,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           ))}
         </g>
       );
+    // 공 모양 끝장식
     case 'ball':
       return (
         <g>
@@ -1391,6 +1475,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           <circle cx={0} cy={y + 36} r={5} fill={hi} />
         </g>
       );
+    // 고리 끝장식(환두)
     case 'ring':
       return (
         <g>
@@ -1399,8 +1484,10 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           <circle cx={0} cy={y + 34} r={8} fill={hi} />
         </g>
       );
+    // 끝장식 없음
     case 'none':
       return null;
+    // 갈고리처럼 휜 끝
     case 'crook':
       // 지팡이칼의 굽은 손잡이 머리(등 쪽으로 휨)
       return (
@@ -1412,6 +1499,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           strokeLinecap="round"
         />
       );
+    // 새 부리 모양 끝
     case 'beak':
       // 세이버의 새부리 끝장식(날 쪽으로 휨)
       return (
@@ -1420,6 +1508,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           fill={fill}
         />
       );
+    // 뾰족한 끝
     case 'spike':
       return (
         <g>
@@ -1427,6 +1516,7 @@ function Pommel({ art, layout, layer }: { art: SwordArt; layout: HiltLayout; lay
           <path d={`M${-w / 2 + 2} ${y + 6} L${w / 2 - 2} ${y + 6} L0 ${y + 44} Z`} fill={hi} />
         </g>
       );
+    // 중국 검의 끝장식
     case 'jian':
       return (
         <g>

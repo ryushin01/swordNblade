@@ -1,8 +1,12 @@
+// 상품 등록·수정 폼입니다. 칸이 많아 길지만 구조는 단순합니다: 카드(기본 정보·판매·할인·일러스트·이야기·사진·영어)마다 Form.Item이 줄지어 있습니다.
 'use client';
 
+// 본뜰 그림의 기준을 기억하는 state입니다.
 import { useState } from 'react';
+// 저장 뒤 이동하는 데 씁니다.
 import { useRouter } from 'next/navigation';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+// Ant Design의 폼 부품들입니다.
 import {
   Button,
   Card,
@@ -19,6 +23,7 @@ import {
   Typography,
 } from 'antd';
 
+// 분류·국가·형태 이름표, 할인 계산·상태 판정 함수와 타입입니다.
 import {
   CATEGORY_LABEL,
   COUNTRY_NAME,
@@ -35,13 +40,16 @@ import {
   SWORD_KINDS,
   type SwordArt,
 } from '@snb/domain';
+// 미리보기용 도검 부조입니다.
 import { SwordRelief } from '@snb/sword-art';
 
+// 저장 값 타입, 저장 훅, 상품 목록 훅입니다.
 import { type SwordInput, useSaveSword, useSwords } from '@/entities/sword';
 import { ApiRequestError } from '@/shared/api';
 import { SITE } from '@/shared/config';
 import { useNow } from '@/shared/lib';
 
+// 폼 값을 저장하기 좋게 정리하는 함수들입니다.
 import {
   type DiscountFields,
   mergeArt,
@@ -51,12 +59,15 @@ import {
   normalizeStories,
   normalizeTranslation,
 } from '../model/normalize-art';
+// 사진 여러 장을 다루는 폼 칸입니다.
 import { ImagesField } from './images-field';
 
 import type { Color } from 'antd/es/color-picker';
 
+// 출고지 선택지입니다. 국가 이름표의 키에서 뽑습니다.
 const ORIGINS = Object.keys(COUNTRY_NAME) as CountryCode[];
 
+// 그림 부품별 선택지의 한국어 이름입니다. Record<타입, string>이라 부품 종류가 늘면 이름을 빠뜨렸을 때 타입 오류로 알려 줍니다.
 const GUARD_LABEL: Record<SwordArt['guard']['type'], string> = {
   disc: '원판형(코등이)',
   cross: '십자형',
@@ -116,6 +127,7 @@ const POMMEL_LABEL: Record<SwordArt['pommel']['type'], string> = {
   spike: '뾰족한 끝',
 };
 
+// 색 입력이 받는 props입니다. Form.Item이 자식에게 value·onChange·id·aria 속성을 넘겨 주는 약속에 맞춥니다.
 interface ColorInputProps {
   id?: string;
   value?: string;
@@ -131,16 +143,20 @@ interface ColorInputProps {
  * ColorPicker의 기본 트리거는 역할이 없는 div라서 레이블과 ARIA 속성을 받을 수 없습니다.
  * 버튼을 트리거로 써서 Form.Item이 주는 id·aria 속성이 버튼에 붙게 합니다.
  */
+// aria 속성은 `...aria`로 모아 받아 버튼에 붙입니다.
 function ColorInput({ id, value, onChange, clearLabel, ...aria }: ColorInputProps) {
   return (
     <Flex gap={4}>
       <ColorPicker
+        // 색이 없을 때 색상 선택기에 보여 줄 기본 색입니다.
         value={value || '#b48a3c'}
         disabledAlpha
         format="hex"
+        // 고른 색을 '#rrggbb' 글자로 바꿔 폼에 알립니다.
         onChange={(color: Color) => onChange?.(color.toHexString())}
       >
         <Button id={id} aria-invalid={aria['aria-invalid']} aria-describedby={aria['aria-describedby']}>
+          {/* 지금 색을 보여 주는 작은 네모(장식)와 색 값 글자입니다. */}
           <span
             aria-hidden="true"
             style={{
@@ -154,11 +170,13 @@ function ColorInput({ id, value, onChange, clearLabel, ...aria }: ColorInputProp
           {value ? value.toUpperCase() : '없음'}
         </Button>
       </ColorPicker>
+      {/* 없앨 수 있는 색(선택 항목)이고 값이 있으면 '없애기' 버튼을 보여 줍니다. */}
       {clearLabel && value ? <Button onClick={() => onChange?.(undefined)}>{clearLabel}</Button> : null}
     </Flex>
   );
 }
 
+// 색 칸 하나(레이블 + 색 입력)입니다. 여러 번 써서 작은 컴포넌트로 뺐습니다.
 function ColorField({ name, label, optional }: { name: (string | number)[]; label: string; optional?: boolean }) {
   return (
     <Form.Item
@@ -171,6 +189,7 @@ function ColorField({ name, label, optional }: { name: (string | number)[]; labe
   );
 }
 
+// 할인 상태를 설명하는 문구입니다.
 const DISCOUNT_STATUS_LABEL: Record<DiscountStatus, string> = {
   active: '지금 할인 중',
   scheduled: '시작일 전이라 아직 정가로 팝니다',
@@ -179,6 +198,7 @@ const DISCOUNT_STATUS_LABEL: Record<DiscountStatus, string> = {
 
 /** 할인 칸을 채우면 쇼핑몰 판매가와 지금 적용 여부를 미리 보여 줍니다. 영역은 늘 두고 내용만 바꿔 화면 낭독기가 읽게 합니다. */
 function DiscountPreview({ price, discount }: { price?: number; discount?: DiscountFields }) {
+  // 지금 시각, 입력한 할인율, 미리보기를 보여 줄 수 있는지(값이 모두 있고 범위 안인지)입니다.
   const now = useNow();
   const rate = discount?.rate;
   const ready = price != null && rate != null && rate >= MIN_DISCOUNT_RATE && rate <= MAX_DISCOUNT_RATE;
@@ -194,16 +214,21 @@ function DiscountPreview({ price, discount }: { price?: number; discount?: Disco
   );
 }
 
+// 폼 본체입니다. initial이 있으면 수정, 없으면 등록입니다.
 export function ProductForm({ initial }: { initial?: Sword }) {
+  // 이동 도구와 폼 객체입니다.
   const router = useRouter();
   const [form] = Form.useForm<SwordInput>();
   // 폼에 칸이 없는 그림 값을 지킬 기준. 다른 도검의 형태를 본뜨면 그 도검의 그림으로 바꿔, 원래 덧쇠 등이 남지 않게 합니다.
   const [artBase, setArtBase] = useState(initial?.art);
+  // 상품 목록(형태 본뜨기의 선택지)과 저장 요청입니다. 저장에 성공하면 그 상품의 수정 화면으로 갑니다.
   const swords = useSwords();
   const save = useSaveSword((sword) => router.push(`/products/${sword.id}`));
   // preserve: 화면에 칸이 없는 값(칼끝 모양, 코등이 너비 등)까지 포함해 미리보기에 씁니다.
+  // Form.useWatch: 폼 값이 바뀔 때마다 다시 그려, 아래 미리보기가 따라오게 합니다.
   const watched = Form.useWatch([], { form, preserve: true }) as SwordInput | undefined;
 
+  // 등록 화면에서는 첫 상품의 그림을 틀로 삼아 처음 값을 채웁니다.
   const template = initial ?? swords.data?.[0];
   const initialValues: Partial<SwordInput> | undefined = initial
     ? {
@@ -230,11 +255,14 @@ export function ProductForm({ initial }: { initial?: Sword }) {
         }
       : undefined;
 
+  // 미리보기에 쓸 그림입니다. 폼 값을 저장할 때와 같은 방식으로 정리해 실제 결과와 같게 보여 줍니다.
   const previewArt: SwordArt | undefined = watched?.art?.blade
     ? normalizeArt(watched.art, watched.specs?.bladeLength)
     : initialValues?.art;
+  // 폼멜 종류입니다. 보석형일 때만 보석 색 칸을 보여 주는 데 씁니다.
   const pommelType = watched?.art?.pommel?.type;
 
+  // 처음 값이 준비되지 않았으면(상품 목록을 받는 중) 뼈대를 보여 줍니다.
   if (!initialValues) return <Card loading />;
 
   return (
@@ -242,11 +270,14 @@ export function ProductForm({ initial }: { initial?: Sword }) {
       form={form}
       layout="vertical"
       initialValues={initialValues}
+      // 저장 중에는 폼 전체를 잠급니다.
       disabled={save.isPending}
+      // 검사에 걸리면 첫 번째 틀린 칸으로 스크롤하고 초점을 옮깁니다.
       scrollToFirstError={{ focus: true }}
       onFinish={(values) => {
         // 저장할 데이터를 mutate에 그대로 넘깁니다. 칼날 길이는 제원과 그림을 맞춥니다.
         const data: SwordInput = {
+          // 수정이면 원래 값 위에 폼 값을 덮어, 폼에 칸이 없는 값이 사라지지 않게 합니다.
           ...initial,
           ...values,
           id: initial?.id,
@@ -276,6 +307,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>기본 정보</h2>} style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col xs={24} md={8}>
+                {/* Form.Item: name으로 값을 연결하고, label로 레이블을, rules로 검사 규칙을 붙입니다. 아래 칸들도 같은 모양입니다. */}
                 <Form.Item name="name" label="이름" rules={[{ required: true, message: '이름을 입력해 주세요.' }]}>
                   <Input autoComplete="off" />
                 </Form.Item>
@@ -295,6 +327,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                   label="영문 이름"
                   rules={[{ required: true, message: '영문 이름을 입력해 주세요.' }]}
                 >
+                  {/* 영문 이름 칸은 영어로 읽히도록 lang을 붙입니다. */}
                   <Input autoComplete="off" lang="en" />
                 </Form.Item>
               </Col>
@@ -305,6 +338,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                   extra="쇼핑몰 주소 /swords/ 뒤에 붙습니다. 영문 소문자, 숫자, 하이픈만 씁니다."
                   rules={[
                     { required: true, message: '주소를 입력해 주세요.' },
+                    // 정규식으로 허용하는 글자를 제한합니다.
                     { pattern: /^[a-z0-9-]+$/, message: '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.' },
                   ]}
                 >
@@ -357,6 +391,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Row>
           </Card>
 
+          {/* 판매·제원 카드입니다: 가격, 재고, 길이, 무게, 재질, 날 형태. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>판매·제원</h2>} style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col xs={12} md={6}>
@@ -428,6 +463,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Row>
           </Card>
 
+          {/* 할인 카드입니다: 할인율과 시작일·종료일(선택). 아래에 판매가 미리보기가 나옵니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>할인</h2>} style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col xs={24} md={6}>
@@ -435,6 +471,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                   name={['discount', 'rate']}
                   label="할인율(%)"
                   extra="비우면 할인하지 않습니다."
+                  // dependencies: 다른 칸이 바뀌면 이 칸의 검사도 다시 돌립니다.
                   dependencies={[
                     ['discount', 'startsAt'],
                     ['discount', 'endsAt'],
@@ -446,6 +483,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                       max: MAX_DISCOUNT_RATE,
                       message: `할인율은 ${MIN_DISCOUNT_RATE}~${MAX_DISCOUNT_RATE} 사이의 정수로 입력해 주세요.`,
                     },
+                    // 폼의 다른 값을 읽어 검사하는 "함수형 규칙"입니다.
                     ({ getFieldValue }) => ({
                       validator: (_, rate?: number | null) =>
                         rate == null &&
@@ -472,6 +510,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                   name={['discount', 'startsAt']}
                   label="시작일"
                   extra="이날 0시(한국 시간)부터 할인합니다. 비우면 바로 시작합니다."
+                  // 비운 날짜는 undefined로 바꿔 저장합니다.
                   normalize={(value?: string) => value || undefined}
                 >
                   <Input type="date" />
@@ -502,12 +541,14 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             <DiscountPreview price={watched?.price} discount={watched?.discount as DiscountFields | undefined} />
           </Card>
 
+          {/* 일러스트 카드입니다: 다른 도검의 형태를 본뜨거나, 부품(코등이·손잡이·폼멜·칼끝)과 색을 고릅니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>일러스트</h2>}>
             <Form.Item label="형태 본뜨기" extra="다른 상품의 모양과 색을 그대로 가져온 뒤 고칠 수 있습니다.">
               <Select
                 placeholder="상품을 고르세요"
                 aria-label="형태를 가져올 상품"
                 options={(swords.data ?? []).map((sword) => ({ value: sword.id, label: sword.name }))}
+                // 도검을 고르면 그 도검의 그림 값으로 폼을 채우고, 폼에 칸이 없는 값의 기준(artBase)도 바꿉니다.
                 onChange={(id: string) => {
                   const source = swords.data?.find((sword) => sword.id === id);
                   if (source) {
@@ -545,6 +586,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
               </Col>
               <Col xs={12} md={6}>
                 <Form.Item name={['art', 'guard', 'type']} label="코등이" rules={[{ required: true }]}>
+                  {/* 선택지는 이름표 객체에서 만들어 냅니다. */}
                   <Select options={Object.entries(GUARD_LABEL).map(([value, label]) => ({ value, label }))} />
                 </Form.Item>
               </Col>
@@ -601,6 +643,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Flex>
           </Card>
 
+          {/* 이야기 카드입니다. 줄 수가 변하므로 Form.List로 다룹니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>전해지는 이야기</h2>} style={{ marginTop: 16 }}>
             <Form.List name="stories">
               {(fields, { add, remove }) => (
@@ -650,6 +693,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Form.List>
           </Card>
 
+          {/* 사진 카드입니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>사진</h2>} style={{ marginTop: 16 }}>
             <ImagesField />
           </Card>
@@ -684,6 +728,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
             </Row>
+            {/* 영어 이야기 목록입니다(영어 번역 카드 안). */}
             <Form.List name={['translations', 'en', 'stories']}>
               {(fields, { add, remove }) => (
                 <Flex vertical gap={12}>
@@ -725,6 +770,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             title={<h2 style={{ margin: 0, fontSize: 16 }}>미리보기</h2>}
             style={{ position: 'sticky', top: 16, background: '#dddcd7' }}
           >
+            {/* 오른쪽의 미리보기입니다. 폼 값이 바뀔 때마다 그림이 바로 바뀝니다. */}
             {previewArt ? (
               <SwordRelief
                 art={previewArt}
@@ -741,9 +787,11 @@ export function ProductForm({ initial }: { initial?: Sword }) {
       </Row>
 
       <Flex gap={8} style={{ marginTop: 16 }}>
+        {/* 저장 버튼입니다. htmlType="submit"이라 누르면 폼의 onFinish가 실행됩니다. */}
         <Button type="primary" htmlType="submit" loading={save.isPending}>
           {initial ? '변경 저장' : '상품 등록'}
         </Button>
+        {/* 목록으로 돌아가는 링크입니다(href를 주면 a 요소로 그려짐). */}
         <Button href={`${SITE.basePath}/products`}>목록으로</Button>
       </Flex>
     </Form>

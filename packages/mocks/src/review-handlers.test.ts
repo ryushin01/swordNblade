@@ -1,3 +1,5 @@
+// 후기 Mock API(구매한 회원만, 한 번만, 이름 가리기)를 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { createMockServer } from './node';
@@ -5,11 +7,15 @@ import { maskName } from './review-handlers';
 
 import type { AuthResponse } from './auth-handlers';
 
+// 메모리 DB를 쓰는 Mock 서버입니다. db로 테스트 상황을 직접 만들 수 있습니다.
 const { server, db } = createMockServer();
 const BASE = 'http://localhost';
 
+// 모든 테스트 전에 Mock 서버를 켭니다. 핸들러가 없는 요청이 나가면 오류로 알려 빠뜨린 주소를 바로 찾습니다.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+// 테스트마다 DB를 시드 상태로 되돌려 서로 영향을 주지 않게 합니다.
 afterEach(() => db.reset());
+// 다 끝나면 서버를 끕니다.
 afterAll(() => server.close());
 
 const signup = async (email: string) =>

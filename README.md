@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.8-112b46)
+![version](https://img.shields.io/badge/version-1.17.9-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -31,7 +31,7 @@
 
 | 장바구니 관세 계산 | 주문서 오류 안내 |
 |---|---|
-| ![국내 출고와 영국 출고를 나누어 관세·부가세를 계산한 장바구니](docs/images/shop-cart.jpg) | ![빈 칸으로 제출했을 때 위에 뜨는 오류 요약과 칸마다 붙은 안내](docs/images/shop-checkout-errors.jpg) |
+| ![국내 출고(쌍수도)와 독일 출고(롱소드)를 나누어 관세·부가세를 계산한 장바구니](docs/images/shop-cart.jpg) | ![빈 칸으로 제출했을 때 위에 뜨는 오류 요약과 칸마다 붙은 안내](docs/images/shop-checkout-errors.jpg) |
 
 | 도검 비교 | 찜 목록 |
 |---|---|
@@ -92,8 +92,8 @@
 |---|---|
 | 구성 | pnpm 워크스페이스, Turborepo, Feature-Sliced Design v2.1 (Steiger로 검사) |
 | 프레임워크 | Next.js 16 (App Router, multi-zones), React 19, TypeScript 6 |
-| 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, SSGOI(화면 전환), Spectral(영문), Pirata One(영어 화면 큰 제목), KoPub바탕(한글), 나눔손글씨 붓(칼 이름에 쓰인 352자만) |
-| 어드민 UI | Ant Design 6, @ant-design/icons |
+| 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, SSGOI(화면 전환), 자체 WebGL 3D 인트로, Spectral SC(영문·숫자), 한글은 운영체제 산세리프 |
+| 어드민 UI | Ant Design 6, @ant-design/icons, Lexend Deca(영문·숫자), 펴진고딕(한글) |
 | 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
@@ -146,10 +146,10 @@ docs/          문서와 스크린샷
 | 문서 | 내용 |
 |---|---|
 | [개발 가이드](docs/development.md) | 구조, FSD 규칙, Mock API, 서버 렌더링, 성능, 테스트, 접근성 점검 |
-| [디자인](docs/design.md) | 참고 사이트, 석고 팔레트, 부조 일러스트 원리 |
+| [디자인](docs/design.md) | 참고 사이트, 글꼴, 팔레트와 대비, 부조 일러스트 원리, 언어·모바일 화면 |
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Pages 정적 배포(되돌리는 방법 포함), 배포 후 검사, Dependabot |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문, 회원 로그인과 내 주문 |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | Mock API 시작(서비스 워커·페이지 안 모드), 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문(금액 변경·품절), 주문 확인과 비회원 조회, 회원 로그인과 내 주문 |
 | [아키텍처](docs/ARCHITECTURE.md) | 구성, FSD 구조, 데이터 흐름, multi-zones |
 | [운영 매뉴얼](docs/RUNBOOK.md) | 배포 확인, 롤백, 자주 겪는 문제 |
 | [기술 결정 기록](docs/adr/001-monorepo-mock-api.md) | 모노레포와 브라우저 Mock API |
@@ -162,15 +162,15 @@ docs/          문서와 스크린샷
 
 | 글꼴 | 쓰는 곳 | 굵기 |
 |---|---|---|
-| Spectral | 영문·숫자 (제목·본문) | 400·500·600 |
-| Pirata One | 영어 화면의 큰 제목(h1·h2), 그 제목을 그릴 때 받음 | 400 |
-| KoPub바탕 (SIL OFL판, 줄인 파일 이름 SnbBatang) | 한글 (제목·본문) | 400 (굵은 글씨는 브라우저가 두껍게 그림) |
-| 나눔손글씨 붓 | 칼 이름의 한글 | 400 |
+| Spectral | 보관(Storybook 미리보기, 예전 영문·숫자) | 400·500·600 |
+| Pirata One | 보관(화면에서는 쓰지 않음, 예전 영어 화면의 큰 제목) | 400 |
+| KoPub바탕 (SIL OFL판, 줄인 파일 이름 SnbBatang) | 보관(Storybook 미리보기, 예전 한글 제목·본문) | 400 |
+| 나눔손글씨 붓 | 보관(화면에서는 쓰지 않음, 예전 칼 이름의 한글) | 400 |
 | Spectral SC | 쇼핑몰 영문·숫자 | 400·500·700 |
 | Lexend Deca | 어드민 영문·숫자 | 가변 100~900 |
 | 펴진고딕 | 어드민 한글(KS X 1001 서브셋) | 400·700 |
 
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. 쇼핑몰 Spectral SC와 어드민 Lexend Deca도 같은 Fontsource 판 라틴 글자 묶음(`apps/admin/src/_app/fonts`)이고, 한글은 기기 글꼴로 그립니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 씁니다. 화면에 쓰는 글자만 담은 파일(약 118 KB)을 첫 화면과 함께 받고, 도검 설명·이야기에만 쓰인 글자는 상세 글자 파일(약 55 KB)로 나눠 도검 상세에서만 받으며, 나머지 글자는 글자 묶음별 조각으로 나눠 페이지를 다 받은 뒤 필요한 조각만 받습니다(`pnpm --filter @snb/shop fonts`). OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
+저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. 쇼핑몰 Spectral SC와 어드민 Lexend Deca도 같은 Fontsource 판 라틴 글자 묶음(`apps/admin/src/_app/fonts`)이고, 한글은 기기 글꼴로 그립니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 화면 글자 파일·상세 글자 파일·나머지 조각으로 줄여 둔 것이고(`pnpm --filter @snb/shop fonts`), 지금은 Storybook 미리보기에서만 받습니다. OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
 
 ## 출처
 

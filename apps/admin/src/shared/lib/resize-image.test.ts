@@ -1,5 +1,7 @@
+// 사진 줄이기 테스트입니다.
 import { fitWithin, resizeImage } from './resize-image';
 
+// 크기 계산(순수 함수)입니다.
 describe('fitWithin', () => {
   it('긴 변을 max에 맞추고 비율을 지킨다', () => {
     expect(fitWithin(4000, 3000, 1600)).toEqual({ width: 1600, height: 1200 });
@@ -29,6 +31,7 @@ function fakeCanvas(context: unknown, blob: Blob | null) {
   };
 }
 
+// 실제 줄이기입니다. jsdom에는 캔버스 그리기가 없어 가짜로 바꿔 "어떻게 불렸는지"를 봅니다.
 describe('resizeImage', () => {
   const file = new File(['raw'], 'photo.png', { type: 'image/png' });
   let restore = () => {};

@@ -1,3 +1,4 @@
+// FSD 구조 검사(Steiger) 설정입니다.
 import fsd from '@feature-sliced/steiger-plugin';
 import { defineConfig } from 'steiger';
 

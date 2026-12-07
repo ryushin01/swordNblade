@@ -1,3 +1,4 @@
+// Ant Design 테마 설정의 타입입니다.
 import type { ThemeConfig } from 'antd';
 
 /*
@@ -5,6 +6,7 @@ import type { ThemeConfig } from 'antd';
  * --ink #17181a, --ink-2 #3c3b37, --ink-3 #5c5b56, --ink-4 #6f6e68, --ink-5 #85847e, --rule #17181a29,
  * 카드·칩 바탕 rgba(23, 24, 26, 0.06)(--wash), 마우스를 올린 칩 rgba(23, 24, 26, 0.1).
  */
+// 테마에 쓰는 색 상수입니다. 숫자가 클수록 옅은 글자색(INK_2~5), RULE은 선, WASH는 옅은 바탕입니다.
 const INK = '#17181a';
 const INK_2 = '#3c3b37';
 const INK_3 = '#5c5b56';
@@ -20,6 +22,7 @@ const WASH_ACTIVE = 'rgba(23, 24, 26, 0.13)';
  * 앱(_app/query-client)과 Storybook이 같은 값을 써서 스토리의 접근성 검사가 실제 화면과 같게 됩니다.
  */
 export const ADMIN_THEME: ThemeConfig = {
+  // token: 모든 컴포넌트에 적용되는 기본값(색·모서리·크기)입니다.
   token: {
     // 영문·숫자는 Lexend Deca(저장소 파일, _app/layout의 next/font/local, --font-lexend)이고 한글은 펴진고딕(--font-pyeojin, KS X 1001 서브셋)입니다.
     fontFamily:
@@ -52,8 +55,10 @@ export const ADMIN_THEME: ThemeConfig = {
     controlOutlineWidth: 2,
     boxShadowSecondary: '0 0 0 1px rgba(23, 24, 26, 0.06), 0 2px 10px rgba(23, 24, 26, 0.06)',
   },
+  // components: 특정 컴포넌트에만 적용하는 값입니다.
   components: {
     Button: {
+      // 반지름을 아주 크게(999) 주면 알약 모양 버튼이 됩니다.
       borderRadius: 999,
       borderRadiusLG: 999,
       borderRadiusSM: 999,

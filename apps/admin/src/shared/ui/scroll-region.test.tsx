@@ -1,3 +1,4 @@
+// 가로 스크롤 영역 테스트입니다. 이름이 붙은 영역(region)이고 키보드 초점을 받는지 확인합니다.
 import { render, screen } from '@testing-library/react';
 
 import { ScrollRegion } from './scroll-region';

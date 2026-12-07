@@ -1,3 +1,4 @@
+// 분 단위 '지금' 훅 테스트입니다. 가짜 타이머로 시간을 넘겨 분이 바뀌면 다시 그리는지 봅니다.
 import { act, renderHook } from '@testing-library/react';
 
 import { useNow } from './use-now';

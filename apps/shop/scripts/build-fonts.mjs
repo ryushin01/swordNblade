@@ -17,6 +17,7 @@
  * 조각 파일은 글자가 바뀌어도 그대로라 없는 것만 만듭니다. 원본 글꼴을 바꿨으면 `--all`로 모두 다시 만듭니다.
  * 설정의 글꼴에 `license`(라이선스 원문 경로)가 있으면 만든 파일 옆에 원문을 함께 둡니다(`--check`는 빠졌는지 확인).
  */
+// 글꼴 형식을 바꾸는 도구(woff2 ↔ sfnt), 글꼴 안의 글자 목록을 읽는 도구(harfbuzz), 글꼴에서 필요한 글자만 남기는 도구(subset-font)와 Node의 파일·경로 함수입니다.
 import fontverter from 'fontverter';
 import { Blob, Face } from 'harfbuzzjs';
 import { execFileSync } from 'node:child_process';
@@ -30,6 +31,7 @@ import subsetFont from 'subset-font';
 const ts = await import('typescript').then((m) => m.default ?? m).catch(() => null);
 const AST = typeof ts?.createSourceFile === 'function';
 
+// 앱 폴더(apps/shop)의 경로와, 그 아래 파일을 글자로 읽는 도우미입니다.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 // --config <경로>로 설정 파일을 고를 수 있음(앱이 여럿인 저장소). 경로는 저장소 루트 기준
@@ -37,6 +39,7 @@ const configArg = process.argv.indexOf('--config');
 const configPath = configArg > -1 ? process.argv[configArg + 1] : 'scripts/fonts/config.json';
 const config = JSON.parse(await read(configPath));
 const SLICES = JSON.parse(await read('scripts/fonts/ko-slices.json'));
+// --check: 파일을 만들지 않고 "지금 글꼴 파일에 화면 글자가 모두 들어 있는지"만 확인합니다. --all: 나머지 글자 조각까지 다시 만듭니다.
 const CHECK = process.argv.includes('--check');
 const ALL = process.argv.includes('--all');
 const OUT = path.join(ROOT, config.outDir);
@@ -78,6 +81,7 @@ function toRange(set) {
 /** 원문에 적힌 이스케이프(JS의 \uAC00·\u{1F370}, HTML의 &#xAC00;·&#44032;)를 글자로 풂 */
 function unescapeAll(text) {
   // 글자 범위를 벗어난 값은 이스케이프가 아닌 것으로 보고 그대로 둠
+  // 유효한 유니코드 범위면 글자로 바꾸고, 아니면 원문을 그대로 둡니다.
   const from = (code, raw) => (code <= 0x10ffff ? String.fromCodePoint(code) : raw);
   return text
     .replace(/\\u\{([0-9a-fA-F]+)\}/g, (raw, hex) => from(parseInt(hex, 16), raw))
@@ -86,6 +90,7 @@ function unescapeAll(text) {
     .replace(/&#(\d+);/g, (raw, dec) => from(Number(dec), raw));
 }
 
+// 폴더 아래의 모든 파일 경로를 하나씩 내놓는 비동기 제너레이터입니다. `function*`과 `yield`는 "값을 하나씩 흘려보내는 함수"를 만듭니다.
 async function* walk(dir) {
   if (!(await stat(dir)).isDirectory()) {
     yield dir;
@@ -108,6 +113,7 @@ async function screenText() {
   const detailParts = [];
   for (const dir of config.scan) {
     for await (const file of walk(path.join(ROOT, dir))) {
+      // 테스트·스토리 파일의 글자는 화면에 나오지 않으므로 세지 않습니다.
       if (/\.(test|spec|stories)\.[jt]sx?$/.test(file)) continue;
       if (/\.[cm]?[jt]sx?$/.test(file)) {
         const text = await readFile(file, 'utf8');
@@ -118,6 +124,7 @@ async function screenText() {
         const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
         const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, kind);
         const detailFile = inDetailScan(file);
+        // 구문 트리를 따라 내려가며 문자열·템플릿 조각·JSX 글자만 모읍니다. 주석은 트리에 없으므로 세지 않습니다.
         const visit = (node, detail) => {
           if (
             ts.isStringLiteralLike(node) ||
@@ -135,6 +142,7 @@ async function screenText() {
       } else if (file.endsWith('.json')) {
         // 이스케이프된 글자(\ud7a3 등)도 풀어서 세도록 문자열 값을 모음
         const text = await readFile(file, 'utf8');
+        // JSON(번역 파일 등)은 값 가운데 문자열만 모읍니다. 키 이름은 화면에 나오지 않습니다.
         const collect = (value) => {
           if (typeof value === 'string') parts.push(value);
           else if (value && typeof value === 'object') for (const item of Object.values(value)) collect(item);
@@ -153,6 +161,7 @@ async function screenText() {
 }
 
 /** 글자 묶음의 코드 포인트. 영문·숫자(ASCII)는 영문 글꼴이 맡으므로 뺍니다. */
+// 글자마다 코드 포인트(유니코드 번호)를 구해 집합에 넣습니다. 0x7e 이하는 영문·숫자·기호(ASCII)라 뺍니다.
 function codePoints(parts) {
   const set = new Set();
   for (const ch of unescapeAll(parts.join(''))) {
@@ -162,12 +171,14 @@ function codePoints(parts) {
   return set;
 }
 
+// 글꼴 파일이 담고 있는 글자(코드 포인트)의 집합입니다. 글꼴에 없는 글자를 넣으라고 할 수는 없으므로 확인에 씁니다.
 function cmapOf(sfnt) {
   const face = new Face(new Blob(sfnt), 0);
   const set = new Set(face.collectUnicodes());
   return set;
 }
 
+// @font-face 규칙 한 줄을 만듭니다. unicode-range가 있으면 브라우저는 그 범위의 글자가 화면에 있을 때만 파일을 받습니다.
 const fontFace = (family, weight, url, range) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;` +
   `src:url('${url}') format('woff2');unicode-range:${range}}`;
@@ -175,10 +186,12 @@ const fontFace = (family, weight, url, range) =>
 const { screen, detail: detailText } = await screenText();
 // 다른 화면에도 쓰이는 글자는 화면 글자 파일에 두고, 상세 화면의 긴 글에만 쓰인 글자만 상세 글자 파일로
 const detailOnly = new Set([...detailText].filter((cp) => !screen.has(cp)));
+// --check에서 빠진 글자·파일을 모으는 목록과, 확인한 글자 수입니다.
 const missing = [];
 let checked = 0;
 let checkedDetail = 0;
 
+// 설정에 적힌 글꼴마다(굵기마다) 화면 글자 파일·상세 글자 파일·나머지 조각을 만듭니다.
 for (const font of config.fonts) {
   const { family, slug } = font;
   const dir = path.join(OUT, slug);
@@ -194,6 +207,7 @@ for (const font of config.fonts) {
   for (const [weight, src] of Object.entries(font.weights)) {
     const original = await readFile(path.join(ROOT, src));
     const cmap = cmapOf(await fontverter.convert(original, 'sfnt'));
+    // 화면 글자·상세 글자 가운데 이 글꼴이 실제로 가진 글자만 남깁니다.
     const ui = new Set([...screen].filter((cp) => cmap.has(cp)));
     const detail = new Set([...detailOnly].filter((cp) => cmap.has(cp)));
 
@@ -222,6 +236,7 @@ for (const font of config.fonts) {
     }
 
     const uiName = `${slug}-${weight}-ui.woff2`;
+    // 원본 글꼴에서 화면 글자만 남긴 woff2 파일을 만들고, 그 파일을 가리키는 @font-face 규칙을 모읍니다.
     const uiFont = await subsetFont(original, String.fromCodePoint(...ui), {
       targetFormat: 'woff2',
     });

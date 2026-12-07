@@ -6,14 +6,15 @@
 
 | 작업 | 내용 | 기다리는 작업 |
 | --- | --- | --- |
-| 바뀐 파일 분류 | 바뀐 파일이 모두 Markdown(`*.md`)인지 확인 | - |
-| Lint · Format · Typecheck · Test | `pnpm lint`(ESLint + Steiger FSD 규칙), `pnpm format:check`, `pnpm typecheck`, `pnpm test:coverage` | - |
+| 바뀐 파일 분류 | 바뀐 파일이 모두 Markdown(`*.md`)인지, Turborepo `--affected`로 쇼핑몰·어드민이 영향받는지 확인 | - |
+| Lint · Format · Typecheck · Test | `pnpm check quality`: `pnpm lint`(ESLint + Steiger FSD 규칙), `pnpm format:check`, `pnpm typecheck`, `pnpm test:coverage`, 커버리지 표 | 분류 |
 | Storybook | Chromium 설치 후 `pnpm test:storybook`(모든 스토리 렌더링 + axe) | 분류 |
 | Build · Size | `pnpm build`(두 앱, Storybook 포함), 쇼핑몰 `size`. 빌드 결과물(`.next`, `public/storybook`)을 `build.tar` 하나로 올림 | 분류 |
-| E2E (쇼핑몰) · E2E (어드민) | 빌드 결과물을 받아 각 앱 E2E(프로덕션 빌드, 데스크톱·모바일, axe, 두 앱 데이터 공유) | 빌드 |
+| E2E (쇼핑몰 1/3~3/3) · E2E (어드민) | 빌드 결과물을 받아 각 앱 E2E(프로덕션 빌드, 데스크톱·모바일, axe, 두 앱 데이터 공유). 쇼핑몰은 3조각으로 나눠 동시에 돌림 | 빌드 |
+| 시각 회귀 | 빌드 결과물을 받아 Playwright Docker 이미지 안에서 기준 이미지와 비교. 손으로 돌릴 때 `update-snapshots`를 켜면 기준 이미지를 결과물로 올림 | 빌드 |
 | Lighthouse | 빌드 결과물을 받아 쇼핑몰 `lhci` | 빌드 |
 
-문서·기록만 바뀐 변경(바뀐 파일이 모두 Markdown)은 Storybook·E2E·Lighthouse를 건너뜁니다. 코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사를 돕니다. `main`에는 필수 상태 검사를 걸지 않았으므로 작업 이름을 바꿔도 막히는 조건은 없습니다.
+작업마다 `pnpm check <단계>`(`scripts/check.mjs`)를 부르므로 로컬에서도 같은 명령으로 같은 검사를 돌립니다(`docs/development.md`의 'CI와 `pnpm check`'). 문서·기록만 바뀐 변경(바뀐 파일이 모두 Markdown)은 Storybook·E2E·시각 회귀·Lighthouse를 건너뜁니다. 코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사를 돕니다. `main`에는 브랜치 보호의 필수 상태 검사로 `Lint · Format · Typecheck · Test`가 걸려 있고 관리자에게도 적용됩니다(2026-12-07 `gh api repos/ryushin01/swordNblade/branches/main/protection`으로 확인). 이 작업은 문서만 바뀐 PR에서도 돌므로 문서 PR이 막히지 않습니다. 작업 이름을 바꾸면 보호 규칙의 검사 이름도 함께 바꿔야 병합이 막히지 않습니다.
 
 CI는 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해, 쇼핑몰의 `/admin`이 로컬 어드민 서버로 넘어가게 합니다.
 
@@ -56,7 +57,7 @@ pnpm deploy:cf   # = pnpm build:static && pnpm deploy:cf:shop && pnpm deploy:cf:
 
 ## 배포 후 검사 (`.github/workflows/live-check.yml`)
 
-배포는 이 Mac에서 하므로 `main` 푸시로는 돌지 않고, 배포한 뒤 Actions에서 **Run workflow**를 눌러 실제 사이트에 같은 E2E를 돌립니다.
+배포(`deploy.yml`)가 끝나기를 기다리지 않으므로 `main` 푸시로는 돌지 않습니다. 배포가 끝난 뒤(`gh run list -w deploy.yml`로 확인) Actions에서 **Run workflow**를 눌러 실제 사이트에 같은 E2E를 돌립니다.
 
 1. 두 앱의 `/version.txt`(빌드한 커밋, `GIT_COMMIT_SHA`)가 실행한 커밋과 같은지 확인합니다.
 2. `E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev`로 쇼핑몰·어드민 E2E를 실행합니다.

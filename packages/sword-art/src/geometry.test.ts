@@ -1,3 +1,5 @@
+// 도검 그림의 좌표 계산(칼날 외곽선, 구도별 화면 영역 등)을 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { describe, expect, it } from 'vitest';
 
 import { SEED_SWORDS } from '@snb/mocks';

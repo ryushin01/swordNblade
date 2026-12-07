@@ -1,8 +1,10 @@
+// 이 파일은 로직이 거의 없는 "자료" 파일입니다. 도검 한 점이 객체 하나이고, 칸의 뜻은 catalog/build.ts의 CatalogEntry(시드 16점은 @snb/domain의 Sword)에 적혀 있습니다.
 import { fiction, STEEL_BLUNT, STEEL_BLUNT_EN } from './fiction-kit';
 import { GOLD, GOLD_LIGHT, IRON, RUBY, SAPPHIRE, SILVER } from './legend-kit';
 
 import type { CatalogEntry } from './build';
 
+// 여러 검이 함께 쓰는 글(작품 이름·재료)을 한 번만 적어 둡니다. as const는 [한국어, 영어] 순서를 고정합니다.
 const WORK_FSN = ['Fate/stay night · 2004', 'Fate/stay night · 2004'] as const;
 const WORK_APOCRYPHA = ['Fate/Apocrypha · 2012', 'Fate/Apocrypha · 2012'] as const;
 const WORK_FGO = ['Fate/Grand Order · 2015', 'Fate/Grand Order · 2015'] as const;

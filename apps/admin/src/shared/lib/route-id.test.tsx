@@ -1,13 +1,16 @@
+// 주소에서 번호를 읽는 훅 테스트입니다. renderToString으로 서버 렌더 결과도 확인합니다.
 import { renderToString } from 'react-dom/server';
 import { render, screen } from '@testing-library/react';
 
 import { useRouteId } from './route-id';
 import { ROUTE_ID_PLACEHOLDER } from './route-id-placeholder';
 
+// 훅의 값을 글자로 보여 주는 작은 컴포넌트입니다.
 function Probe({ id }: { id: string }) {
   return <p>{`[${useRouteId(id)}]`}</p>;
 }
 
+// 테스트마다 주소를 되돌립니다.
 afterEach(() => {
   window.history.pushState({}, '', '/');
 });

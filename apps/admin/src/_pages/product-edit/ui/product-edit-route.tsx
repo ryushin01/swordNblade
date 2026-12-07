@@ -1,5 +1,7 @@
+// 정적 배포의 자리표시 글자입니다.
 import { ROUTE_ID_PLACEHOLDER } from '@/shared/lib';
 
+// 상품 수정 화면의 본체입니다.
 import { ProductEditView } from './product-edit-page';
 
 /**
@@ -10,7 +12,11 @@ export function generateProductEditStaticParams() {
   return [{ id: ROUTE_ID_PLACEHOLDER }];
 }
 
+/**
+ * 상품 수정 화면의 서버 쪽 껍데기입니다. 주소의 id를 꺼내 클라이언트 컴포넌트에 넘깁니다.
+ */
 export async function ProductEditPage({ params }: { params: Promise<{ id: string }> }) {
+  // params는 Promise로 옵니다(Next.js 15+).
   const { id } = await params;
   return <ProductEditView id={decodeURIComponent(id)} />;
 }

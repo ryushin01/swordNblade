@@ -1,3 +1,5 @@
+// IndexedDB를 쓸 수 없을 때 사진 저장소와 사진 올리기가 실패를 제대로 알리는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

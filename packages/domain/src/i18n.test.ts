@@ -1,3 +1,4 @@
+// 번역·표시 형식 테스트입니다.
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CUSTOMS_CONFIG } from './constants';
@@ -6,6 +7,7 @@ import { countryName, localizeSword, permitNote } from './i18n';
 
 import type { Sword } from './types';
 
+// 테스트에 쓸 가짜 도검입니다.
 const base: Sword = {
   id: 'x',
   slug: 'x',

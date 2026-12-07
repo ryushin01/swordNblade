@@ -1,3 +1,4 @@
+// 어드민 테스트(Vitest) 설정입니다. 단위·컴포넌트 테스트(unit)와 스토리 테스트(storybook) 두 묶음이 있습니다.
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';

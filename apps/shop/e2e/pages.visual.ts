@@ -1,5 +1,7 @@
+// 시각 회귀 테스트: 화면을 찍어 저장해 둔 기준 이미지와 픽셀 단위로 비교합니다. 의도하지 않은 디자인 변화를 잡아냅니다.
 import { expect, type Page, test } from '@playwright/test';
 
+// 공통 도우미입니다.
 import { resetStorageEachTest, waitForPageTransition } from './support';
 
 /*
@@ -9,21 +11,26 @@ import { resetStorageEachTest, waitForPageTransition } from './support';
  * 할인 기간처럼 오늘 날짜에 따라 바뀌는 표시는 브라우저 시계를 고정합니다.
  */
 
+// 테스트마다 저장소를 비우고 시작합니다.
 resetStorageEachTest();
 
+// 화면에 보이는 날짜·할인 기간이 실행할 때마다 달라지지 않게 시계를 고정할 시각입니다.
 export const FIXED_NOW = new Date('2026-11-27T12:00:00+09:00');
 
+// 테스트마다 브라우저의 시계를 고정합니다.
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(FIXED_NOW);
 });
 
 /** 화면 전환이 끝나고, 제목과 글꼴이 다 그려진 뒤에 찍습니다. */
+// 글꼴 로딩과 화면 전환이 끝나 화면이 "가라앉을" 때까지 기다립니다.
 async function settle(page: Page) {
   await waitForPageTransition(page);
   await expect(page).toHaveTitle(/\S/);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
+// 찍을 화면 목록입니다: 이름(파일 이름), 주소, 기다릴 제목.
 const SCREENS: { name: string; path: string; heading: string }[] = [
   { name: 'home-ko', path: '/', heading: '검의 회랑' },
   { name: 'home-metal-ko', path: '/?category=metal', heading: '전설 금속' },
@@ -39,6 +46,7 @@ const SCREENS: { name: string; path: string; heading: string }[] = [
   { name: 'signup-en', path: '/en/signup', heading: 'Sign up' },
 ];
 
+// 인트로는 입장 쿠키가 없는 상태에서 따로 찍습니다.
 test.describe('인트로', () => {
   // 입장 쿠키 없이 처음 온 손님으로 엽니다.
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -53,6 +61,7 @@ test.describe('인트로', () => {
   });
 });
 
+// 화면 목록을 돌며 같은 방식으로 찍어 비교합니다. 반복문으로 테스트를 만들어 중복을 없앴습니다.
 for (const screen of SCREENS) {
   test(`화면: ${screen.name}`, async ({ page }) => {
     await page.goto(screen.path);
@@ -64,6 +73,7 @@ for (const screen of SCREENS) {
   });
 }
 
+// 어드민 화면도 함께 찍습니다.
 test('화면: admin-dashboard', async ({ page }) => {
   await page.goto('/admin/login');
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();

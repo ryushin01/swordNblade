@@ -2,6 +2,8 @@
  * 어드민 겉모습: 레퍼런스(bencho.dev)에서 getComputedStyle로 읽은 색·간격·모션 값을 그대로 씁니다.
  * 색·둥글기 같은 Ant Design 값은 shared/config/theme.ts에 있고, 여기에는 셸(머리띠·메뉴)과 공통 손질만 둡니다.
  */
+
+/* 화면 전체에서 쓰는 CSS 변수(색·간격·모션 값)입니다. :root는 문서의 맨 위 요소(html)를 가리킵니다. */
 :root {
   --ink-rgb: 23, 24, 26;
   --ink: #17181a;
@@ -24,6 +26,8 @@
 }
 
 html,
+
+/* 문서 바탕과 기본 글자 모양입니다. */
 body {
   margin: 0;
   background: var(--bg);
@@ -31,11 +35,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 키보드 초점 외곽선입니다. :where()는 우선순위를 0으로 만들어 Ant Design의 규칙과 다투지 않습니다. */
 :where(a, button, [tabindex]):focus-visible {
   outline: 1.5px solid var(--ink);
   outline-offset: 2px;
 }
 
+/* 본문 바로가기 링크: 평소에는 화면 밖에 두고, 키보드로 초점이 오면 보입니다(KWCAG 6.4.1 반복 영역 건너뛰기). */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -118,6 +124,7 @@ body {
   letter-spacing: -0.24px;
 }
 
+/* 머리글: 로고, 메뉴, 오른쪽 동작 버튼을 한 줄에 놓습니다. */
 .admin-header {
   display: flex;
   align-items: center;
@@ -126,6 +133,7 @@ body {
   padding: 4px 20px;
 }
 
+/* 왼쪽 로고 링크입니다. 누르면 살짝 줄어듭니다. */
 .admin-logo {
   display: inline-grid;
   place-items: center;
@@ -157,6 +165,7 @@ body {
   --mark-groove: var(--ink);
 }
 
+/* 메뉴: 알약 모양 링크가 가로로 놓입니다. */
 .admin-nav {
   flex: 1;
   min-width: 0;
@@ -197,10 +206,12 @@ body {
   scale: 0.985;
 }
 
+/* 지금 화면의 메뉴만 진하게 합니다. 화면 낭독기에 "현재 페이지"로 알리는 aria-current 속성을 모양의 기준으로도 씁니다. */
 .admin-nav a[aria-current='page'] {
   color: var(--ink);
 }
 
+/* 오른쪽 동작 묶음(쇼핑몰 보기, 로그아웃)입니다. */
 .admin-actions {
   display: flex;
   align-items: center;
@@ -357,6 +368,7 @@ body {
     0 0 0 4px rgb(var(--ink-rgb), 0.35);
 }
 
+/* 본문 영역의 너비와 여백입니다. */
 .admin-main {
   padding: 40px 20px 64px;
   outline: none;
@@ -390,6 +402,8 @@ body {
 
 /* ─── 페이지 공통 ─── */
 .admin-main h1.ant-typography,
+
+/* 제목 크기와 굵기를 레퍼런스 값에 맞춥니다. */
 .admin-login h1.ant-typography {
   font-family: var(--heading-font);
   font-size: clamp(28px, 3.4vw, 40px);
@@ -405,6 +419,7 @@ body {
   letter-spacing: -0.01em;
 }
 
+/* Ant Design 카드의 겉모습(옅은 판, 큰 둥글기)을 손질합니다. */
 .ant-card {
   transition: background-color 0.2s;
 }
@@ -431,6 +446,7 @@ body {
   background: #fff;
 }
 
+/* 통계 숫자의 글자 모양입니다. */
 .ant-statistic .ant-statistic-content {
   font-family: var(--heading-font);
   font-weight: 600;
@@ -460,6 +476,7 @@ body {
   text-decoration-color: currentcolor;
 }
 
+/* 버튼을 누르는 동안 살짝 줄어듭니다(레퍼런스의 눌림 느낌). */
 .ant-btn:not(:disabled):active {
   scale: 0.96;
 }
@@ -472,6 +489,7 @@ body {
     scale 0.2s var(--ease);
 }
 
+/* '동작 줄이기'를 켠 사용자에게는 전환·눌림 움직임을 끕니다. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -490,6 +508,8 @@ body {
 }
 
 /* ─── 로그인 ─── */
+
+/* 로그인 화면: 카드를 화면 가운데에 놓습니다. */
 .admin-login {
   position: relative;
   isolation: isolate;
@@ -517,12 +537,15 @@ body {
 }
 
 /* ─── 기존 손질 ─── */
+
+/* 상품 목록의 부조 썸네일 칸입니다. */
 .admin-thumb {
   width: 56px;
   height: 56px;
   display: block;
 }
 
+/* 화면에는 보이지 않고 화면 낭독기만 읽는 글자입니다(시각적으로 숨김). */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -535,12 +558,14 @@ body {
   border: 0;
 }
 
+/* 상품 수정 화면의 부조 미리보기 칸입니다. */
 .admin-preview {
   width: 100%;
   aspect-ratio: 1;
   display: block;
 }
 
+/* 가로로 넘치는 표를 감싸는 스크롤 영역입니다. 키보드로도 스크롤할 수 있게 초점을 받습니다. */
 .scroll-region {
   overflow-x: auto;
 }

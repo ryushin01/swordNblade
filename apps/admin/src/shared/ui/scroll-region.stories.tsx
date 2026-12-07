@@ -1,3 +1,4 @@
+// 가로 스크롤 영역의 스토리입니다.
 import { Table } from 'antd';
 
 import { ScrollRegion } from './scroll-region';

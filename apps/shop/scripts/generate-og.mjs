@@ -5,27 +5,36 @@
  * 프로덕션 서버를 띄운 뒤 실행합니다: node scripts/generate-og.mjs http://localhost:3101
  * 새로 더한 도검만 만들려면 `--missing`을 붙입니다(이미 있는 이미지는 건너뜀).
  */
+// chromium: Playwright가 조종하는 실제 브라우저입니다. 화면을 그려 사진으로 저장하는 데 씁니다.
 import { chromium } from '@playwright/test';
+// 파일이 있는지 확인하는 Node 함수입니다.
 import { existsSync } from 'node:fs';
 
+// 명령줄 인자 가운데 --로 시작하지 않는 첫 값이 서버 주소입니다. 없으면 E2E가 쓰는 3101 포트를 씁니다.
 const base = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'http://localhost:3101';
 const onlyMissing = process.argv.includes('--missing');
+// 사이트맵에서 도검 주소(/swords/<slug>)를 모두 찾아 slug만 모읍니다. matchAll은 정규식에 맞는 곳을 모두 돌려줍니다.
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const slugs = [...sitemap.matchAll(/<loc>[^<]*?\/swords\/([^<]+)<\/loc>/g)].map((match) => match[1]);
+// 한국어·영어 주소에 같은 slug가 두 번 나오므로 Set으로 중복을 없애고, --missing이면 이미지가 없는 것만 남깁니다.
 const unique = [...new Set(slugs)].filter((slug) => !onlyMissing || !existsSync(`public/og/swords/${slug}.jpg`));
 
+// 브라우저를 켜고, 공유 이미지 크기(1200×630)의 창을 엽니다.
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 
 for (const slug of unique) {
+  // 도검 상세를 열고 부조 그림이 그려질 때까지 기다립니다.
   await page.goto(`${base}/swords/${slug}`);
   await page.locator('main svg[role="img"]').first().waitFor();
+  // 여기부터는 브라우저 안에서 실행되는 코드입니다. 화면의 부조와 이름을 가져와 공유 이미지용 배치로 다시 놓습니다.
   await page.evaluate(() => {
     const svg = document.querySelector('main svg[role="img"]');
     const name = document.querySelector('main h1')?.textContent ?? '';
     const english = document.querySelector('main h1 + p, main [lang="en"]')?.textContent ?? '';
     svg.removeAttribute('class');
     svg.style.cssText = 'width:600px;height:600px;flex:none';
+    // 화면 전체를 덮는 판을 만들어 왼쪽에 부조, 오른쪽에 로고·이름·영문 이름을 놓습니다.
     const wrap = document.createElement('div');
     wrap.style.cssText =
       'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;gap:32px;padding:0 64px;background:#dddcd7;color:#2b2926';
@@ -42,6 +51,7 @@ for (const slug of unique) {
     wrap.append(svg, text);
     document.body.append(wrap);
   });
+  // 그 화면을 JPG로 저장합니다.
   await page.screenshot({ path: `public/og/swords/${slug}.jpg`, type: 'jpeg', quality: 72 });
 }
 await browser.close();

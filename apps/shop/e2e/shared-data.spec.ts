@@ -1,7 +1,10 @@
+// 쇼핑몰과 어드민이 같은 Mock 데이터(localStorage)를 함께 쓰는지 확인하는 E2E 테스트입니다. 한쪽에서 바꾼 값이 다른 쪽에 보여야 합니다.
 import { expect, type Page, test } from '@playwright/test';
 
+// 공통 도우미입니다.
 import { resetStorageEachTest } from './support';
 
+// 어드민 로그인 화면에서 데모 계정으로 로그인하는 도우미입니다.
 async function loginAdmin(page: Page) {
   await page.goto('/admin/login');
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
@@ -12,11 +15,13 @@ async function loginAdmin(page: Page) {
  * 어드민은 쇼핑몰 주소의 /admin 아래에서 열려 같은 Mock 데이터를 씁니다.
  * 어드민에서 바꾼 내용이 쇼핑몰에, 쇼핑몰 주문이 어드민에 보이는지 확인합니다.
  */
+// 테스트마다 저장소를 비우고 시작합니다.
 resetStorageEachTest();
 test.beforeEach(async ({ page }) => {
   await loginAdmin(page);
 });
 
+// 어드민 → 쇼핑몰: 가격 변경입니다.
 test('어드민에서 바꾼 가격이 쇼핑몰에 보인다', async ({ page }) => {
   await page.goto('/admin/products/sw-002');
   await expect(page.getByRole('heading', { level: 1, name: '환도 수정' })).toBeVisible();
@@ -29,6 +34,7 @@ test('어드민에서 바꾼 가격이 쇼핑몰에 보인다', async ({ page })
   await expect(page.getByRole('link', { name: /환도.*3,500,000원/ })).toBeVisible();
 });
 
+// 어드민 → 쇼핑몰: 할인 설정이 상세와 주문 금액 모두에 반영되는지 봅니다.
 test('어드민에서 정한 할인이 쇼핑몰 상세와 주문 금액에 반영된다', async ({ page }) => {
   await page.goto('/admin/products/sw-010');
   await expect(page.getByRole('heading', { level: 1, name: '글라디우스 수정' })).toBeVisible();
@@ -57,6 +63,7 @@ test('어드민에서 정한 할인이 쇼핑몰 상세와 주문 금액에 반�
   );
 });
 
+// 쇼핑몰 → 어드민: 주문이 어드민 목록에 보입니다.
 test('쇼핑몰 주문이 어드민 주문 목록에 보인다', async ({ page }) => {
   await page.goto('/swords/gladius');
   await page.getByRole('button', { name: '장바구니에 담기' }).click();
@@ -76,6 +83,7 @@ test('쇼핑몰 주문이 어드민 주문 목록에 보인다', async ({ page }
   await expect(page.getByRole('cell', { name: '공유확인' })).toBeVisible();
 });
 
+// 어드민 → 쇼핑몰: 이야기 추가입니다.
 test('어드민에서 덧붙인 이야기가 쇼핑몰 상세에 보인다', async ({ page }) => {
   await page.goto('/admin/products/sw-010');
   await expect(page.getByRole('heading', { level: 1, name: '글라디우스 수정' })).toBeVisible();
@@ -91,6 +99,7 @@ test('어드민에서 덧붙인 이야기가 쇼핑몰 상세에 보인다', asy
   ).toBeVisible();
 });
 
+// 어드민 → 쇼핑몰: 영어 번역 수정과 비우기입니다.
 test('어드민에서 고친 영어 글이 영어 화면에 보이고, 비우면 한국어 원문이 보인다', async ({ page }) => {
   await page.goto('/admin/products/sw-008');
   await expect(page.getByRole('heading', { level: 1, name: '롱소드 수정' })).toBeVisible();
@@ -117,11 +126,13 @@ test('어드민에서 고친 영어 글이 영어 화면에 보이고, 비우면
 });
 
 // 2×2 크기의 붉은 PNG
+// 올릴 사진으로 쓸 아주 작은 PNG입니다.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==',
   'base64',
 );
 
+// 어드민 → 쇼핑몰: 사진 올리기와 대체 텍스트입니다.
 test('어드민에서 올린 사진이 쇼핑몰 상세 갤러리에 대체 텍스트와 함께 보인다', async ({ page }) => {
   await page.goto('/admin/products/sw-004');
   await expect(page.getByRole('heading', { level: 1, name: '우치가타나 수정' })).toBeVisible();
@@ -139,6 +150,7 @@ test('어드민에서 올린 사진이 쇼핑몰 상세 갤러리에 대체 텍�
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+// 쇼핑몰 → 어드민: 가입한 회원이 어드민 회원 목록에 보입니다.
 test('쇼핑몰에서 가입한 회원이 어드민 회원 목록에 보인다', async ({ page }) => {
   await page.goto('/signup');
   await page.getByLabel(/^이름/).fill('김가상');

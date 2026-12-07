@@ -1,3 +1,4 @@
+// 이 파일은 로직이 거의 없는 "자료" 파일입니다. 도검 한 점이 객체 하나이고, 칸의 뜻은 catalog/build.ts의 CatalogEntry(시드 16점은 @snb/domain의 Sword)에 적혀 있습니다.
 import { fiction } from './fiction-kit';
 import { GOLD, GOLD_LIGHT, RUBY, SAPPHIRE, SILVER } from './legend-kit';
 

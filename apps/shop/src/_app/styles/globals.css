@@ -1,3 +1,4 @@
+/* Tailwind CSS 4를 불러옵니다. 이 한 줄로 기본 초기화(preflight)와 유틸리티 클래스가 들어옵니다. */
 @import 'tailwindcss';
 
 /*
@@ -39,6 +40,7 @@
   --radius: 0rem;
 }
 
+/* @theme: CSS 변수를 Tailwind 유틸리티 이름으로 등록합니다. 예: --color-ink를 등록하면 글자색·배경색 유틸리티에서 ink라는 이름을 쓸 수 있습니다. inline은 값을 변수 참조 그대로 내보내라는 뜻입니다. */
 @theme inline {
   /* 칼 이름: 2.0.0부터 본문과 같은 산세리프 */
   --font-sword: var(--font-sans);
@@ -85,6 +87,7 @@
   --font-title: var(--font-sans);
 }
 
+/* @layer base: 태그 자체에 주는 기본 모양입니다. 레이어 순서(base → components → utilities) 덕분에 유틸리티 클래스가 언제나 이 규칙을 이깁니다. */
 @layer base {
   * {
     border-color: var(--border);
@@ -107,11 +110,13 @@
     overflow-wrap: anywhere;
   }
 
+  /* 100dvh는 주소창이 접히고 펴지는 모바일에서도 "지금 보이는 화면 높이"를 뜻합니다. */
   body {
     background: var(--wall);
     min-height: 100dvh;
   }
 
+  /* 키보드로 초점이 왔을 때만 보이는 외곽선입니다(마우스로 누를 때는 보이지 않음). 접근성을 위해 지우지 않습니다. */
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
@@ -139,11 +144,13 @@
     }
   }
 
+  /* 글자를 끌어 고른 부분의 바탕색입니다. */
   ::selection {
     background: #d9cfc4;
   }
 }
 
+/* @layer components: 여러 곳에서 되풀이해 쓰는 작은 묶음 클래스입니다. */
 @layer components {
   /* 예전 '새긴 글자'. 이제 그림자 없이 진한 글자만 둡니다(쓰는 곳이 많아 이름은 그대로). */
   .text-carved {
@@ -168,10 +175,12 @@
     color 0.3s ease;
 }
 
+/* 숨김 표시(data-hidden)가 있으면 머리글을 자기 높이만큼 위로 올립니다. 안에 초점이 있으면(:focus-within) 올리지 않아 키보드 사용자가 초점을 잃지 않습니다. */
 .site-header[data-hidden]:not(:focus-within) {
   transform: translateY(-100%);
 }
 
+/* :has()는 "이런 자식이 있는 부모"를 고르는 선택자입니다. 인트로 무대가 있는 동안만 머리글을 투명하게 합니다. */
 body:has(#intro[data-overlay]) .site-header {
   background-color: transparent;
   color: #f0f0f0;
@@ -183,6 +192,7 @@ body:has(#intro[data-overlay]) .site-header {
   animation: letter-focus 1.4s ease-out both;
 }
 
+/* from만 적으면 "이 상태에서 시작해 원래 모양으로" 움직입니다. */
 @keyframes letter-focus {
   from {
     filter: blur(12px);
@@ -209,6 +219,7 @@ body:has(#intro[data-overlay]) .site-header {
   opacity: 0;
 }
 
+/* 스크롤 진행에 따라 부조가 -3도에서 3도로 돌며 조금 커집니다. */
 @keyframes relief-turn {
   from {
     transform: rotate(-3deg) scale(0.96);
@@ -219,6 +230,7 @@ body:has(#intro[data-overlay]) .site-header {
   }
 }
 
+/* 빛이 왼쪽 위에서 오른쪽 아래로 지나가며 처음과 끝에서는 사라집니다. */
 @keyframes relief-sweep {
   0% {
     opacity: 0;
@@ -236,6 +248,7 @@ body:has(#intro[data-overlay]) .site-header {
   }
 }
 
+/* @supports: 브라우저가 스크롤 타임라인을 지원할 때만 아래 규칙을 씁니다. 지원하지 않으면 부조는 그냥 멈춰 있습니다(점진적 향상). */
 @supports (animation-timeline: view()) {
   @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
     .relief-scroll {
@@ -267,6 +280,7 @@ body:has(#intro[data-overlay]) .site-header {
   }
 }
 
+/* 운영체제에서 '동작 줄이기'를 켠 사용자에게는 모든 애니메이션·전환을 사실상 바로 끝냅니다(WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

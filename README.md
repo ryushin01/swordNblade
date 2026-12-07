@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.17.9-112b46)
+![version](https://img.shields.io/badge/version-1.18.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -61,7 +61,7 @@
 | 석고 부조 일러스트 | 칼날·코등이·손잡이 감기·끝장식·술을 매개변수로 그리고 SVG 조명 필터로 부조처럼 보이게 합니다. 전설 금속은 금속마다 빛깔과 표면 무늬(미스릴의 은청색 광택, 오리하르콘의 붉은 금빛, 다마스쿠스의 물결무늬, 운철의 격자 등)를 따로 그립니다. |
 | 상세 갤러리 | 부조 그림 다섯 시점(전체·손잡이·칼끝·코등이·칼날 중간 또는 덧쇠)과 어드민에서 올린 사진을 썸네일과 이전·다음 버튼으로 넘겨 봅니다. 넓은 화면에서는 설명을 스크롤하는 동안 부조가 천천히 돌며 다가오고 빛이 부조를 훑습니다(CSS 스크롤 타임라인). |
 | RSS 피드 | 새로 들어온 도검(시드 버전별로 묶음)과 버전별 변경 기록을 RSS 2.0으로 냅니다. 한국어 `/feed.xml`, 영어 `/en/feed.xml`이고 모든 쇼핑몰 화면 머리에 자동 발견 링크가 있습니다. 빌드할 때 한 번 만들어 정적으로 내보내므로 인터넷이 없어도 빌드·실행됩니다. |
-| 화면 전환 | 카드를 누르면 카드의 부조가 상세 화면의 큰 부조로 날아갑니다(SSGOI hero). 나머지 이동은 fade, 동작 줄이기를 켜면 전환하지 않습니다. |
+| 화면 전환 | 카드를 누르면 카드의 부조가 상세 화면의 큰 부조로 옮겨 가며 커지고, 나머지 이동은 옅어지며 바뀝니다(React `<ViewTransition>`, 브라우저 View Transitions API). 동작 줄이기를 켜거나 지원하지 않는 브라우저에서는 움직임 없이 바로 바뀝니다. |
 | 할인 | 상품마다 할인율과 기간(한국 시간 날짜)을 정합니다. 정가에 줄을 긋고 할인가·할인율을 함께 보여 주고, 할인 중인 도검만 거를 수 있습니다. 가격 정렬·장바구니·관세도 할인가로 계산합니다. |
 | 관세 계산 | 출고지별로 묶어 계산합니다. 해외 → 한국(면세 150달러, 미국발 200달러, 관세 8%, 부가세 10%)과 한국 → 해외(국가별 CIF·FOB, 부가세)를 모두 지원합니다. |
 | 한국어·영어 | 한국어는 `/`, 영어는 `/en`. 화면 글, 도검 374점의 설명과 이야기, 국가별 허가 안내를 영어로 옮겼고, 머리글에서 언어를 바꿉니다. 어드민은 한국어만 제공합니다. |
@@ -92,7 +92,7 @@
 |---|---|
 | 구성 | pnpm 워크스페이스, Turborepo, Feature-Sliced Design v2.1 (Steiger로 검사) |
 | 프레임워크 | Next.js 16 (App Router, multi-zones), React 19, TypeScript 6 |
-| 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, SSGOI(화면 전환), 자체 WebGL 3D 인트로, Spectral SC(영문·숫자), 한글은 운영체제 산세리프 |
+| 쇼핑몰 UI | Tailwind CSS 4, shadcn/ui(Button, Sonner), lucide-react, React `<ViewTransition>`(화면 전환), 자체 WebGL 3D 인트로, Spectral SC(영문·숫자), 한글은 운영체제 산세리프 |
 | 어드민 UI | Ant Design 6, @ant-design/icons, Lexend Deca(영문·숫자), 펴진고딕(한글) |
 | 상태·데이터 | TanStack Query 5, Zustand 5, Zodios 10 (axios·zod 4, API 계약), MSW 3 (Mock API), next-intl 4 (한국어·영어) |
 | 품질 | ESLint(Next.js 규칙, import 정렬), Prettier, husky + lint-staged, Vitest 5 + Testing Library, Storybook 10 스토리 테스트(실제 브라우저 + axe), Playwright + axe(프로덕션 빌드·배포 사이트 E2E), eslint-plugin-jsx-a11y, size-limit, Lighthouse CI |

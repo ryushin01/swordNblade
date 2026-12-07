@@ -6,7 +6,7 @@ pnpm 워크스페이스 + Turborepo 모노레포입니다. 구현 메모는 `doc
 
 | 위치 | 역할 |
 | :--- | :--- |
-| `apps/shop` | 쇼핑몰(포트 3000). Next.js 16 App Router, Tailwind CSS 4, shadcn/ui, SSGOI, next-intl(한국어 `/`, 영어 `/en`) |
+| `apps/shop` | 쇼핑몰(포트 3000). Next.js 16 App Router, Tailwind CSS 4, shadcn/ui, React `<ViewTransition>`(화면 전환), next-intl(한국어 `/`, 영어 `/en`) |
 | `apps/admin` | 어드민(포트 3001, `basePath: '/admin'`). Ant Design 6, 한국어만 |
 | `packages/api` | Mock API 계약(zod 스키마 + Zodios), axios 클라이언트, `ApiRequestError` |
 | `packages/domain` | 타입, 관세 계산 `estimateCustoms`, 표시 형식 |

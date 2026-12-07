@@ -11,7 +11,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 ## 2. 기술 스택과 구조
 
 - pnpm 워크스페이스 + Turborepo. Next.js 16(App Router, multi-zones), React 19, TypeScript 6(6.0으로 고정, typescript-eslint가 7.0 미지원).
-- 쇼핑몰: Tailwind CSS 4, shadcn/ui, SSGOI(화면 전환), next-intl(한국어 `/`, 영어 `/en`). 어드민: Ant Design 6(한국어만). 공통: TanStack Query 5, Zustand 5, MSW 3, Zodios 10(axios·zod 4, `@snb/api`).
+- 쇼핑몰: Tailwind CSS 4, shadcn/ui, React `<ViewTransition>`(화면 전환), next-intl(한국어 `/`, 영어 `/en`). 어드민: Ant Design 6(한국어만). 공통: TanStack Query 5, Zustand 5, MSW 3, Zodios 10(axios·zod 4, `@snb/api`).
 
 ```
 apps/shop       쇼핑몰 (포트 3000)
@@ -29,7 +29,7 @@ packages/sword-art  도검 부조 SVG 렌더러, 칼날 로고
 - 화면 코드는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(`import type` 또는 `@snb/mocks/admin-account` 같은 하위 경로). 도검 목록이 번들에 들어가면 크기 검사(540 kB)가 실패합니다.
 - RSS 피드(`/feed.xml`, `/en/feed.xml`)는 `apps/shop/src/_app/seo`의 `changelog.ts`·`feed.ts`·`feed-route.ts`가 빌드할 때 `CHANGELOG.md`와 시드(`seedAddedIn`)로 만듭니다. CHANGELOG는 `## x.y.z - YYYY-MM-DD` 형식과 첫 문단 요약을 지키고, 도검을 더하면 CHANGELOG에도 "시드 버전 N"을 적습니다(`docs/development.md` 'RSS 피드').
 - 도검을 더하면 시드 버전을 올리고 새 id를 `seed-bundle.ts`의 `ADDED_IN`에 등록합니다. 시드 도검이 바뀌면 공유 이미지(`apps/shop/public/og/swords/<slug>.jpg`)를 `apps/shop`에서 `node scripts/generate-og.mjs http://localhost:3101 --missing`으로 만듭니다(파일이 빠지면 단위 테스트 실패).
-- 자세한 규칙: `docs/development.md`(Mock API, 서버 렌더링, SSGOI 패치, 품질 예산).
+- 자세한 규칙: `docs/development.md`(Mock API, 서버 렌더링, 화면 전환, 품질 예산).
 
 ## 3. 설치·개발 명령
 
@@ -108,7 +108,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼은 모으지 않습니다.
 - 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그립니다. 게임·작품 속 검은 원작 이름 그대로 본뜬 비공식 팬 재현품으로 적고, 생김새는 문서 그림을 보고 맞춥니다.
 - 글꼴은 SIL OFL 1.1 판만 씁니다. KoPub바탕은 예약 이름 때문에 줄인 파일을 SnbBatang으로 부릅니다. 새 자료를 넣으면 README 출처 표에 저작자·라이선스·원본을 적습니다.
-- `patches/@ssgoi__core@7.5.0.patch`: SSGOI를 올릴 때는 업스트림이 고쳤는지 보고 패치를 지우거나 `pnpm patch @ssgoi/core`로 다시 만듭니다.
+- 화면 전환은 React `<ViewTransition>`입니다(1.18.0에서 SSGOI와 그 패치를 지움). 한 화면에 같은 전환 이름(`swordTransitionName`)이 둘이면 전환이 통째로 건너뛰어지므로, 같은 도검 카드가 두 번 나올 수 있는 목록은 `SwordTile`의 `heroSource={false}`를 씁니다.
 - Dependabot: TypeScript 6.1 이상, `@types/node` 23 이상은 받지 않습니다.
 - CI·배포·릴리스 상태는 명령 결과(`gh run`, `gh pr checks`, `curl`)로 확인한 것만 말합니다.
 - 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`, `turbo.json`, `scripts/build-static.mjs`) 변경.

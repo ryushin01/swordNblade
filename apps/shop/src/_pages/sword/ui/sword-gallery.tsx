@@ -1,8 +1,8 @@
 // 'use client': 보는 그림을 바꾸는 동작이 있어 클라이언트 컴포넌트입니다.
 'use client';
 
-// 지금 보는 그림의 순번을 기억합니다.
-import { useState } from 'react';
+// useState: 지금 보는 그림의 순번을 기억합니다. ViewTransition: 카드의 부조와 이 화면의 부조를 이어 움직입니다.
+import { useState, ViewTransition } from 'react';
 // 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 // 이전·다음 화살표 아이콘입니다.
@@ -11,6 +11,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 // 부조 SVG와, 확대해서 볼 부분(시점)의 타입입니다.
 import { type ReliefFocus, SwordRelief } from '@snb/sword-art';
 
+// 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
+import { swordTransitionName } from '@/entities/sword';
 // 클래스 이름을 합치는 도우미입니다.
 import { cn } from '@/shared/lib';
 
@@ -86,19 +88,25 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
         ) : null}
         {/* 부조면 SVG로, 사진이면 <img>로 그립니다. */}
         {current.kind === 'relief' ? (
-          <SwordRelief
-            art={sword.art}
-            // 어느 부분을 확대할지입니다.
-            focus={current.focus}
-            // 색의 진하기와 입체감의 깊이입니다.
-            pigment={0.86}
-            depth={1.1}
-            // 그림의 대체 텍스트입니다. 어느 시점인지도 덧붙입니다.
-            label={`${reliefLabel} (${current.label})`}
-            // 목록 카드의 부조에서 날아오는 화면 전환의 도착점입니다. 전체 보기일 때만 짝이 맞습니다.
-            transition={current.focus === 'full' ? { side: 'enter', key: sword.slug } : undefined}
-            className="relief-turn relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
-          />
+          // 목록 카드의 부조에서 날아오는 화면 전환의 도착점입니다. 카드와 같은 이름이면 브라우저가 둘을 이어 움직입니다.
+          // 전체 보기일 때만 짝이 맞으므로, 확대 시점에서는 이름을 주지 않습니다(React가 겹치지 않는 이름을 붙임).
+          <ViewTransition
+            name={current.focus === 'full' ? swordTransitionName(sword.slug) : undefined}
+            share="sword-morph"
+            default="none"
+          >
+            <SwordRelief
+              art={sword.art}
+              // 어느 부분을 확대할지입니다.
+              focus={current.focus}
+              // 색의 진하기와 입체감의 깊이입니다.
+              pigment={0.86}
+              depth={1.1}
+              // 그림의 대체 텍스트입니다. 어느 시점인지도 덧붙입니다.
+              label={`${reliefLabel} (${current.label})`}
+              className="relief-turn relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
+            />
+          </ViewTransition>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- Mock API가 브라우저에서 돌려주는 사진이라 next/image 최적화를 쓸 수 없습니다.
           <img

@@ -116,7 +116,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 
 `apps/shop/e2e/pages.visual.ts`(주요 화면 15개를 데스크톱·모바일로, 한국어·영어·어드민)와 `stories.visual.ts`(쇼핑몰·어드민 Storybook의 모든 스토리, 데스크톱)가 Playwright `toHaveScreenshot`으로 기준 이미지(`apps/shop/e2e/__screenshots__`)와 비교합니다. `VISUAL=1`일 때만 들어가는 프로젝트(`visual-desktop`·`visual-mobile`)라 보통 E2E에는 들어가지 않습니다.
 
-- 움직임 멈춤: 동작 줄이기(`reducedMotion: 'reduce'`, SSGOI 전환과 부조 스크롤 연출이 꺼짐) + `animations: 'disabled'` + 글자 커서 숨김. 할인 기간처럼 날짜에 따라 바뀌는 표시는 브라우저 시계를 2026-11-27 12:00(KST)로 고정합니다. 허용 차이는 픽셀의 1%입니다.
+- 움직임 멈춤: 동작 줄이기(`reducedMotion: 'reduce'`, 화면 전환과 부조 스크롤 연출이 꺼짐) + `animations: 'disabled'` + 글자 커서 숨김. 할인 기간처럼 날짜에 따라 바뀌는 표시는 브라우저 시계를 2026-11-27 12:00(KST)로 고정합니다. 허용 차이는 픽셀의 1%입니다.
 - 화면 글꼴이 운영체제 글꼴이라 기준 이미지는 Linux에서만 만들고 비교합니다(파일 이름에 운영체제를 붙이지 않음). CI는 Playwright 공식 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`) 컨테이너 안에서 돌립니다. macOS에서 `pnpm check visual`은 건너뜁니다.
 - 기준 이미지 만들기: CI를 손으로 돌려(`gh workflow run ci.yml --ref <브랜치> -f update-snapshots=true`) 결과물 `visual-baseline`을 받아 `apps/shop/e2e/__screenshots__`에 넣고 커밋합니다. 로컬에서는 colima로 Docker를 켜고 `pnpm visual:docker --update`(amd64 이미지, Apple Silicon에서는 느림)를 씁니다. 화면을 일부러 바꿨으면 같은 방법으로 다시 만듭니다.
 - 실패하면 CI가 리포트와 차이 이미지(기대·실제·차이)를 `reports-visual` 결과물로 올립니다(7일).
@@ -146,7 +146,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - husky: 커밋 전에 바뀐 파일에 ESLint·Prettier(lint-staged), 전체 타입 검사, 단위 테스트를 실행합니다.
 - TypeScript는 6.0으로 고정합니다. typescript-eslint가 아직 7.0을 지원하지 않습니다.
 - 주석(1.17.9~): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 줄마다 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. import에는 무엇을 가져오는지, 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄 위에 `//`를 답니다. 코드를 고치면 주석도 함께 고칩니다. 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다. Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
-- React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`_app/query-client/providers.tsx`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`)를 씁니다. 화면 전환은 SSGOI가 맡아 React `<ViewTransition>`은 쓰지 않습니다.
+- React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`_app/query-client/providers.tsx`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`)를 씁니다. 화면 전환은 React `<ViewTransition>`입니다(아래 '품질 예산'의 화면 전환).
 
 ## 언어 (next-intl)
 
@@ -191,7 +191,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 운영 주소(0.15.1, 당시 Vercel 서버 모드)에서 2026-11-16에 3회씩 잰 중앙값이고, 접근성·권장 사항·SEO는 모든 화면 100점입니다. 어드민은 검색 노출을 막아(noindex) SEO 점수가 낮은 것이 정상입니다.
 
 - 글꼴: 한글 KoPub바탕은 화면 글자 파일과 나머지 조각으로 나눠 받습니다(README '웹 폰트'). 예전에 한글 웹 글꼴(Noto Serif KR) 조각 10여 개(약 700 KB)를 그대로 받을 때는 성능 62~70, FCP 4~5초였습니다. 0.17.0에서 쓰지 않는 Spectral 700과 한국어 화면의 Pirata One 미리 받기를 빼, 한국어 화면이 받는 글꼴이 7개 261 KB → 5개 237.5 KB가 되었습니다(로컬 측정). 1.4.0에서 도검 설명·이야기에만 쓰인 글자를 상세 글자 파일(55.4 kB)로 나눠 화면 글자 파일이 155.5 → 117.7 kB가 되었고, 상세 글자 파일은 도검 상세만 받습니다(E2E로 확인).
-- 상호작용: 검의 회랑 카드 → 상세 hero 전환에서 가장 긴 프레임이 CPU 4배 감속 기준 1,437ms였다가, 0.17.0의 SSGOI 복제 패치로 146ms(동작 줄이기 1,404 → 180ms)가 되었습니다. 긴 애니메이션 프레임(LoAF)과 CPU 프로파일로 잽니다.
+- 상호작용: 검의 회랑 카드 → 상세 hero 전환에서 가장 긴 프레임이 CPU 4배 감속 기준 1,437ms였다가, 0.17.0의 SSGOI 복제 패치로 146ms(동작 줄이기 1,404 → 180ms)가 되었습니다(1.18.0부터는 브라우저의 View Transitions가 부조를 사진으로 찍어 옮기므로 복제 자체가 없습니다). 긴 애니메이션 프레임(LoAF)과 CPU 프로파일로 잽니다.
 - 메모리: 벽↔상세 hero 왕복 22회, 연표↔상세 fade 10회, 동작 줄이기 10회 뒤 GC해도 DOM 노드·이벤트 리스너 수가 그대로였습니다(2026-11-16). 잴 때는 `waitForFunction`이 요소를 돌려받지 않게 합니다(돌려받은 핸들이 떠난 화면을 붙잡아 누수처럼 보임).
 - Mock DB: 저장한 뒤에는 요청마다 localStorage(약 270 KB)를 다시 읽지만 한 번에 1ms 안팎이라, 요청마다 일부러 둔 지연(250ms)보다 훨씬 작습니다.
 
@@ -232,17 +232,17 @@ VoiceOver로 직접 들어 보는 점검은 사람이 해야 합니다. 다음�
 
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 루트 `eslint.config.mjs`에서 이미 등록된 플러그인의 recommended 규칙을 모두 켭니다. 가로 스크롤용 `role="region"` + `tabIndex={0}`은 허용합니다.
 - **번들 분석:** `pnpm --filter @snb/shop analyze`·`pnpm --filter @snb/admin analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `--output`).
-- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 540 kB, CSS 12 kB(gzip)를 넘으면 실패합니다(1.16.5에서 zod 4 보안 갱신으로 520 → 540 kB, 사용자 결정). 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS는 1.16.2에서 화면에 쓰지 않던 SnbBatang `@font-face`(한글 글꼴의 unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 루트 레이아웃에서 빼 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로). 화면 글꼴은 운영체제 산세리프라 그림은 같습니다. 글꼴 파일과 `pnpm fonts`는 Storybook 미리보기용으로 남아 있습니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
-- **화면 전환(SSGOI):** 제공자는 `_app/transitions/page-transitions.tsx`, 규칙은 `config.ts`, 경계(`RouteBoundary`)는 루트 레이아웃의 `main` 안에 둡니다.
-  - 경계는 Suspense 없이 직접 만듭니다. `@ssgoi/react/nextjs`의 `SsgoiRouteBoundary`는 Suspense를 품어, 자바스크립트 없이 열면 비동기로 그리는 화면이 숨은 채로 남고, 경계 안에서 `notFound()`가 스트리밍 뒤에 나면 404 대신 200이 됩니다(이 앱은 `cacheComponents`를 쓰지 않아 `usePathname`이 멈추지 않음).
-  - 404 화면도 경계 안에 둡니다. 경계 밖에 두면 앱 안에서 없는 주소로 이동할 때 떠나는 화면이 지워지지 않고 남습니다.
-  - 언어 바꾸기는 `<a>`로 문서를 새로 받습니다. 클라이언트 이동이면 루트 레이아웃과 함께 제공자가 다시 만들어지며 떠나는 화면이 남습니다. 같은 이유로 규칙에서 언어 접두어를 떼는 middleware를 쓰지 않고 `/en/...`을 규칙에 그대로 적습니다.
-  - 스크롤은 규칙이 정합니다. 쌍 규칙(`from`·`to`)은 새로 가는 화면을 맨 위에서 열고, 뒤로 가면 보던 자리로 돌려놓습니다. `on` 규칙은 범위 안끼리 오갈 때 두 화면 모두 처음 위치로 돌아가므로 쓰지 않습니다.
-  - SSGOI는 `prefers-reduced-motion`을 스스로 읽지 않습니다. 동작 줄이기면 같은 규칙에 전환만 한 프레임 안에 끝나는 설정(`reducedConfig`)으로 바꿉니다. 규칙을 비우면 맞는 규칙이 없어 들어오는 화면이 늘 맨 위로 가므로, 뒤로 가도 보던 자리를 잃습니다.
-  - `patches/@ssgoi__core@7.5.0.patch`: SSGOI 7.5.0은 문서의 첫 화면을 맨 위로 보내, 새로고침 때 브라우저가 되살린 위치를 지웁니다. 첫 화면에서는 위치를 옮기지 않고 기록만 하며, 화면이 열린 직후의 스크롤(늦은 복원, 머리글 높이 변화에 따른 스크롤 고정)도 바로 기록하게 고쳤습니다(`dist/internal.js`와 같은 내용을 `internal.cjs`에도). 또 hero 전환은 카드 부조를 복제하면서 요소마다 계산된 스타일 전부(약 560개)를 인라인으로 옮겨 적는데, 부조 SVG는 요소가 120~250개라 카드를 누르면 화면이 멈췄습니다(CPU 4배 감속에서 1.4초). 복제할 때 SVG 하위 요소는 옮기지 않게 고쳤습니다(`dist/index.js`, `index.cjs`의 `bt`). 최상위 svg에 옮긴 값을 상속하고 하위 요소는 자기 속성을 그대로 지녀 그림은 같습니다(픽셀 비교). SSGOI를 올릴 때는 업스트림이 고쳤는지 확인해 패치를 지우거나, 새 버전에 맞게 `pnpm patch @ssgoi/core`로 다시 만듭니다. E2E '새로고침해도 보던 자리를 지키고…'와 '카드 부조를 복제할 때…'가 두 동작을 검사합니다.
-  - SSGOI는 화면이 열린 직후 10프레임 동안의 스크롤을 기록하지 않습니다(스크롤 복원 중의 움직임을 사용자의 스크롤로 착각하지 않으려는 것). E2E에서 스크롤 위치를 검사할 때는 사람이 스크롤하듯 그 뒤에 움직입니다(`waitForFrames`).
-  - hero는 같은 키를 가진 첫 DOM 요소에서 출발합니다. 한 화면에 같은 도검 카드가 두 번 나오면(함께 볼 도검과 최근 본 도검) 아래쪽 카드는 출발점으로 쓰지 않습니다(`SwordTile`의 `heroSource={false}`).
-  - E2E의 접근성 검사는 전환이 끝난 뒤(`waitForPageTransition`) 합니다. 전환 중에는 두 화면이 겹치고 투명도가 바뀝니다.
+- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 540 kB, CSS 12 kB(gzip)를 넘으면 실패합니다(1.16.5에서 zod 4 보안 갱신으로 520 → 540 kB, 사용자 결정). 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS는 1.16.2에서 화면에 쓰지 않던 SnbBatang `@font-face`(한글 글꼴의 unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 루트 레이아웃에서 빼 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로). 화면 글꼴은 운영체제 산세리프라 그림은 같습니다. 글꼴 파일과 `pnpm fonts`는 Storybook 미리보기용으로 남아 있습니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다. 1.18.0에서 화면 전환을 SSGOI에서 React `<ViewTransition>`으로 바꿔 JS가 538.73 → 509.32 kB가 되었습니다(예산은 540 kB 그대로).
+- **화면 전환(React `<ViewTransition>`, 1.18.0~):** 브라우저의 View Transitions API를 React가 감싼 것입니다. Next.js 16 App Router에서는 설정 없이 동작합니다(`next.config.ts`를 바꾸지 않음). 1.17.9까지 쓰던 SSGOI(`@ssgoi/react`)와 패치(`patches/@ssgoi__core@7.5.0.patch`)는 지웠습니다.
+  - 화면 경계: `_app/transitions/route-boundary.tsx`의 `RouteBoundary`가 루트 레이아웃의 `main` 안에서 화면을 감쌉니다. 주소(경로)가 바뀌면 `key`가 바뀌어 떠나는 화면에는 exit, 새 화면에는 enter가 붙고, 모양은 `globals.css`의 `::view-transition-old(.page-fade)`·`::view-transition-new(.page-fade)`입니다(떠나는 화면 180ms, 새 화면 320ms). 검색 조건(`?category=` 등)만 바뀌면 전환하지 않습니다.
+  - 경계에 Suspense를 두지 않습니다. 자바스크립트 없이 열어도 화면이 보여야 하고, 경계 안의 `notFound()`가 404로 응답해야 합니다. 404 화면도 경계 안에 둡니다.
+  - 부조 전환: 목록 카드(`SwordTile`)와 상세 갤러리(`sword-gallery.tsx`, 전체 보기일 때)의 부조를 같은 이름(`entities/sword`의 `swordTransitionName(slug)`)의 `<ViewTransition share="sword-morph">`로 감쌉니다. 자리와 크기는 브라우저가 계산하고 CSS는 빠르기만 정합니다(`::view-transition-group(.sword-morph)`, 520ms).
+  - 한 화면에 같은 전환 이름이 둘이면 브라우저가 전환을 통째로 건너뜁니다. 한 화면에 같은 도검 카드가 두 번 나오면(함께 볼 도검과 최근 본 도검) 아래쪽 카드는 이름을 달지 않습니다(`SwordTile`의 `heroSource={false}`).
+  - 언어 바꾸기는 `<a>`로 문서를 새로 받습니다(루트 레이아웃의 `lang`과 번역 제공자가 바뀌므로).
+  - 스크롤은 Next.js가 맡습니다. 새 화면은 맨 위에서 열고, 뒤로 가면 보던 자리로 돌려놓으며, 새로고침하면 브라우저가 위치를 되살립니다(E2E가 확인). 브라우저의 뒤로·앞으로 가기는 전환 없이 바로 바뀝니다.
+  - 동작 줄이기(`prefers-reduced-motion`)면 `globals.css`가 전환의 애니메이션을 끕니다(`::view-transition-group(*)` 등). View Transitions를 지원하지 않는 브라우저에서도 움직임 없이 바로 바뀝니다.
+  - 전환 중에도 화면을 누를 수 있게 `::view-transition { pointer-events: none }`을 둡니다.
+  - E2E의 접근성 검사는 전환이 끝난 뒤(`waitForPageTransition`, `::view-transition-…` 가상 요소의 애니메이션이 남지 않을 때) 합니다.
 - **Lighthouse:** `pnpm --filter @snb/shop lhci`가 첫 화면·도검 상세·연표·영문 상세를 데스크톱 기준 3번씩 재서 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 확인합니다. 기준은 `apps/shop/lighthouserc.json`에 있습니다. 로컬에서는 canonical이 배포 주소를 가리켜 SEO가 92점으로 나옵니다.
 
 두 검사 모두 프로덕션 빌드가 먼저 있어야 합니다. CI는 번들 크기를 빌드 작업(Build · Size)에서, Lighthouse를 빌드가 끝난 뒤 E2E와 나란히 돌립니다.

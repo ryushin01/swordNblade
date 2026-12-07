@@ -1,5 +1,17 @@
 # 버전 기록
 
+## 1.18.0 - 2026-12-07
+
+화면 전환을 SSGOI에서 React `<ViewTransition>`(브라우저 View Transitions API)으로 바꿨습니다. 카드의 부조가 상세의 큰 부조로 이어지는 전환과 옅어지며 바뀌는 화면 이동은 그대로이고, 쇼핑몰 JS가 약 29 kB 줄었습니다.
+
+- 화면 전환: 화면 경계(`RouteBoundary`)가 주소가 바뀔 때 떠나는 화면을 옅게, 새 화면을 떠오르게 함. 목록 카드와 상세 갤러리의 부조를 같은 이름(`swordTransitionName`)의 `<ViewTransition>`으로 감싸 브라우저가 자리와 크기를 이어 줌(520ms). 모양은 `globals.css`의 `::view-transition-*` 규칙
+- 달라진 점: 속도·곡선이 브라우저의 View Transitions 기준으로 조금 달라짐. 브라우저의 뒤로·앞으로 가기는 전환 없이 바로 바뀜(스크롤 위치는 그대로 복원). View Transitions를 지원하지 않는 브라우저는 움직임 없이 바로 바뀜
+- 접근성: 동작 줄이기(`prefers-reduced-motion`)면 전환의 애니메이션을 CSS로 끔. 전환 중에도 화면을 누를 수 있음
+- 제거: `@ssgoi/react` 의존성과 `patches/@ssgoi__core@7.5.0.patch`, `_app/transitions`의 SSGOI 설정(`config.ts`, `page-transitions.tsx`), `SwordRelief`의 `transition` 속성(`data-hero-*`). `next.config.ts`는 바꾸지 않음(Next.js 16 App Router에서 설정 없이 동작)
+- 번들: 쇼핑몰 JS 538.73 → 509.32 kB(예산 540 kB 그대로), CSS 8.65 → 8.73 kB(예산 12 kB)
+- 테스트: 화면 전환 E2E를 View Transitions 기준으로 다시 씀(부조가 같은 이름으로 짝지어 움직이는지, 동작 줄이기에서 움직이지 않는지, 뒤로 가기·새로고침의 스크롤 복원). SSGOI 복제 패치를 확인하던 E2E는 지움. `swordTransitionName` 단위 테스트 추가
+- 문서: README·AGENTS·ARCHITECTURE·SECURITY·`docs/development.md`의 화면 전환 설명, ROADMAP
+
 ## 1.17.9 - 2026-12-07
 
 소스를 정리하고 모든 소스 파일에 줄별 설명 주석을 달았습니다. 화면·기능·디자인·오프라인 동작은 그대로이고, 문서를 지금 코드와 배포 상태에 맞게 고쳤습니다.

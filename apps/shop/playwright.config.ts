@@ -10,7 +10,7 @@ const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 3102);
 /**
  * 시각 회귀(pnpm visual, VISUAL=1): *.visual.ts만 돌리고 기준 이미지(e2e/__screenshots__)와 비교합니다.
  * 기준 이미지는 Linux(Playwright 공식 Docker 이미지, CI와 같음)에서만 만들므로 파일 이름에 운영체제를 붙이지 않습니다.
- * 움직임은 멈춥니다: 동작 줄이기(SSGOI 전환·부조 스크롤 연출이 꺼짐) + animations: 'disabled'.
+ * 움직임은 멈춥니다: 동작 줄이기(화면 전환·부조 스크롤 연출이 꺼짐) + animations: 'disabled'.
  */
 const VISUAL = process.env.VISUAL === '1';
 

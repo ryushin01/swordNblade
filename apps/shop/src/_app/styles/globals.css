@@ -280,6 +280,44 @@ body:has(#intro[data-overlay]) .site-header {
   }
 }
 
+/*
+ * 화면 전환(React <ViewTransition>, 브라우저 View Transitions API).
+ * 브라우저는 바뀌기 전 화면의 사진(old)과 바뀐 뒤의 사진(new)을 겹쳐 놓고 CSS 애니메이션으로 이어 줍니다.
+ * 괄호 안의 .이름은 <ViewTransition>의 enter·exit·share에 적은 이름입니다.
+ */
+
+/* 화면 이동: 떠나는 화면이 먼저 옅어지고, 새 화면이 조금 늦게 떠오릅니다. */
+::view-transition-old(.page-fade) {
+  animation: 180ms ease-out both page-fade-out;
+}
+
+::view-transition-new(.page-fade) {
+  animation: 320ms ease-out 120ms both page-fade-in;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 카드의 부조가 상세의 큰 부조 자리로 옮겨 가며 커집니다. 자리·크기는 브라우저가 계산하고 여기서는 빠르기만 정합니다. */
+::view-transition-group(.sword-morph) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 전환 중에도 아래의 실제 화면을 누를 수 있게 합니다(전환 덮개가 클릭을 가로채지 않음). */
+::view-transition {
+  pointer-events: none;
+}
+
 /* 운영체제에서 '동작 줄이기'를 켠 사용자에게는 모든 애니메이션·전환을 사실상 바로 끝냅니다(WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -288,5 +326,12 @@ body:has(#intro[data-overlay]) .site-header {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* 화면 전환의 사진들은 * 선택자에 걸리지 않으므로 따로 끕니다. 화면이 움직임 없이 바로 바뀝니다. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

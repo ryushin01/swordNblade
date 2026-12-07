@@ -496,35 +496,37 @@ test('최근 본 도검: 앞서 본 도검을 상세 아래에 보여 준다', a
   await expect(recent.getByRole('link', { name: /쌍수도/ })).toHaveCount(0);
 });
 
-// 화면 전환(SSGOI) 관련 테스트입니다. 전환 중 겹침, 동작 줄이기, 404, 스크롤 위치 복원 등을 확인합니다.
+// 화면 전환(React ViewTransition) 관련 테스트입니다. 부조가 이어지는 전환, 동작 줄이기, 404, 스크롤 위치 복원 등을 확인합니다.
 test.describe('화면 전환', () => {
   /**
-   * 그려진 프레임마다 화면에 보이는 라우트 경계 수를 기록합니다. 전환 중에는 두 화면이 겹칩니다.
-   * 겹친 프레임 수(overlapFrames)도 셉니다. 동작 줄이기에서는 전환이 한 프레임 안에 끝납니다.
+   * 그려진 프레임마다 화면 전환(View Transitions)의 애니메이션이 돌고 있는지 기록합니다.
+   * 전환의 사진들은 ::view-transition-… 가상 요소에서 움직이므로, 그 가상 요소의 이름을 모으고 움직인 프레임 수를 셉니다.
+   * 앱 안 이동은 문서를 새로 받지 않아 이 기록이 이동 뒤에도 남습니다.
    */
-  async function trackOverlap(page: Page) {
+  async function trackTransition(page: Page) {
     await page.evaluate(() => {
-      const w = window as unknown as { __maxPages: number; __overlapFrames: number };
-      w.__maxPages = 0;
-      w.__overlapFrames = 0;
+      const w = window as unknown as { __vtFrames: number; __vtPseudo: string[] };
+      w.__vtFrames = 0;
+      w.__vtPseudo = [];
       const tick = () => {
-        const visible = [...document.querySelectorAll('[data-ssgoi-transition]')].filter(
-          (el) => el.getClientRects().length > 0,
-        );
-        w.__maxPages = Math.max(w.__maxPages, visible.length);
-        if (visible.length > 1) w.__overlapFrames += 1;
+        const pseudo = document
+          .getAnimations()
+          .map((a) => (a.effect instanceof KeyframeEffect ? (a.effect.pseudoElement ?? '') : ''))
+          .filter((name) => name.startsWith('::view-transition'));
+        if (pseudo.length > 0) w.__vtFrames += 1;
+        for (const name of pseudo) if (!w.__vtPseudo.includes(name)) w.__vtPseudo.push(name);
         requestAnimationFrame(tick);
       };
       tick();
     });
   }
-  const maxPages = (page: Page) => page.evaluate(() => (window as unknown as { __maxPages: number }).__maxPages);
-  const overlapFrames = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __overlapFrames: number }).__overlapFrames);
+  const transitionFrames = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __vtFrames: number }).__vtFrames);
+  const transitionPseudo = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __vtPseudo: string[] }).__vtPseudo);
 
   /**
-   * 화면이 열린 뒤 몇 프레임 기다립니다. SSGOI는 화면이 열린 직후 10프레임 동안의 스크롤을 기록하지 않으므로
-   * (스크롤 복원 중의 움직임을 사용자의 스크롤로 착각하지 않으려는 것), 사람이 스크롤하듯 그 뒤에 움직입니다.
+   * 화면이 열린 뒤 몇 프레임 기다립니다. 사람이 스크롤하듯, 화면이 자리를 잡은 뒤에 움직입니다.
    */
   const waitForFrames = (page: Page, frames = 15) =>
     page.evaluate(
@@ -562,74 +564,41 @@ test.describe('화면 전환', () => {
   };
   const distanceFrom = (page: Page, position: number) => async () => Math.abs((await scrollY(page)) - position);
 
+  /** 검의 회랑의 첫 카드를 눌러 상세로 갑니다. 그 도검의 주소(slug)를 돌려줍니다. */
   async function openFirstSword(page: Page) {
     await page.goto('/');
     await waitForHydration(page);
-    const art = page.locator('[data-hero-exit-key]').first();
-    await expect(art).toBeVisible();
-    const slug = await art.getAttribute('data-hero-exit-key');
-    await trackOverlap(page);
-    await page.locator(`a[href$="/swords/${slug}"]`).first().click();
+    const card = page.locator('main a[href*="/swords/"]').first();
+    await expect(card).toBeVisible();
+    const slug = (await card.getAttribute('href'))?.split('/').pop() ?? '';
+    await trackTransition(page);
+    await card.click();
     await expect(page).toHaveURL(new RegExp(`/swords/${slug}$`));
-    // 카드 부조와 같은 키를 단 상세의 큰 부조로 날아갑니다.
-    await expect(page.locator(`[data-hero-enter-key="${slug}"]`)).toBeVisible();
+    await expect(page.locator('main svg[role="img"]').first()).toBeVisible();
     await waitForPageTransition(page);
+    return slug;
   }
 
-  test('도검 카드를 누르면 두 화면이 겹쳐 움직이고, 끝나면 하나만 남는다', async ({ page }) => {
+  test('도검 카드를 누르면 카드의 부조가 상세의 부조로 이어지며 화면이 바뀌고, 끝나면 화면이 하나만 남는다', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await openFirstSword(page);
-    expect(await maxPages(page)).toBe(2);
-    // 실측: 움직이면 두 화면이 12~20프레임 겹칩니다(데스크톱 12, 모바일 18~20).
-    expect(await overlapFrames(page)).toBeGreaterThan(5);
+    const slug = await openFirstSword(page);
+    // 전환이 여러 프레임에 걸쳐 움직였습니다.
+    expect(await transitionFrames(page)).toBeGreaterThan(5);
+    // 카드와 상세의 부조가 같은 이름(sword-<slug>)으로 짝지어 움직였습니다.
+    expect((await transitionPseudo(page)).some((name) => name.includes(`sword-${slug}`))).toBe(true);
+    await expect(page.locator('[data-route]')).toHaveCount(1);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await waitForPageTransition(page);
   });
 
-  test('카드 부조를 복제할 때 SVG 하위 요소마다 계산 스타일을 옮겨 적지 않는다(전환 멈춤 방지 패치)', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
-    await waitForHydration(page);
-    const art = page.locator('[data-hero-exit-key]').first();
-    await expect(art).toBeVisible();
-    const slug = await art.getAttribute('data-hero-exit-key');
-    // 전환 중 SSGOI가 만든 복제본(data-ssgoi-crossfade)의 인라인 스타일 속성 수를 셉니다.
-    const cloned = page.waitForFunction(
-      () => {
-        const svg = document.querySelector('svg[data-ssgoi-crossfade]');
-        if (!svg) return null;
-        const children = [...svg.querySelectorAll('*')] as SVGElement[];
-        return {
-          root: svg instanceof SVGElement ? svg.style.length : 0,
-          children: children.length,
-          maxChild: Math.max(0, ...children.map((child) => child.style.length)),
-        };
-      },
-      undefined,
-      { polling: 'raf' },
-    );
-    await page.locator(`a[href$="/swords/${slug}"]`).first().click();
-    const { root, children, maxChild } = (await (await cloned).jsonValue()) as {
-      root: number;
-      children: number;
-      maxChild: number;
-    };
-    expect(children).toBeGreaterThan(50);
-    // 최상위 svg에는 계산 스타일 전체(실측 555개)를 옮기고, 하위 요소에는 애니메이션·전환 끄기 값(실측 17개)만 남습니다.
-    // 패치 전에는 하위 요소 수백 개마다 500개 넘게 옮겨 적어, 카드를 누르면 화면이 멈췄습니다(CPU 4배 감속에서 1.4초).
-    expect(root).toBeGreaterThan(100);
-    expect(maxChild).toBeLessThan(50);
-    await waitForPageTransition(page);
-  });
-
-  test('동작 줄이기를 켜면 움직이지 않고 바로 바뀐다(겹침은 몇 프레임 안)', async ({ page }) => {
+  test('동작 줄이기를 켜면 움직이지 않고 바로 바뀐다(전환은 몇 프레임 안)', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openFirstSword(page);
-    // 스크롤 정책을 지키려고 규칙은 그대로 두고 전환만 즉시 끝나게 하므로, 준비와 정리 동안 두 화면이 몇 프레임 함께 있습니다(실측 2~3).
-    expect(await overlapFrames(page)).toBeLessThanOrEqual(4);
+    // CSS가 전환의 애니메이션을 끄므로(globals.css), 준비와 정리에 드는 몇 프레임 말고는 움직임이 없습니다.
+    expect(await transitionFrames(page)).toBeLessThanOrEqual(4);
   });
 
   test('언어를 바꾸면 문서를 새로 받아 화면이 하나만 남는다', async ({ page }) => {
@@ -638,7 +607,7 @@ test.describe('화면 전환', () => {
     await page.getByRole('navigation', { name: '언어' }).last().getByRole('link', { name: 'English' }).click();
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('[data-ssgoi-transition]')).toHaveCount(1);
+    await expect(page.locator('[data-route]')).toHaveCount(1);
   });
 
   test('없는 주소는 404로 응답한다', async ({ request }) => {
@@ -681,7 +650,7 @@ test.describe('화면 전환', () => {
     });
   }
 
-  // SSGOI 7.5.0은 문서의 첫 화면을 맨 위로 보내 브라우저가 되살린 위치를 지웠습니다. patches/@ssgoi__core@7.5.0.patch로 고칩니다.
+  // 새로고침하면 브라우저가 보던 위치를 되살립니다. 화면 전환 코드가 그 위치를 지우지 않아야 합니다.
   test('새로고침해도 보던 자리를 지키고, 그 자리에서 상세로 갔다 돌아와도 같은 자리다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');

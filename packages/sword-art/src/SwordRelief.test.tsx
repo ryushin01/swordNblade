@@ -41,14 +41,8 @@ describe('SwordRelief', () => {
     expect(decorative).not.toContain('role="img"');
   });
 
-  it('화면 전환 짝을 달면 쪽마다 다른 data 속성을 붙이고, 한 화면의 여러 부조는 필터 id가 겹치지 않는다', () => {
+  it('한 화면의 여러 부조는 필터 id가 겹치지 않는다', () => {
     const art = SEED_SWORDS[0]!.art;
-    expect(renderToStaticMarkup(<SwordRelief art={art} transition={{ side: 'exit', key: 'ssangsudo' }} />)).toContain(
-      'data-hero-exit-key="ssangsudo"',
-    );
-    expect(renderToStaticMarkup(<SwordRelief art={art} transition={{ side: 'enter', key: 'ssangsudo' }} />)).toContain(
-      'data-hero-enter-key="ssangsudo"',
-    );
     const page = renderToStaticMarkup(
       <>
         <SwordRelief art={art} />

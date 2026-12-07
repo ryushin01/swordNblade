@@ -108,11 +108,6 @@ export interface SwordReliefProps {
   /** 상세 갤러리 확대 보기: 전체, 손잡이, 칼끝 */
   focus?: ReliefFocus;
   className?: string;
-  /**
-   * 화면 전환(SSGOI hero)의 짝 표시. 목록의 그림(exit)과 상세의 그림(enter)에 같은 key를 달면
-   * 화면을 옮길 때 그림이 그 자리로 날아갑니다.
-   */
-  transition?: { side: 'exit' | 'enter'; key: string };
 }
 
 /**
@@ -126,7 +121,6 @@ export function SwordRelief({
   depth = 1,
   focus = 'full',
   className,
-  transition,
 }: SwordReliefProps) {
   // 필터·그라디언트·clipPath의 id가 다른 도검 그림과 겹치지 않게 그림마다 고유한 머리말을 붙입니다.
   const rawId = useId();
@@ -145,8 +139,6 @@ export function SwordRelief({
       viewBox={viewBox}
       className={className}
       xmlns="http://www.w3.org/2000/svg"
-      // 화면 전환의 짝 표시입니다. `[계산한 이름]: 값` 문법으로 data-hero-exit-key 또는 data-hero-enter-key 속성을 답니다.
-      {...(transition ? { [`data-hero-${transition.side}-key`]: transition.key } : {})}
       // 접근성: 이름이 있으면 그림으로 읽히게 하고, 없으면 스크린 리더가 건너뛰게 숨깁니다.
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true, focusable: false })}
     >

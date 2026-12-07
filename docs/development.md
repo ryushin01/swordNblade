@@ -184,7 +184,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 
 ## 도검별 공유 이미지
 
-`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.
+`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.
 
 ## 성능 (Lighthouse, 모바일)
 

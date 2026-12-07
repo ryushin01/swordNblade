@@ -1,5 +1,15 @@
 # 버전 기록
 
+## 1.19.2 - 2026-12-08
+
+의존성을 갱신했습니다. 화면과 기능은 그대로입니다.
+
+- 운영 의존성: Next.js 16.4.6, TanStack Query 5.108.4, Ant Design 6.7.2, MSW 3.0.7(두 앱의 `mockServiceWorker.js`도 다시 만듦), next-intl 4.15.3, @sentry/browser 11.16.0, lucide-react 1.78.0, tailwind-merge 3.7.1
+- 개발 의존성: Playwright 1.65.1, Vitest 5.1.1, Storybook 10.6.8, Vite 8.3.8, Prettier 3.10.1, Turborepo 2.11.13, Steiger 0.10.0, eslint-config-next 16.4.6, lint-staged 17.6.2, jsdom 31.0.1, @lhci/cli 0.16.1, @testing-library/user-event 14.6.13, @vitejs/plugin-react 6.3.0, fontverter 2.1.0
+- CI: 시각 회귀가 쓰는 Playwright Docker 이미지를 `v1.65.1-noble`로 맞춤. 패키지만 올리면 컨테이너에 맞는 브라우저가 없어 실패함(Dependabot PR #85가 이 까닭으로 실패). Playwright를 올릴 때는 `.github/workflows/ci.yml`의 이미지 버전도 함께 올림
+- 커밋 훅: lint-staged의 ESLint에 `--no-warn-ignored`를 더함. ESLint가 검사하지 않는 자동 생성 파일(`mockServiceWorker.js`)을 커밋할 때 "무시된 파일" 경고가 경고 0건 조건에 걸려 커밋이 막혔음
+- Dependabot PR #84·#85와 같은 변경을 다시 만들어 병합함
+
 ## 1.19.1 - 2026-12-08
 
 도검별 공유 이미지(링크를 공유할 때 보이는 그림) 374장을 지금 화면의 팔레트로 다시 만들었습니다.

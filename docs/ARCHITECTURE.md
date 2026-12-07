@@ -11,6 +11,7 @@ pnpm 워크스페이스 + Turborepo 모노레포입니다. 구현 메모는 `doc
 | `packages/api` | Mock API 계약(zod 스키마 + Zodios), axios 클라이언트, `ApiRequestError` |
 | `packages/domain` | 타입, 관세 계산 `estimateCustoms`, 표시 형식 |
 | `packages/mocks` | 시드 데이터, Mock DB, MSW 핸들러(브라우저·Node 진입점) |
+| `packages/react-kit` | 두 앱이 함께 쓰는 React 훅: `useRouteId`(정적 배포의 자리표시 주소), `useMinuteNow`(분 단위 '지금'), `useStorageChange`(다른 탭의 저장소 변경), `useSubmitLock`(중복 제출 방지) |
 | `packages/sword-art` | 도검 부조 SVG 렌더러, 칼날 로고 |
 
 공유 TS 패키지는 빌드하지 않고 앱이 `transpilePackages`로 읽습니다. 공통 상태는 TanStack Query 5(서버 상태)와 Zustand 5(UI 상태)입니다.

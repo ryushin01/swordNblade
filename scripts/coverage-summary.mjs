@@ -18,6 +18,7 @@ const WORKSPACES = [
   'packages/api',
   'packages/domain',
   'packages/mocks',
+  'packages/react-kit',
   'packages/sword-art',
 ];
 // 로직 계층이 넘어야 하는 문장 커버리지(%)입니다.

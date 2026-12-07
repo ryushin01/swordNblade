@@ -1,12 +1,15 @@
 // 'use client': 파일을 고르고 올리는 동작이 있어 클라이언트 컴포넌트입니다.
 'use client';
 
-// ChangeEvent: 입력 변경 이벤트의 타입, useRef: 바꿔도 다시 그리지 않는 상자, useState: 상태.
-import { type ChangeEvent, useRef, useState } from 'react';
+// ChangeEvent: 입력 변경 이벤트의 타입, useState: 상태.
+import { type ChangeEvent, useState } from 'react';
 // 번역을 읽는 훅입니다.
 import { useTranslations } from 'next-intl';
 // 토스트 알림을 띄우는 함수입니다.
 import { toast } from 'sonner';
+
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // 프로필 사진을 바꾸는 요청 훅입니다.
 import { useUpdateAvatar } from '@/entities/session';
@@ -29,13 +32,12 @@ export function AvatarField({ user }: { user: User }) {
   // 실패했는지입니다. 실패 안내를 보여 주는 데 씁니다.
   const [failed, setFailed] = useState(false);
   // 요청이 진행 중인지 표시하는 "잠금"입니다. state가 아니라 ref인 이유: 빠르게 두 번 눌러도 다음 렌더를 기다리지 않고 즉시 막기 위해서입니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
 
   // 사진을 저장합니다(null이면 지우기).
   const save = (file: Blob | null) => {
     // 이미 진행 중이면 무시합니다(중복 요청 방지).
-    if (lockRef.current) return;
-    lockRef.current = true;
+    if (!lock.acquire()) return;
     // 이전 실패 안내를 지웁니다.
     setFailed(false);
     update.mutate(file, {
@@ -45,7 +47,7 @@ export function AvatarField({ user }: { user: User }) {
       onError: () => setFailed(true),
       // 성공·실패와 상관없이 끝나면 잠금을 풉니다.
       onSettled: () => {
-        lockRef.current = false;
+        lock.release();
       },
     });
   };

@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   // next dev가 AGENTS.md에 영어 에이전트 안내 블록을 넣지 않게 합니다. 같은 내용은 AGENTS.md에 한국어로 적었습니다.
   agentRules: false,
   basePath: '/admin',
-  transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/sword-art'],
+  transpilePackages: ['@snb/api', '@snb/domain', '@snb/mocks', '@snb/react-kit', '@snb/sword-art'],
   reactStrictMode: true,
   async headers() {
     // 어드민만 따로 열렸을 때 워커가 /admin(끝 슬래시 없음) 화면까지 맡을 수 있게 범위를 넓힙니다.

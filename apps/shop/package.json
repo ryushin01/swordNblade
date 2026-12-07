@@ -1,6 +1,6 @@
 {
   "name": "@snb/shop",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,6 +29,7 @@
     "@snb/api": "workspace:*",
     "@snb/domain": "workspace:*",
     "@snb/mocks": "workspace:*",
+    "@snb/react-kit": "workspace:*",
     "@snb/sword-art": "workspace:*",
     "@tanstack/react-query": "^5.107.1",
     "class-variance-authority": "^0.7.1",

@@ -1,13 +1,15 @@
 // 'use client': 제출과 오류 표시를 다루는 폼이라 클라이언트 컴포넌트입니다.
 'use client';
 
-// FormEvent: 제출 이벤트 타입, useRef: 중복 제출 잠금.
-import { type FormEvent, useRef } from 'react';
+// FormEvent: 제출 이벤트의 타입.
+import { type FormEvent } from 'react';
 // 번역을 읽는 훅입니다.
 import { useTranslations } from 'next-intl';
 
 // 이메일·비밀번호 형식 검사 함수입니다. Mock 서버도 같은 함수로 검사해 두 곳의 기준이 어긋나지 않습니다.
 import { isValidEmail, isValidPassword } from '@snb/domain';
+// 중복 제출을 막는 잠금 훅입니다(공용 패키지).
+import { useSubmitLock } from '@snb/react-kit';
 
 // 가입 요청 훅입니다.
 import { useSignup } from '@/entities/session';
@@ -35,14 +37,14 @@ export function SignupForm({ next }: { next: string }) {
   // 칸별 오류 문구·요약 제목·요약 ref와 오류 보여 주기(show)를 한 번에 받습니다.
   const { errors, message, summaryRef, show } = useFormErrors<Field>();
   // 중복 제출 잠금입니다.
-  const lockRef = useRef(false);
+  const lock = useSubmitLock();
 
   // 폼을 제출하면 불립니다.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     // 페이지가 새로 고쳐지는 기본 동작을 막습니다.
     event.preventDefault();
     // 이미 요청 중이면 무시합니다.
-    if (lockRef.current) return;
+    if (lock.isLocked()) return;
     // 입력값은 제출할 때 FormData로 한 번에 읽습니다(비제어 입력).
     const form = new FormData(event.currentTarget);
     const name = String(form.get('name') ?? '').trim();
@@ -61,7 +63,7 @@ export function SignupForm({ next }: { next: string }) {
     if (Object.keys(nextErrors).length > 0) return show(nextErrors, t('checkError'));
 
     // 잠그고 요청을 보냅니다. 확인 칸의 값은 서버에 보내지 않습니다.
-    lockRef.current = true;
+    lock.acquire();
     signup.mutate(
       { name, email, password },
       {
@@ -69,7 +71,7 @@ export function SignupForm({ next }: { next: string }) {
         onSuccess: () => router.replace(next),
         onError: (error) => {
           // 실패하면 잠금을 풉니다.
-          lockRef.current = false;
+          lock.release();
           // 409(충돌): 이미 가입된 이메일입니다. 이메일 칸의 오류로 보여 줍니다.
           if (error instanceof ApiRequestError && error.status === 409) {
             show({ email: t('errors.emailTaken') }, t('checkError'));

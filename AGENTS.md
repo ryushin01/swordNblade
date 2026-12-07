@@ -19,6 +19,7 @@ apps/admin      어드민 (포트 3001, basePath '/admin')
 packages/api        Mock API 계약(zod 스키마 + Zodios makeApi), axios 클라이언트, ApiRequestError
 packages/domain     타입, 관세 계산 estimateCustoms, 표시 형식
 packages/mocks      시드 데이터, Mock DB, MSW 핸들러
+packages/react-kit  두 앱이 함께 쓰는 React 훅(주소에서 번호 읽기, 분 단위 시계, 저장소 변경 듣기, 중복 제출 잠금)
 packages/sword-art  도검 부조 SVG 렌더러, 칼날 로고
 ```
 

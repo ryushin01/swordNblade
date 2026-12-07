@@ -92,8 +92,9 @@ export function WishlistView() {
       >
         {swords.map((sword) => (
           <li key={sword.id} className="grid border-b border-r border-line">
-            {/* 진열대 칸(상세로 가는 링크)입니다. */}
-            <SwordTile sword={sword} />
+            {/* 진열대 칸(상세로 가는 링크)입니다. 이 목록은 칸마다 테두리가 있어, 이름·가격 줄(칸의 마지막 줄)에 좌우·아래 여백을 줘 */}
+            {/* 글자가 테두리에 붙지 않게 합니다. `[&>span:last-child]`는 "이 요소의 마지막 자식 span"을 고르는 Tailwind 문법입니다. */}
+            <SwordTile sword={sword} className="[&>span:last-child]:px-3 [&>span:last-child]:pb-3" />
             {/* 찜 해제 버튼입니다. */}
             <button
               type="button"

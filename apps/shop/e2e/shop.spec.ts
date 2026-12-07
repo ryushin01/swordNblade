@@ -423,6 +423,25 @@ test('도검 비교: 상세에서 넘어와 도검을 더 고르면 주소에 �
   await expect(page).toHaveTitle(/도검 비교/);
   await expectNoA11yViolations(page);
   await expectNoHorizontalOverflow(page);
+
+  // 공유하기: 고른 조합이 주소 뒤 값에 있으므로 그 값까지 담아 공유합니다. 공유 시트를 가짜로 바꿔 넘어온 값을 확인합니다.
+  await page.evaluate(() => {
+    const w = window as unknown as { __shared?: { title?: string; text?: string; url?: string } };
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: { title?: string; text?: string; url?: string }) => {
+        w.__shared = data;
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.getByRole('button', { name: '공유하기' }).click();
+  const shared = await page.evaluate(
+    () => (window as unknown as { __shared?: { title?: string; text?: string; url?: string } }).__shared,
+  );
+  expect(shared?.title).toBe('도검 비교');
+  expect(shared?.text).toBe('쌍수도 · 와키자시');
+  expect(shared?.url).toMatch(/\/compare\?a=ssangsudo&b=wakizashi/);
 });
 
 test('전설 금속과 칠지도: 찜하고 비교할 수 있다', async ({ page }) => {

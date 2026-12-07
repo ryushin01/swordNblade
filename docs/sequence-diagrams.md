@@ -85,7 +85,7 @@ sequenceDiagram
         장바구니->>장바구니: 가격·관세율을 다시 받아 바뀐 금액을 보여 주고 다시 확인받음
     else 통과
         워커->>계산: 주문 시각의 판매가로 다시 계산 (화면이 보낸 금액은 쓰지 않음)
-        워커->>DB: 주문 저장과 재고 차감을 한 번에 (허가 대상이면 permit-review, 아니면 paid)
+        워커->>DB: 주문 저장과 재고 차감을 한 번에 (허가 대상이면 permit-review, 아니면 paid).<br/>이력의 첫 줄 { status, at, by: customer }도 함께 남김
         워커-->>장바구니: 201 주문번호·금액·주문 키(accessKey)
         장바구니->>장바구니: 주문 키를 이 기기에 남김 (snb-order-keys-v1, 최근 30개)
     end
@@ -144,7 +144,42 @@ sequenceDiagram
         워커-->>쇼핑몰: 내 주문
         손님->>쇼핑몰: 출고 전 주문 취소
         쇼핑몰->>워커: POST /api/me/orders/:id/cancel
-        워커->>DB: 상태 변경, 재고 복구
+        워커->>DB: 상태 변경, 재고 복구, 이력에 { cancelled, by: customer } 덧붙임
     end
     Note over 쇼핑몰,DB: 토큰과 데이터가 모두 브라우저 안에 있는 데모라 실제 보안은 아님
 ```
+
+## 6. 어드민의 주문 상태 변경과 이력, 기간별 매출
+
+```mermaid
+sequenceDiagram
+    actor 운영자
+    participant 주문 as 어드민 주문 화면
+    participant 대시보드 as 어드민 대시보드
+    participant 워커 as Mock API
+    participant DB as Mock DB
+
+    운영자->>주문: 주문의 상태를 고름 (예: 출고 준비)
+    주문->>워커: PATCH /api/orders/:id { status } (Bearer 어드민 토큰)
+    alt 같은 상태를 다시 고름
+        워커-->>주문: 그대로 (이력에 덧붙이지 않음)
+    else 취소로 바꿈
+        워커->>DB: 재고를 되돌리고 이력에 { cancelled, by: admin }
+    else 취소한 주문을 되살림
+        워커->>워커: 재고가 모자라면 409
+        워커->>DB: 재고를 다시 빼고 이력에 { status, by: admin }
+    else 그 밖의 상태
+        워커->>DB: 상태를 바꾸고 이력에 { status, at, by: admin }
+    end
+    워커-->>주문: 바뀐 주문 (history 포함)
+    운영자->>주문: 주문을 펼침
+    주문-->>운영자: 상태 변경 이력을 오래된 것부터 (언제 · 상태 · 누가).<br/>이력을 남기기 전 주문은 그 사실을 안내
+
+    운영자->>대시보드: 대시보드 열기
+    대시보드->>워커: GET /api/orders
+    워커-->>대시보드: 주문 목록
+    대시보드->>대시보드: salesByPeriod: 취소를 빼고 한국 시간 날짜로 묶어<br/>일별(14일)·월별(6개월) 상품 매출을 계산
+    대시보드->>대시보드: 차트 라이브러리를 따로 내려받아 막대 차트를 그림
+    대시보드-->>운영자: 차트(그림 이름에 기간·합계) + 같은 값을 담은 표
+```
+

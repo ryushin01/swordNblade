@@ -25,6 +25,8 @@ import { localizeForLocale, SwordPrice, useSword } from '@/entities/sword';
 import { CustomsBreakdown, useCustomsConfig } from '@/entities/tariff';
 // 배송 국가 셀렉트입니다.
 import { DestinationSelect } from '@/features/choose-destination';
+// 지금 화면의 주소를 공유하는 버튼입니다(도검 비교와 함께 씀).
+import { ShareButton } from '@/features/share-page';
 // 실패 응답 오류 클래스입니다(404인지 구분).
 import { ApiRequestError } from '@/shared/api';
 // 언어 경로를 붙여 주는 Link입니다.
@@ -42,7 +44,6 @@ import { DiscountPeriod } from './discount-period';
 import { RecentSwords } from './recent-swords';
 import { RelatedSwords } from './related-swords';
 import { Reviews } from './reviews';
-import { ShareButton } from './share-button';
 import { SwordGallery } from './sword-gallery';
 import { WishlistButton } from './wishlist-button';
 

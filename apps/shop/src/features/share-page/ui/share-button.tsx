@@ -12,17 +12,31 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/lib';
 
 /**
- * 이 도검 주소를 공유합니다. 공유 시트(휴대폰 등)가 있으면 그것을 열고, 없으면 주소를 복사해 알림으로 알립니다.
- * 공유 시트를 닫은 것(AbortError)은 실패로 보지 않습니다. 검색 조건 같은 주소 뒤 값은 빼고 도검 주소만 보냅니다.
+ * 지금 화면의 주소를 공유합니다. 공유 시트(휴대폰 등)가 있으면 그것을 열고, 없으면 주소를 복사해 알림으로 알립니다.
+ * 공유 시트를 닫은 것(AbortError)은 실패로 보지 않습니다.
+ *
+ * 기본은 주소 뒤의 값(?…)을 빼고 경로만 보냅니다(도검 상세). 도검 비교처럼 "무엇을 골랐는지"가 주소 뒤 값에
+ * 들어 있는 화면은 withQuery를 줘서 그 값까지 함께 보냅니다(/compare?a=…&b=…).
  */
-export function ShareButton({ title, text, className }: { title: string; text: string; className?: string }) {
+export function ShareButton({
+  title,
+  text,
+  className,
+  withQuery = false,
+}: {
+  title: string;
+  text: string;
+  className?: string;
+  // 주소 뒤의 값(?…)도 함께 보낼지입니다.
+  withQuery?: boolean;
+}) {
   // 'Share' 묶음의 번역입니다.
   const t = useTranslations('Share');
 
   // 버튼을 누르면 실행됩니다.
   const share = async () => {
-    // 출처(https://사이트)와 경로만 이어 붙입니다. ?뒤와 #뒤는 뺍니다.
-    const url = `${window.location.origin}${window.location.pathname}`;
+    // 출처(https://사이트)와 경로를 이어 붙입니다. #뒤는 언제나 빼고, ?뒤는 withQuery일 때만 붙입니다.
+    const url = `${window.location.origin}${window.location.pathname}${withQuery ? window.location.search : ''}`;
     // 공유 기능(Web Share API)이 있는 브라우저인지 확인합니다. 없는 브라우저에서 부르면 오류가 나므로 먼저 확인합니다.
     if (typeof navigator.share === 'function') {
       try {

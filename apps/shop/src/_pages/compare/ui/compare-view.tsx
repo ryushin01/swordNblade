@@ -23,6 +23,8 @@ import { SwordRelief } from '@snb/sword-art';
 // 번역 함수·판매가 컴포넌트·도검 목록 훅입니다.
 import { localizeForLocale, SwordPrice, useSwords } from '@/entities/sword';
 // 언어별 주소를 만드는 함수와 Link입니다.
+// 지금 화면의 주소를 공유하는 버튼입니다.
+import { ShareButton } from '@/features/share-page';
 import { getPathname, Link } from '@/shared/i18n';
 // 셀렉트 공통 클래스입니다.
 import { selectClassName } from '@/shared/ui';
@@ -124,6 +126,10 @@ export function CompareView({ slugs, options, initialSwords }: CompareViewProps)
         <p className="py-12 text-center text-ink-muted">{t('needPick')}</p>
       ) : (
         <>
+          {/* 고른 도검이 주소 뒤 값(?a=…&b=…)에 들어 있으므로, 그 값까지 담아 공유합니다. 받은 사람이 같은 비교를 바로 봅니다. */}
+          <p className="flex justify-end pb-2">
+            <ShareButton title={t('title')} text={swords.map((sword) => sword.name).join(' · ')} withQuery />
+          </p>
           {/* 칸 너비를 언제나 3등분으로 고정해, 고른 수와 상관없이 그림의 축척이 같습니다. */}
           <ul className="grid grid-cols-3 gap-2">
             {swords.map((sword) => (

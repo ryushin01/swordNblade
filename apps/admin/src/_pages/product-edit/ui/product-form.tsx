@@ -346,6 +346,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col xs={12} md={4}>
+                {/* 분류·형태·출고지는 정해진 값 가운데 하나를 고르는 셀렉트입니다. 선택지는 도메인의 목록(SWORD_CATEGORIES 등)에서 만들어, 목록이 늘면 여기도 함께 늘어납니다. */}
                 <Form.Item name="category" label="분류" rules={[{ required: true }]}>
                   <Select options={SWORD_CATEGORIES.map((value) => ({ value, label: CATEGORY_LABEL[value] }))} />
                 </Form.Item>
@@ -366,6 +367,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col span={24}>
+                {/* 시대·한 줄 소개·설명은 쇼핑몰 상세에 그대로 보이는 글입니다. */}
                 <Form.Item name="era" label="시대" rules={[{ required: true, message: '시대를 입력해 주세요.' }]}>
                   <Input />
                 </Form.Item>
@@ -392,9 +394,11 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           </Card>
 
           {/* 판매·제원 카드입니다: 가격, 재고, 길이, 무게, 재질, 날 형태. */}
+          {/* 판매·제원 카드: 가격·재고와, 도검의 치수·무게·소재·날 종류입니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>판매·제원</h2>} style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col xs={12} md={6}>
+                {/* InputNumber는 숫자만 받는 입력입니다. 가격처럼 큰 수는 천 단위로 끊어 보여 줍니다. */}
                 <Form.Item name="price" label="가격(원)" rules={[{ required: true, message: '가격을 입력해 주세요.' }]}>
                   <InputNumber
                     min={0}
@@ -410,6 +414,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col xs={12} md={6}>
+                {/* 칼날 길이는 제원이면서 그림의 길이이기도 합니다. 저장할 때 그림(art.blade.length)에도 같은 값을 넣습니다(normalizeArt). */}
                 <Form.Item
                   name={['specs', 'bladeLength']}
                   label="칼날 길이(mm)"
@@ -446,6 +451,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col xs={24} md={6}>
+                {/* 날 종류: 진검(sharp)이고 칼날이 15cm 이상이면 쇼핑몰이 소지허가 대상으로 표시합니다. */}
                 <Form.Item
                   name={['specs', 'edge']}
                   label="날"
@@ -464,6 +470,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           </Card>
 
           {/* 할인 카드입니다: 할인율과 시작일·종료일(선택). 아래에 판매가 미리보기가 나옵니다. */}
+          {/* 할인 카드: 할인율과 기간(한국 시간 날짜)입니다. 모두 비우면 할인이 없습니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>할인</h2>} style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col xs={24} md={6}>
@@ -506,6 +513,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={9}>
+                {/* 시작일·종료일은 비워 둘 수 있습니다. 빈 글자('')는 "값 없음"(undefined)으로 바꿔 저장합니다(normalize). */}
                 <Form.Item
                   name={['discount', 'startsAt']}
                   label="시작일"
@@ -542,6 +550,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           </Card>
 
           {/* 일러스트 카드입니다: 다른 도검의 형태를 본뜨거나, 부품(코등이·손잡이·폼멜·칼끝)과 색을 고릅니다. */}
+          {/* 일러스트 카드: 부조 그림의 생김새를 정하는 값들입니다. 값을 바꾸면 오른쪽 미리보기가 바로 다시 그려집니다. */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>일러스트</h2>}>
             <Form.Item label="형태 본뜨기" extra="다른 상품의 모양과 색을 그대로 가져온 뒤 고칠 수 있습니다.">
               <Select
@@ -549,6 +558,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 aria-label="형태를 가져올 상품"
                 options={(swords.data ?? []).map((sword) => ({ value: sword.id, label: sword.name }))}
                 // 도검을 고르면 그 도검의 그림 값으로 폼을 채우고, 폼에 칸이 없는 값의 기준(artBase)도 바꿉니다.
+                // 고른 상품의 그림을 폼에 통째로 넣고, 폼에 칸이 없는 그림 값의 기준(artBase)도 그 상품의 것으로 바꿉니다.
                 onChange={(id: string) => {
                   const source = swords.data?.find((sword) => sword.id === id);
                   if (source) {
@@ -560,6 +570,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Form.Item>
             <Row gutter={16}>
               <Col xs={12} md={6}>
+                {/* 이름이 배열(['art', 'blade', 'width'])이면 "art 안의 blade 안의 width"처럼 깊은 값을 가리킵니다. */}
                 <Form.Item name={['art', 'blade', 'width']} label="칼날 너비(mm)" rules={[{ required: true }]}>
                   <InputNumber min={10} max={80} style={{ width: '100%' }} />
                 </Form.Item>
@@ -585,6 +596,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
               <Col xs={12} md={6}>
+                {/* 코등이·손잡이 감기·끝장식·칼끝은 종류를 고르는 셀렉트입니다. Object.entries로 { 값: 이름 } 표를 [값, 이름] 쌍의 배열로 바꿔 선택지를 만듭니다. */}
                 <Form.Item name={['art', 'guard', 'type']} label="코등이" rules={[{ required: true }]}>
                   {/* 선택지는 이름표 객체에서 만들어 냅니다. */}
                   <Select options={Object.entries(GUARD_LABEL).map(([value, label]) => ({ value, label }))} />
@@ -618,6 +630,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                 </Form.Item>
               </Col>
             </Row>
+            {/* 칼날 무늬는 켜고 끄는 값(boolean)이라 체크박스로 받습니다. valuePropName="checked"는 "값을 value가 아니라 checked 속성으로 주고받아라"는 뜻입니다. */}
             <Form.Item label="칼날 무늬" style={{ marginBottom: 16 }}>
               <Flex wrap gap={16}>
                 <Form.Item name={['art', 'blade', 'fuller']} valuePropName="checked" noStyle>
@@ -651,6 +664,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                   {fields.map((field, index) => (
                     <Row key={field.key} gutter={12} align="top">
                       <Col xs={24} md={6}>
+                        {/* 이야기 한 줄은 '때'와 '내용' 두 칸입니다. field.name은 줄의 순번이라 [순번, 'when']이 그 줄의 '때'를 가리킵니다. */}
                         <Form.Item name={[field.name, 'when']} label={`이야기 ${index + 1}: 때`}>
                           <Input placeholder="예: 1790, 전설" />
                         </Form.Item>
@@ -659,6 +673,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
                         <Form.Item
                           name={[field.name, 'text']}
                           label={`이야기 ${index + 1}: 내용`}
+                          // '때'를 적었으면 '내용'도 있어야 합니다. dependencies로 '때'가 바뀔 때 이 검사도 다시 돌립니다.
                           dependencies={[['stories', field.name, 'when']]}
                           rules={[
                             ({ getFieldValue }) => ({
@@ -694,6 +709,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           </Card>
 
           {/* 사진 카드입니다. */}
+          {/* 사진 카드: 여러 장을 올리고 대체 텍스트를 붙입니다(ImagesField). */}
           <Card title={<h2 style={{ margin: 0, fontSize: 16 }}>사진</h2>} style={{ marginTop: 16 }}>
             <ImagesField />
           </Card>
@@ -708,6 +724,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
             </Typography.Paragraph>
             <Row gutter={16}>
               <Col xs={24} md={12}>
+                {/* 영어 카드: 쇼핑몰 영어 화면(/en)에 보일 글입니다. 비워 두면 영어 화면에서도 한국어 글이 보입니다. */}
                 <Form.Item name={['translations', 'en', 'era']} label="영어 시대">
                   <Input lang="en" />
                 </Form.Item>
@@ -729,6 +746,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
               </Col>
             </Row>
             {/* 영어 이야기 목록입니다(영어 번역 카드 안). */}
+            {/* 영어 이야기도 줄 수가 변하므로 Form.List로 다룹니다. */}
             <Form.List name={['translations', 'en', 'stories']}>
               {(fields, { add, remove }) => (
                 <Flex vertical gap={12}>
@@ -772,6 +790,7 @@ export function ProductForm({ initial }: { initial?: Sword }) {
           >
             {/* 오른쪽의 미리보기입니다. 폼 값이 바뀔 때마다 그림이 바로 바뀝니다. */}
             {previewArt ? (
+              // 미리보기: 폼 값을 저장할 때와 같은 방식으로 정리한 그림(previewArt)을 그립니다.
               <SwordRelief
                 art={previewArt}
                 pigment={0.85}

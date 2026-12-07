@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.19.2-112b46)
+![version](https://img.shields.io/badge/version-1.20.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -70,7 +70,7 @@
 | 회원 | 회원가입·로그인, 내 계정(회원 정보·내 주문, 출고 전 주문 취소). 로그인하면 주문서에 이름과 이메일이 채워집니다. |
 | 후기 | 구매한 회원만 별점과 글을 남기고, 프로필 사진이 원형으로 보입니다. |
 | 도검 연표 | 역사 도검을 시대와 지역 표로 펼쳐 봅니다. |
-| 찜·비교 | 도검을 찜해 모아 보고(로그인하면 계정에 저장, 찜한 순·가격·길이로 정렬), 최대 3점을 같은 축척과 제원 표로 비교합니다. 상세 아래에 같은 지역의 도검을 추천하고, 최근 본 도검(정렬·기록 지우기 가능)을 보여 줍니다. 상세에서 공유 시트나 주소 복사로 도검을 공유합니다. |
+| 찜·비교 | 도검을 찜해 모아 보고(로그인하면 계정에 저장, 찜한 순·가격·길이로 정렬), 최대 3점을 같은 축척과 제원 표로 비교하고 고른 조합을 주소로 공유합니다. 상세 아래에 같은 지역의 도검을 추천하고, 최근 본 도검(정렬·기록 지우기 가능)을 보여 줍니다. 상세에서 공유 시트나 주소 복사로 도검을 공유합니다. |
 
 **어드민** (`apps/admin`, Ant Design, 쇼핑몰 주소의 `/admin`)
 
@@ -125,7 +125,7 @@ pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000
 | `pnpm --filter @snb/shop visual` / `pnpm visual:docker [--update]` | 시각 회귀: 주요 화면(데스크톱·모바일, 한·영)과 모든 스토리를 기준 이미지와 비교 (Linux만, macOS는 Docker로) |
 | `pnpm --filter @snb/shop screenshots` | README 화면과 사이트 공유 그림(`public/og.jpg`) 다시 찍기 (먼저 `ADMIN_ORIGIN=http://localhost:3102 pnpm build`, 브라우저 안 Mock 데이터) |
 | `pnpm --filter @snb/shop storybook` | 쇼핑몰 Storybook (`http://localhost:6006`) |
-| `pnpm --filter @snb/shop fonts` | 한글 웹 폰트(화면·상세 글자 파일과 나머지 조각) 다시 만들기 (화면 글자를 바꾼 뒤, `pip install fonttools brotli` 필요) |
+| `pnpm --filter @snb/shop fonts` | 한글 웹 폰트(화면·상세 글자 파일과 나머지 조각) 다시 만들기 (화면 글자를 바꾼 뒤. 파이썬의 fontTools·brotli가 필요하며, 설치가 막힌 환경은 가상 환경을 만들어 `FONTS_PYTHON`으로 알려 줌: `docs/development.md` '한글 글꼴 다시 만들기') |
 
 ## 프로젝트 구조
 
@@ -150,7 +150,7 @@ docs/          문서와 스크린샷
 | [디자인](docs/design.md) | 참고 사이트, 글꼴, 팔레트와 대비, 부조 일러스트 원리, 언어·모바일 화면 |
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Pages 정적 배포(되돌리는 방법 포함), 배포 후 검사, Dependabot |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | Mock API 시작(서비스 워커·페이지 안 모드), 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문(금액 변경·품절), 주문 확인과 비회원 조회, 회원 로그인과 내 주문 |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | Mock API 시작(서비스 워커·페이지 안 모드), 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문(금액 변경·품절), 주문 확인과 비회원 조회, 회원 로그인과 내 주문, 어드민의 주문 상태 변경 이력과 기간별 매출 |
 | [아키텍처](docs/ARCHITECTURE.md) | 구성, FSD 구조, 데이터 흐름, multi-zones |
 | [운영 매뉴얼](docs/RUNBOOK.md) | 배포 확인, 롤백, 자주 겪는 문제 |
 | [기술 결정 기록](docs/adr/001-monorepo-mock-api.md) | 모노레포와 브라우저 Mock API |

@@ -183,6 +183,27 @@ const fontFace = (family, weight, url, range) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;` +
   `src:url('${url}') format('woff2');unicode-range:${range}}`;
 
+// 이름표를 바꾸는 단계(rename-font.py)가 쓰는 파이썬입니다. Homebrew의 python3처럼 패키지 설치가 막힌 환경에서는
+// 가상 환경을 만들어 그 파이썬을 FONTS_PYTHON으로 알려 줍니다:
+//   python3 -m venv ~/.venvs/snb-fonts && ~/.venvs/snb-fonts/bin/pip install fonttools brotli
+//   FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
+const PYTHON = process.env.FONTS_PYTHON ?? 'python3';
+
+// 파일을 만들기 전에 필요한 도구가 있는지 먼저 확인합니다. 마지막 단계에서야 실패하면 글꼴 파일이 반쯤 바뀐 채로 남기 때문입니다.
+// --check는 파일을 만들지 않고 파이썬도 쓰지 않으므로 확인하지 않습니다.
+if (!CHECK && config.fonts.some((font) => font.rename)) {
+  try {
+    execFileSync(PYTHON, ['-c', 'import fontTools, brotli'], { stdio: 'ignore' });
+  } catch {
+    console.error(
+      `${PYTHON}에서 fontTools·brotli를 찾지 못했습니다. 글꼴 파일은 바꾸지 않았습니다.\n` +
+        '  python3 -m venv ~/.venvs/snb-fonts && ~/.venvs/snb-fonts/bin/pip install fonttools brotli\n' +
+        '  FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts',
+    );
+    process.exit(1);
+  }
+}
+
 const { screen, detail: detailText } = await screenText();
 // 다른 화면에도 쓰이는 글자는 화면 글자 파일에 두고, 상세 화면의 긴 글에만 쓰인 글자만 상세 글자 파일로
 const detailOnly = new Set([...detailText].filter((cp) => !screen.has(cp)));
@@ -295,9 +316,9 @@ for (const font of config.fonts) {
   // 같은 조각 번호의 굵기들을 이웃하게 두어 gzip이 반복되는 unicode-range를 줄이게 함
   restRules.sort((a, b) => a.index - b.index || Number(a.weight) - Number(b.weight));
   await writeFile(path.join(REST, `${slug}-rest.css`), `${HEADER}${restRules.map((r) => r.rule).join('\n')}\n`);
-  // OFL 예약 이름이 있는 글꼴은 줄인 파일의 이름표도 바꿈(fontTools 필요: pip install fonttools brotli)
+  // OFL 예약 이름이 있는 글꼴은 줄인 파일의 이름표도 바꿈(fontTools 필요. 맨 위의 PYTHON과 미리 확인 참고)
   if (font.rename && written.length)
-    execFileSync('python3', [path.join(ROOT, 'scripts/fonts/rename-font.py'), family, ...written], {
+    execFileSync(PYTHON, [path.join(ROOT, 'scripts/fonts/rename-font.py'), family, ...written], {
       stdio: 'inherit',
     });
 }

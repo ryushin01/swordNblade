@@ -42,6 +42,20 @@ describe('ShareButton', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
+  it('withQuery를 주면 주소 뒤의 값까지 담아 공유한다(도검 비교: 무엇을 골랐는지가 주소에 있음)', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    window.history.replaceState(null, '', '/compare?a=ssangsudo&b=claymore#top');
+    renderWithProviders(<ShareButton title="도검 비교" text="쌍수도 · 클레이모어" withQuery />);
+    await userEvent.click(screen.getByRole('button', { name: '공유하기' }));
+    // ?뒤의 값은 담고, #뒤는 뺍니다.
+    expect(share).toHaveBeenCalledWith({
+      title: '도검 비교',
+      text: '쌍수도 · 클레이모어',
+      url: `${window.location.origin}/compare?a=ssangsudo&b=claymore`,
+    });
+  });
+
   it('공유 시트를 닫으면 아무것도 하지 않고, 공유 시트가 없으면 주소를 복사해 알린다', async () => {
     // 사용자가 공유 시트를 닫은 경우(AbortError)를 흉내 냅니다.
     Object.defineProperty(navigator, 'share', {

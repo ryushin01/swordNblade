@@ -182,6 +182,20 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - 새 버전을 올릴 때 따로 할 일은 없습니다. CHANGELOG에 `## x.y.z - YYYY-MM-DD` 절과 첫 문단(없으면 첫 목록 항목)을 쓰면 다음 빌드의 피드에 실립니다. 도검 추가는 `seed-bundle.ts`의 `ADDED_IN`에 등록한 시드 버전을 CHANGELOG에도 "시드 버전 N"으로 적어야 날짜가 맞게 나옵니다(없으면 가장 오래된 릴리스 날짜).
 - 검사: 단위 테스트(`changelog.test.ts`, `feed.test.ts`, `metadata.test.ts`)와 E2E(`e2e/feed.spec.ts`).
 
+## 한글 글꼴 다시 만들기
+
+보관용 한글 글꼴(SnbBatang, Storybook 미리보기용)은 화면에 쓰인 글자만 담은 서브셋입니다. 쇼핑몰이 읽는 소스(`apps/shop/src`와 `packages/domain` 등 `scripts/fonts/config.json`의 `scan`)에 새 한글이 들어오면 단위 테스트(`fonts.test.ts` → `node scripts/build-fonts.mjs --check`)가 빠진 글자를 알리며 실패합니다.
+
+- 먼저 그 문구가 쇼핑몰에 필요한지 봅니다. 어드민에서만 쓰는 문구는 `packages/domain`이 아니라 어드민 화면 슬라이스에 둡니다(1.19.0의 주문 이력 '고객'·'시스템'이 그랬음).
+- 다시 만들 때는 `pnpm --filter @snb/shop fonts`입니다. 마지막 단계(이름표 바꾸기)가 파이썬의 fontTools·brotli를 씁니다. Homebrew의 python3처럼 패키지 설치가 막힌 환경에서는 가상 환경을 만들고 `FONTS_PYTHON`으로 알려 줍니다.
+
+```bash
+python3 -m venv ~/.venvs/snb-fonts && ~/.venvs/snb-fonts/bin/pip install fonttools brotli
+FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
+```
+
+- 스크립트는 시작할 때 이 도구가 있는지 먼저 확인하고, 없으면 글꼴 파일을 바꾸지 않고 멈춥니다(1.20.0 전에는 마지막 단계에서 실패해 파일이 반쯤 바뀐 채 남았음). 같은 입력이면 결과 파일은 같습니다.
+
 ## 도검별 공유 이미지
 
 `apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.

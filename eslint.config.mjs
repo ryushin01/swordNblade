@@ -1,6 +1,9 @@
+// Next.js가 권장하는 규칙 묶음(Core Web Vitals, TypeScript)입니다.
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
+// Prettier와 겹치는 서식 규칙을 끄는 설정입니다. 서식은 Prettier가, 코드 품질은 ESLint가 맡습니다.
 import prettier from 'eslint-config-prettier';
+// import 줄을 정해진 순서로 정렬해 주는 플러그인입니다.
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 // eslint-config-next가 등록한 jsx-a11y 플러그인을 그대로 씁니다. 플러그인을 다시 등록하면 중복 오류가 납니다.
@@ -8,6 +11,7 @@ const jsxA11y = nextCoreWebVitals.find((config) => config.plugins?.['jsx-a11y'])
 
 /** 모노레포 전체에 하나의 설정을 씁니다. 각 패키지의 `pnpm lint`가 이 파일을 찾아 씁니다. */
 const eslintConfig = [
+  // 검사하지 않을 폴더입니다(빌드 결과물, 내려받은 패키지, 자동으로 만든 파일).
   {
     ignores: [
       '**/.next/**',
@@ -25,6 +29,7 @@ const eslintConfig = [
       '**/.turbo/**',
     ],
   },
+  // 배열을 펼쳐(...) 넣습니다. 뒤에 오는 설정이 앞의 것을 덮어씁니다.
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
@@ -53,6 +58,7 @@ const eslintConfig = [
         'error',
         {
           groups: [
+            // 그룹마다 정규식으로 "어떤 import가 이 묶음인지" 적습니다. \u0000은 플러그인이 `import type`과 CSS 같은 부수 효과 import에 붙이는 표시입니다.
             ['^react$', '^react-dom', '^next', '^@?\\w'],
             ['^@snb/'],
             ['^@/'],

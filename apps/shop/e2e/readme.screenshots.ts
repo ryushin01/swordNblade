@@ -1,3 +1,4 @@
+// README에 넣을 스크린샷을 찍는 스크립트입니다(`pnpm --filter @snb/shop screenshots`). 검사가 아니라 그림을 만드는 용도입니다.
 import { expect, type Page, test } from '@playwright/test';
 
 /**
@@ -5,8 +6,10 @@ import { expect, type Page, test } from '@playwright/test';
  * 결과: 저장소 루트의 docs/images/*.jpg와 public/og.jpg. 상품·주문·회원은 모두 브라우저 안 Mock 데이터(가상)입니다.
  * 평소 E2E에는 들어가지 않습니다(SCREENSHOTS=1일 때만 프로젝트가 생김).
  */
+// 스크린샷을 저장할 폴더입니다(저장소의 docs/images).
 const OUT = '../../docs/images';
 
+// 화면을 찍어 JPEG로 저장하는 도우미입니다. 화면 전환이 끝나도록 잠깐 기다린 뒤 찍습니다.
 async function shoot(page: Page, name: string, wait = 800, dir = OUT) {
   await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
@@ -14,6 +17,7 @@ async function shoot(page: Page, name: string, wait = 800, dir = OUT) {
   await page.screenshot({ path: `${dir}/${name}.jpg`, type: 'jpeg', quality: 82 });
 }
 
+// 도검 하나를 장바구니에 담는 도우미입니다.
 async function addToCart(page: Page, slug: string) {
   await page.goto(`/swords/${slug}`);
   await page.getByRole('button', { name: '장바구니에 담기' }).click();
@@ -21,6 +25,7 @@ async function addToCart(page: Page, slug: string) {
 }
 
 // 사이트 공유 그림(1200×630): 첫 화면을 그대로 찍어, 로고·글꼴이 바뀌면 README 화면과 함께 새로 찍힙니다.
+// 공유 미리보기용 그림(og.jpg)을 찍습니다.
 test.describe('공유 그림', () => {
   test.use({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 
@@ -33,6 +38,7 @@ test.describe('공유 그림', () => {
   });
 });
 
+// 데스크톱 크기의 화면들입니다.
 test.describe('데스크톱', () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 
@@ -111,6 +117,7 @@ test.describe('데스크톱', () => {
   });
 });
 
+// 모바일 크기의 화면들입니다.
 test.describe('모바일', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 

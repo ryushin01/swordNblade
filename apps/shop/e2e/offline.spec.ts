@@ -1,5 +1,8 @@
+// 오프라인 E2E: 사이트 밖으로 나가는 요청을 모두 끊은 상태에서 모든 화면이 내용과 함께 뜨는지 확인합니다.
+// 이 프로젝트의 약속("인터넷이 끊겨도 동작")을 지키는 안전망입니다. 새 화면을 더하면 여기에도 넣습니다.
 import { expect, type Page, test } from '@playwright/test';
 
+// 공통 도우미입니다.
 import { expectNoA11yViolations, fillCheckout, resetStorageEachTest } from './support';
 
 /*
@@ -10,10 +13,12 @@ import { expectNoA11yViolations, fillCheckout, resetStorageEachTest } from './su
  * 운영 주소를 검사할 때(E2E_BASE_URL, live-check.yml)는 그 주소만 열어 두므로, 배포본에서 바깥이 끊겼을 때도 같은 검사가 됩니다.
  */
 
+// 테스트마다 저장소를 비우고 시작합니다.
 resetStorageEachTest();
 
 let blocked: string[] = [];
 
+// 테스트마다 사이트 밖 요청을 가로채 끊고, 끊은 주소를 기록합니다.
 test.beforeEach(async ({ context, baseURL }) => {
   const allowed = new Set(['localhost', '127.0.0.1', new URL(baseURL ?? 'http://localhost').hostname]);
   blocked = [];
@@ -26,11 +31,13 @@ test.beforeEach(async ({ context, baseURL }) => {
   );
 });
 
+// 테스트가 끝나면 바깥으로 나가려던 요청이 0건이었는지 확인합니다.
 test.afterEach(() => {
   expect(blocked).toEqual([]);
 });
 
 /** 화면을 열고 첫 제목이 보이면 axe까지 돌립니다. */
+// 주소를 열고 제목이 보이는지, 접근성 위반이 없는지 한 번에 확인하는 도우미입니다.
 async function openAndCheck(page: Page, path: string, heading: string | RegExp) {
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -38,9 +45,11 @@ async function openAndCheck(page: Page, path: string, heading: string | RegExp) 
 }
 
 /** 검의 회랑 목록의 칸(링크) */
+// 진열대 칸(도검 링크)들을 찾는 로케이터입니다.
 const tiles = (page: Page) =>
   page.getByRole('list', { name: /검의 회랑|전설 금속|The Hall of Blades|Legendary Metals/ }).getByRole('link');
 
+// 첫 화면: 목록, 분류, 쪽 이동, 찾기, 빈 결과까지 오프라인에서 확인합니다.
 test('오프라인: 검의 회랑 — 목록·분류(전설 금속)·쪽 이동·찾기·빈 결과', async ({ page }) => {
   await openAndCheck(page, '/', '검의 회랑');
   await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
@@ -63,10 +72,12 @@ test('오프라인: 검의 회랑 — 목록·분류(전설 금속)·쪽 이동�
   await expect(page.getByText('‘없는도검이름’에 맞는 도검이 없습니다. 다른 이름으로 찾아보세요.')).toBeVisible();
 });
 
+// 인트로는 입장 쿠키가 없는 상태에서 따로 확인합니다.
 test.describe('인트로', () => {
   // 입장 쿠키 없이 처음 온 손님으로 엽니다.
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  // 3D 모델 파일도 저장소 안에 있어 오프라인에서 열려야 합니다.
   test('오프라인: 첫 화면 인트로의 3D 검이 저장소의 모델 파일로 열린다', async ({ page }) => {
     await page.goto('/');
     // 모델(.gltf·.bin·그림)은 public/models의 파일입니다. 바깥이 끊겨도 '불러오는 중'이나 '보여 줄 수 없습니다'에 머물지 않습니다.
@@ -76,6 +87,7 @@ test.describe('인트로', () => {
   });
 });
 
+// 상세 화면의 모든 구역이 오프라인에서 뜨는지 봅니다.
 test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 볼 도검, 전설 금속 상세, 없는 도검', async ({ page }) => {
   await openAndCheck(page, '/swords/ssangsudo', '쌍수도');
   await expect(page.getByRole('img', { name: /쌍수도 부조 일러스트/ })).toBeVisible();
@@ -100,6 +112,7 @@ test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 �
   await openAndCheck(page, '/swords/no-such-sword', '찾는 도검이 벽에 없습니다');
 });
 
+// 비교·연표·찜 화면입니다.
 test('오프라인: 비교·연표·찜(빈 목록 포함)', async ({ page }) => {
   await openAndCheck(page, '/compare', '도검 비교');
   await expect(page.getByText('비교할 도검을 골라 주세요.')).toBeVisible();
@@ -124,6 +137,7 @@ test('오프라인: 비교·연표·찜(빈 목록 포함)', async ({ page }) =>
   await expect(page.getByRole('link', { name: /환도/ })).toBeVisible();
 });
 
+// 주문 흐름 전체(빈 장바구니부터 결제 완료, 비회원 조회까지)입니다.
 test('오프라인: 주문 — 빈 장바구니·관세 계산·주문서 오류·결제 완료·비회원 조회·없는 주문', async ({ page }) => {
   await openAndCheck(page, '/cart', '장바구니');
   await expect(page.getByText('장바구니가 비어 있습니다.')).toBeVisible();
@@ -163,6 +177,7 @@ test('오프라인: 주문 — 빈 장바구니·관세 계산·주문서 오류
   await openAndCheck(page, '/orders/SNB-20000101-9999', '주문을 찾을 수 없습니다');
 });
 
+// 회원 화면: 로그인 전 안내와 로그인 오류입니다.
 test('오프라인: 회원 — 로그인 전 내 계정·로그인 오류 안내', async ({ page }) => {
   await openAndCheck(page, '/account', '내 계정');
   await expect(page.getByText('내 계정을 보려면 로그인해 주세요.')).toBeVisible();
@@ -173,6 +188,7 @@ test('오프라인: 회원 — 로그인 전 내 계정·로그인 오류 안내
   await expectNoA11yViolations(page);
 });
 
+// 회원 화면: 가입부터 로그아웃까지입니다.
 test('오프라인: 회원 — 회원가입·내 계정·후기 안내·로그아웃', async ({ page }) => {
   await openAndCheck(page, '/signup', '회원가입');
   await page.getByLabel(/^이름/).fill('김가상');
@@ -196,11 +212,13 @@ test('오프라인: 회원 — 회원가입·내 계정·후기 안내·로그�
   await expect(page.getByRole('banner').getByRole('link', { name: '로그인' })).toBeVisible();
 });
 
+// 없는 주소의 404 화면입니다.
 test('오프라인: 없는 주소(404)는 한국어·영어 안내 화면을 보여 준다', async ({ page }) => {
   await openAndCheck(page, '/no-such-page', '이 자리에는 아무것도 새겨져 있지 않습니다');
   await openAndCheck(page, '/en/no-such-page', 'Nothing is carved in this spot');
 });
 
+// 영어 화면들입니다.
 test('오프라인: 영어 화면 — 목록·분류·상세·비교·연표', async ({ page }) => {
   await openAndCheck(page, '/en', 'The Hall of Blades');
   await expect(page.getByRole('link', { name: /Excalibur.*₩12,000,000/ })).toBeVisible();
@@ -225,6 +243,7 @@ test('오프라인: 영어 화면 — 장바구니·찜·회원·주문 조회',
   await openAndCheck(page, '/en/orders/lookup', 'Find your order');
 });
 
+// 어드민도 같은 사이트의 /admin 아래에서 오프라인으로 떠야 합니다.
 test('오프라인: 어드민(/admin) 데모 로그인·대시보드·상품·주문이 내용과 함께 뜬다', async ({ page }) => {
   await page.goto('/admin/login');
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
@@ -244,9 +263,11 @@ test('오프라인: 어드민(/admin) 데모 로그인·대시보드·상품·�
  * 서비스 워커를 쓸 수 없는 브라우저(쿠키 차단으로 등록이 거부되는 경우 등)에서도 화면이 비지 않아야 합니다.
  * Mock API는 같은 핸들러를 페이지 안에서 돌려 답합니다(@snb/mocks/browser의 InPageFetch).
  */
+// 서비스 워커를 쓸 수 없는 브라우저(사생활 보호 모드 등)를 흉내 냅니다. 이때는 Mock API가 페이지 안에서 직접 답합니다(InPageFetch).
 test.describe('서비스 워커 없이', () => {
   test.use({ serviceWorkers: 'block' });
 
+  // 서비스 워커 없이도 주요 흐름이 되는지 봅니다.
   test('오프라인: 목록·상세·장바구니·주문이 페이지 안 Mock API로 뜬다', async ({ page }) => {
     await openAndCheck(page, '/', '검의 회랑');
     await expect(page.getByRole('status').filter({ hasText: '374점 가운데 1–24번째' })).toBeVisible();
@@ -301,6 +322,7 @@ test.describe('서비스 워커 없이', () => {
  * Mock API 자체를 켜지 못한 경우(시드 JSON을 받지 못함): 서버가 시드로 먼저 그린 목록·상세는 지우지 않고,
  * 최신 값을 못 받았다고 알리며 다시 시도할 수 있게 합니다.
  */
+// 최악의 경우(Mock API를 아예 켜지 못함)에도 서버가 미리 그린 목록·상세는 남아 있어야 합니다.
 test('오프라인: Mock API를 켜지 못해도 서버가 그린 목록·상세가 남고 다시 시도를 알린다', async ({ page }) => {
   await page.route('**/mock-seed.json', (route) => route.abort('internetdisconnected'));
   await page.goto('/');

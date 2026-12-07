@@ -1,3 +1,4 @@
+// Storybook의 전역 설정을 Vitest 스토리 테스트에 연결하는 파일입니다.
 import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
 import { setProjectAnnotations } from '@storybook/nextjs-vite';
 

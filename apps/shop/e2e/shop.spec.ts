@@ -1,5 +1,7 @@
+// 쇼핑몰의 핵심 흐름을 실제 브라우저로 확인하는 E2E 테스트 모음입니다. 테스트 이름이 곧 "사용자에게 약속한 동작"입니다.
 import { expect, type Page, test } from '@playwright/test';
 
+// 공통 도우미입니다.
 import {
   expectNoA11yViolations,
   expectNoHorizontalOverflow,
@@ -9,11 +11,14 @@ import {
   waitForPageTransition,
 } from './support';
 
+// 진열대 칸(도검 링크)들을 찾는 로케이터입니다.
 const tiles = (page: Page) =>
   page.getByRole('list', { name: /검의 회랑|신화·전설|전설 금속|동양 도검|서양 도검/ }).getByRole('link');
 
+// 테스트마다 저장소를 비우고 시작합니다.
 resetStorageEachTest();
 
+// 목록의 기본 동작: 쪽당 개수와 분류 거르기입니다.
 test('검의 회랑: 한 쪽에 24점씩 보이고 분류로 거를 수 있다', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: '검의 회랑' })).toBeVisible();
@@ -32,6 +37,7 @@ test('검의 회랑: 한 쪽에 24점씩 보이고 분류로 거를 수 있다',
   await expectNoHorizontalOverflow(page);
 });
 
+// 분류별 특징(창작·팬 재현·전설 금속)이 목록과 상세에 올바르게 표시되는지 봅니다.
 test('판타지 창작: 창작 도검을 따로 거르고, 상세에 창작품이라고 알린다', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation', { name: '도검 분류' }).getByRole('link', { name: '판타지 창작' }).click();
@@ -91,6 +97,7 @@ test('전설 금속: 분류로 거르고, 금속 이름으로 찾고, 상세에 
   await expectNoHorizontalOverflow(page);
 });
 
+// 특정 도검(칠지도)을 찾기와 연표 두 길로 만날 수 있는지 봅니다.
 test('칠지도: 동양 도검으로 찾을 수 있고, 연표 4세기 칸에서 상세로 이어진다', async ({ page }) => {
   await page.goto('/?q=칠지도');
   await expect(page.getByRole('status').filter({ hasText: '‘칠지도’ 검색 결과 1점' })).toBeVisible();
@@ -103,6 +110,7 @@ test('칠지도: 동양 도검으로 찾을 수 있고, 연표 4세기 칸에서
   await expectNoA11yViolations(page);
 });
 
+// 소지·구매 안내 문구가 도검 성격에 맞게 나오는지 봅니다.
 test('상세: 날이 선 15cm 미만 칼(장도)은 장식용이 아니라 15cm 미만 진검이라고 알린다', async ({ page }) => {
   await page.goto('/swords/jangdo');
   await expect(page.getByText('15cm 미만 진검', { exact: true })).toBeVisible();
@@ -110,6 +118,7 @@ test('상세: 날이 선 15cm 미만 칼(장도)은 장식용이 아니라 15cm 
   await expect(page.getByText('소지허가 대상', { exact: true })).toHaveCount(0);
 });
 
+// 쪽 이동과 거르기 조건이 주소에 남아 공유·새로고침에도 유지되는지 봅니다.
 test('쪽 이동과 형태 거르기: 조건이 주소에 남는다', async ({ page }) => {
   await page.goto('/?category=legend');
   const pages = page.getByRole('navigation', { name: '목록 쪽 이동' });
@@ -134,6 +143,7 @@ test('쪽 이동과 형태 거르기: 조건이 주소에 남는다', async ({ p
   await expect(page.getByRole('navigation', { name: '목록 쪽 이동' })).toHaveCount(0);
 });
 
+// 접근성: 키보드의 첫 Tab이 '본문 바로가기' 링크로 가는지 봅니다.
 test('본문 바로가기 링크가 첫 초점을 받는다', async ({ page, isMobile }) => {
   test.skip(isMobile, '키보드 검사는 데스크톱에서만');
   await page.goto('/');
@@ -145,6 +155,7 @@ test('본문 바로가기 링크가 첫 초점을 받는다', async ({ page, isM
   await expect(page.locator('main#main')).toBeFocused();
 });
 
+// 상세 화면의 주요 정보입니다.
 test('상세: 쌍수도의 제원, 허가 안내, 관세 예상을 보여 준다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
@@ -158,6 +169,7 @@ test('상세: 쌍수도의 제원, 허가 안내, 관세 예상을 보여 준다
   await expectNoHorizontalOverflow(page);
 });
 
+// 가장 중요한 흐름: 담기부터 결제 완료까지입니다.
 test('구매 흐름: 담기 → 장바구니 관세 계산 → 주문서 오류 안내 → 결제 완료', async ({ page }) => {
   await page.goto('/swords/uchigatana');
   await page.getByRole('button', { name: '장바구니에 담기' }).click();
@@ -197,6 +209,7 @@ test('구매 흐름: 담기 → 장바구니 관세 계산 → 주문서 오류 
   await expectNoA11yViolations(page);
 });
 
+// 주문 금액 보호: 화면에 보인 금액과 서버가 계산한 금액이 다르면 주문하지 않습니다.
 test('주문하는 사이 가격이 바뀌면 바뀐 금액을 알리고, 확인한 뒤 다시 결제하면 그 금액으로 주문한다', async ({
   page,
 }) => {
@@ -230,11 +243,13 @@ test('주문하는 사이 가격이 바뀌면 바뀐 금액을 알리고, 확인
   await expect(page.getByRole('region', { name: '주문 내역' })).toContainText('5,000,000원');
 });
 
+// 없는 도검 주소의 안내입니다.
 test('없는 도검 주소는 안내를 보여 준다', async ({ page }) => {
   await page.goto('/swords/no-such-sword');
   await expect(page.getByRole('heading', { level: 1, name: '찾는 도검이 벽에 없습니다' })).toBeVisible();
 });
 
+// 찾기·정렬 조건이 주소에 남고 결과 수를 알립니다.
 test('찾기와 정렬: 주소에 남고 결과 수를 알려 준다', async ({ page }) => {
   await page.goto('/');
   const search = page.getByRole('search', { name: '도검 찾기' });
@@ -254,6 +269,7 @@ test('찾기와 정렬: 주소에 남고 결과 수를 알려 준다', async ({ 
   await expectNoA11yViolations(page);
 });
 
+// 할인 거르기와 가격 표시입니다.
 test('할인: 할인 중인 도검만 거르고, 상세에 정가·할인가·할인율을 보여 준다', async ({ page }) => {
   await page.goto('/');
   const search = page.getByRole('search', { name: '도검 찾기' });
@@ -276,6 +292,7 @@ test('할인: 할인 중인 도검만 거르고, 상세에 정가·할인가·�
   await expectNoA11yViolations(page);
 });
 
+// 서버 렌더링: 자바스크립트를 끈 브라우저에서도 목록이 보여야 합니다(검색 엔진·느린 기기).
 test('서버가 상품 목록을 HTML로 먼저 그린다(자바스크립트 없이도 보임)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -290,6 +307,7 @@ test('서버가 상품 목록을 HTML로 먼저 그린다(자바스크립트 없
   await context.close();
 });
 
+// 성능: 화면이 뜨는 동안 내용이 밀리는 정도(CLS)가 기준 안인지 잽니다.
 test('상세 화면을 열 때 머리글이나 본문이 밀리지 않는다(CLS 0.1 미만)', async ({ page }) => {
   await page.addInitScript(() => {
     const store = window as unknown as { __cls: number };
@@ -305,6 +323,7 @@ test('상세 화면을 열 때 머리글이나 본문이 밀리지 않는다(CLS
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
 });
 
+// 글꼴: 저장소 안의 글꼴 파일만 받는지 봅니다(바깥 CDN 요청 없음).
 test('글꼴: 영문·숫자는 저장소의 Spectral SC만 받고, 한글용 웹 글꼴 파일은 받지 않는다', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
@@ -323,6 +342,7 @@ test('글꼴: 영문·숫자는 저장소의 Spectral SC만 받고, 한글용 �
   expect(new Set(fonts).size).toBeLessThanOrEqual(3);
 });
 
+// 아주 긴 이름에도 화면이 가로로 넘치지 않는지 봅니다.
 test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 넘치지 않는다', async ({ page }) => {
   await page.goto('/admin/login');
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
@@ -336,6 +356,7 @@ test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 
   await expectNoHorizontalOverflow(page);
 });
 
+// 갤러리 조작과 위치 알림입니다.
 test('상세 갤러리: 이전·다음 버튼과 썸네일로 넘기고 위치를 알린다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   const gallery = page.getByRole('region', { name: '이미지' });
@@ -356,6 +377,7 @@ test('상세 갤러리: 이전·다음 버튼과 썸네일로 넘기고 위치�
   await expectNoHorizontalOverflow(page);
 });
 
+// 찜하기 흐름입니다.
 test('찜하기: 상세에서 찜하고 찜 목록에서 보고 뺀다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   const button = page.getByRole('button', { name: '찜하기' });
@@ -377,6 +399,7 @@ test('찜하기: 상세에서 찜하고 찜 목록에서 보고 뺀다', async (
   await expect(page.getByText('아직 찜한 도검이 없습니다.')).toBeVisible();
 });
 
+// 함께 볼 도검입니다.
 test('함께 볼 도검: 상세 아래에 같은 지역의 도검을 보여 준다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   const related = page.getByRole('list', { name: '함께 볼 도검' });
@@ -384,6 +407,7 @@ test('함께 볼 도검: 상세 아래에 같은 지역의 도검을 보여 준�
   await expect(related.getByRole('link', { name: /쌍수도/ })).toHaveCount(0);
 });
 
+// 도검 비교: 고른 도검이 주소에 남습니다.
 test('도검 비교: 상세에서 넘어와 도검을 더 고르면 주소에 남고 제원 표로 본다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   await page.getByRole('link', { name: '다른 도검과 비교' }).click();
@@ -421,6 +445,7 @@ test('전설 금속과 칠지도: 찜하고 비교할 수 있다', async ({ page
   await expectNoA11yViolations(page);
 });
 
+// 검색 엔진용 정보(sitemap·robots·공유 정보·구조화 데이터)입니다.
 test('검색 엔진: sitemap, robots, 공유 정보, 상품 구조화 데이터', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/en/swords/ssangsudo');
@@ -439,6 +464,7 @@ test('검색 엔진: sitemap, robots, 공유 정보, 상품 구조화 데이터'
   expect(product).not.toHaveProperty('offers');
 });
 
+// 도검 연표입니다.
 test('도검 연표: 시대와 지역 표로 역사 도검을 본다', async ({ page }) => {
   await page.goto('/timeline');
   await expect(page.getByRole('heading', { level: 1, name: '도검 연표' })).toBeVisible();
@@ -457,6 +483,7 @@ test('도검 연표: 시대와 지역 표로 역사 도검을 본다', async ({ 
   await expectNoHorizontalOverflow(page);
 });
 
+// 최근 본 도검입니다.
 test('최근 본 도검: 앞서 본 도검을 상세 아래에 보여 준다', async ({ page }) => {
   await page.goto('/swords/hwando');
   await expect(page.getByRole('heading', { name: '최근 본 도검' })).toHaveCount(0);
@@ -469,6 +496,7 @@ test('최근 본 도검: 앞서 본 도검을 상세 아래에 보여 준다', a
   await expect(recent.getByRole('link', { name: /쌍수도/ })).toHaveCount(0);
 });
 
+// 화면 전환(SSGOI) 관련 테스트입니다. 전환 중 겹침, 동작 줄이기, 404, 스크롤 위치 복원 등을 확인합니다.
 test.describe('화면 전환', () => {
   /**
    * 그려진 프레임마다 화면에 보이는 라우트 경계 수를 기록합니다. 전환 중에는 두 화면이 겹칩니다.

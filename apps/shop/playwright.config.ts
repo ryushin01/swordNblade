@@ -1,7 +1,9 @@
+// Playwright 설정 도우미와 기기 프리셋(화면 크기·User-Agent 묶음)입니다.
 import { defineConfig, devices } from '@playwright/test';
 
 /** 배포된 사이트를 검사할 때는 E2E_BASE_URL을 주면 로컬 서버를 띄우지 않습니다. */
 const BASE_URL = process.env.E2E_BASE_URL;
+// 로컬에서 띄울 쇼핑몰·어드민 서버의 포트입니다.
 const PORT = Number(process.env.E2E_PORT ?? 3101);
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 3102);
 
@@ -12,6 +14,7 @@ const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 3102);
  */
 const VISUAL = process.env.VISUAL === '1';
 
+// 검사할 사이트의 주소입니다.
 const ORIGIN = BASE_URL ?? `http://localhost:${PORT}`;
 
 /**
@@ -36,16 +39,23 @@ const ENTERED_STATE = {
 
 /** 프로덕션 빌드(next start)를 띄워 검사합니다. 먼저 `pnpm build`가 필요합니다. */
 export default defineConfig({
+  // 테스트 파일이 있는 폴더입니다.
   testDir: './e2e',
+  // 테스트를 여러 개 동시에 돌립니다.
   fullyParallel: true,
+  // CI에서는 실패하면 한 번 더 시도합니다(가끔 실패하는 테스트 완화).
   retries: process.env.CI ? 1 : 0,
   // CI는 GitHub 주석(github)과 함께, 실패했을 때 올릴 HTML 리포트(차이 이미지 포함)를 남깁니다.
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // 모든 테스트의 공통 설정: 기준 주소, 실패 시 추적 기록, 한국어 브라우저, 입장 쿠키가 있는 상태.
   use: { baseURL: ORIGIN, trace: 'retain-on-failure', locale: 'ko-KR', storageState: ENTERED_STATE },
+  // 기준 이미지 파일의 경로 규칙입니다.
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}{ext}',
+  // 스크린샷 비교 기준: 애니메이션을 멈추고, 전체의 1%까지 차이를 허용합니다.
   expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } },
   // 시각 회귀에서 기준 이미지가 없으면 만들지 않고 실패합니다(만들 때는 --update-snapshots).
   updateSnapshots: VISUAL ? 'none' : 'missing',
+  // 프로젝트(기기별 실행 묶음)입니다. 시각 회귀일 때와 보통 E2E일 때가 다릅니다.
   projects: VISUAL
     ? [
         {

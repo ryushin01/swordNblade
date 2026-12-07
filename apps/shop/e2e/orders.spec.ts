@@ -1,9 +1,13 @@
+// 주문 확인·공유·최근 본 도검처럼 주문 주변 기능을 확인하는 E2E 테스트입니다.
 import { expect, test } from '@playwright/test';
 
+// 공통 도우미입니다.
 import { expectNoA11yViolations, fillCheckout, resetStorageEachTest } from './support';
 
+// 테스트마다 저장소를 비우고 시작합니다.
 resetStorageEachTest();
 
+// 보안: 주문 확인은 주문 키가 있는 기기(또는 주문번호+이메일을 아는 사람)만 열 수 있어야 합니다.
 test('비회원 주문 확인은 주문한 기기에서만 열리고, 다른 기기에서는 주문번호와 이메일로 찾는다', async ({
   page,
   browser,
@@ -48,6 +52,7 @@ test('비회원 주문 확인은 주문한 기기에서만 열리고, 다른 기
   await other.close();
 });
 
+// 인쇄 화면: 인쇄용 스타일(print:hidden)이 적용되면 영수증만 남는지 봅니다.
 test('주문 확인을 인쇄하면 머리글·바닥글·버튼 없이 영수증만 남는다', async ({ page }) => {
   await page.goto('/swords/uchigatana');
   await page.getByRole('button', { name: '장바구니에 담기' }).click();
@@ -66,6 +71,7 @@ test('주문 확인을 인쇄하면 머리글·바닥글·버튼 없이 영수�
   await expect(page.getByRole('region', { name: '주문 내역' })).toBeVisible();
 });
 
+// 공유하기 버튼: 공유 시트가 없는 브라우저에서는 주소를 복사합니다.
 test('상세의 공유하기: 공유 시트가 없으면 도검 주소를 복사하고 알린다', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', '클립보드 권한은 Chromium에서만');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -79,6 +85,7 @@ test('상세의 공유하기: 공유 시트가 없으면 도검 주소를 복사
   expect(new URL(copied).search).toBe('');
 });
 
+// 접근성: 기록을 지워 버튼이 사라져도 초점이 안내 글로 옮겨가는지 봅니다.
 test('최근 본 도검 기록을 지우면 지웠다는 안내로 초점이 가고, 다시 열어도 기록이 없다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();

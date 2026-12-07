@@ -19,8 +19,6 @@ import { SiteHeader } from '@/widgets/site-header';
 
 // TanStack Query 제공자입니다.
 import { Providers } from '../query-client/providers';
-// 화면 전환(SSGOI) 제공자와 라우트 경계입니다.
-import { PageTransitions } from '../transitions/page-transitions';
 import { RouteBoundary } from '../transitions/route-boundary';
 
 // Next.js의 메타데이터·뷰포트 타입입니다.
@@ -125,22 +123,19 @@ export async function RootLayout({ children, params }: { children: ReactNode; pa
         >
           {t('skipToContent')}
         </a>
-        {/* 제공자를 겹쳐 둡니다: 번역 → 서버 데이터(Query) → 화면 전환. 안쪽 컴포넌트는 바깥 제공자의 값을 모두 쓸 수 있습니다. */}
+        {/* 제공자를 겹쳐 둡니다: 번역 → 서버 데이터(Query). 안쪽 컴포넌트는 바깥 제공자의 값을 모두 쓸 수 있습니다. */}
         <NextIntlClientProvider>
           <Providers>
-            <PageTransitions>
-              <SiteHeader />
-              {/* 화면 전환: 떠나는 화면은 main을 기준으로 겹쳐 놓입니다(relative·z-0). overflow-x는 hidden이 아니라 clip이어야 */}
-              {/* 스크롤 복원이 맞습니다. 404 화면도 경계 안에 있어야 다른 화면에서 넘어올 때 떠나는 화면이 지워집니다. */}
-              {/* tabIndex={-1}은 본문 바로가기 링크가 이 요소로 초점을 옮길 수 있게 합니다. */}
-              <main id="main" tabIndex={-1} className="relative z-0 min-h-dvh overflow-x-clip outline-none">
-                {/* children이 각 화면(page)입니다. 주소가 바뀌면 이 경계 안쪽만 바뀝니다. */}
-                <RouteBoundary className="min-h-dvh bg-wall">{children}</RouteBoundary>
-              </main>
-              <SiteFooter />
-              {/* 토스트 알림은 화면 아래 가운데에 뜹니다. */}
-              <Toaster position="bottom-center" />
-            </PageTransitions>
+            <SiteHeader />
+            {/* overflow-x는 hidden이 아니라 clip이어야 스크롤 복원이 맞습니다. 404 화면도 경계 안에 있어 다른 화면에서 넘어올 때 같은 전환을 씁니다. */}
+            {/* tabIndex={-1}은 본문 바로가기 링크가 이 요소로 초점을 옮길 수 있게 합니다. */}
+            <main id="main" tabIndex={-1} className="relative z-0 min-h-dvh overflow-x-clip outline-none">
+              {/* children이 각 화면(page)입니다. 주소가 바뀌면 이 경계 안쪽만 바뀝니다. */}
+              <RouteBoundary className="min-h-dvh bg-wall">{children}</RouteBoundary>
+            </main>
+            <SiteFooter />
+            {/* 토스트 알림은 화면 아래 가운데에 뜹니다. */}
+            <Toaster position="bottom-center" />
           </Providers>
         </NextIntlClientProvider>
       </body>

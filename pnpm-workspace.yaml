@@ -6,8 +6,6 @@ allowBuilds:
   '@swc/core': false
   esbuild: true
 autoInstallPeers: true
-patchedDependencies:
-  '@ssgoi/core@7.5.0': patches/@ssgoi__core@7.5.0.patch
 # 개발 도구의 하위 의존성 보안 경고를 고칩니다(운영 번들과 무관). 상위 패키지가 아직 옛 버전에 묶여 있습니다.
 # - basic-ftp: @lhci/cli → … → get-uri가 ^5에 묶여 있음. 6에서도 get-uri가 쓰는 API(Client)는 같습니다.
 # - docgen 플러그인: Storybook이 ^0.7(glob 13 → 취약한 glob·minimatch)에 묶여 있음. 0.9는 glob 대신 tinyglobby를 씁니다.

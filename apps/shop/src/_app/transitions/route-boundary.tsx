@@ -1,46 +1,48 @@
-// 'use client': 지금 주소를 읽는 훅을 쓰므로 클라이언트 컴포넌트입니다.
+// 'use client': 지금 주소를 읽는 훅(usePathname)은 브라우저에서 동작합니다.
 'use client';
 
-// 지금 주소를 읽는 Next.js 훅입니다(언어 접두어를 포함한 실제 주소).
+// ViewTransition: 감싼 요소가 나타나고·사라지고·자리를 옮길 때 브라우저의 View Transitions API로 움직임을 붙여 주는 React 컴포넌트입니다.
+import { type ReactNode, ViewTransition } from 'react';
+// 지금 주소(경로)를 읽는 Next.js 훅입니다.
 import { usePathname } from 'next/navigation';
 
-// 기본 언어를 알려고 가져옵니다.
+// 지원 언어와 기본 언어입니다.
 import { routing } from '@/shared/i18n';
 
-// 타입만 가져옵니다.
-import type { ReactNode } from 'react';
-
-// 기본 언어의 접두어('/ko')입니다.
+// 기본 언어(한국어)의 접두어입니다('/ko').
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
 
 /**
- * 한국어는 주소에 언어 접두어(/ko)를 붙이지 않습니다. Next 서버 모드는 미들웨어가 /ko를 떼지만,
- * 정적 내보내기(STATIC_EXPORT=1)는 빌드가 만든 /ko 파일을 루트로 옮겨 낼 뿐이라 페이지를 처음 열면 usePathname이 '/ko…'를 줍니다.
- * 화면 전환 규칙은 접두어 없는 주소('/', '/swords/*')로 적혀 있으므로 같은 모양으로 맞춥니다. 영어(/en…)는 실제 주소 그대로입니다.
+ * 주소창에 보이는 경로로 바꿉니다. 정적 배포에서는 한국어 화면의 경로가 내부적으로 '/ko/…'로 읽히므로 접두어를 뗍니다.
+ * 떼지 않으면 같은 화면인데 경로가 달라 보여, 화면 전환이 엉뚱한 때에 일어납니다.
  */
 export function publicPathname(pathname: string): string {
-  // 정확히 '/ko'면 첫 화면입니다.
+  // '/ko' 자체는 첫 화면입니다.
   if (pathname === DEFAULT_PREFIX) return '/';
-  // '/ko/'로 시작하면 접두어만 잘라 냅니다. 아니면 그대로 둡니다.
+  // '/ko/…'면 접두어를 떼고, 아니면 그대로 둡니다.
   return pathname.startsWith(`${DEFAULT_PREFIX}/`) ? pathname.slice(DEFAULT_PREFIX.length) : pathname;
 }
 
 /**
- * 화면 전환(SSGOI)의 라우트 경계입니다. 주소가 바뀌면 이 요소가 새로 만들어지고, SSGOI가 떠나는 요소와 들어오는 요소를 함께 움직입니다.
+ * 화면(page)을 감싸는 경계입니다. 주소가 바뀌면 떠나는 화면이 옅어지고 새 화면이 떠오릅니다(crossfade).
  *
- * `@ssgoi/react/nextjs`의 SsgoiRouteBoundary는 안에 Suspense를 두는데, 그러면 비동기로 그리는 화면(도검 상세 등)이
- * 스트리밍으로 나뉘어 자바스크립트 없이는 내용이 숨은 채로 남습니다. 이 앱은 cacheComponents를 쓰지 않아
- * usePathname이 멈추지 않으므로, 문서의 수동 경계(manual boundary)처럼 Suspense 없이 직접 둡니다.
- * Suspense가 없으니 없는 주소에서 notFound()가 나도 404 응답이 그대로이고, 404 화면도 이 경계 안에 둡니다.
+ * 원리: `key`가 바뀌면 React는 "다른 요소"로 보고 옛 것을 지우고 새 것을 만듭니다. 그 일이 화면 이동(트랜지션) 안에서
+ * 일어나면 `<ViewTransition>`이 옛 화면에는 exit, 새 화면에는 enter 움직임을 붙입니다. 움직임의 모양은 globals.css의
+ * `::view-transition-old(.page-fade)`·`::view-transition-new(.page-fade)`에 있습니다.
+ *
+ * Suspense를 두지 않습니다. 자바스크립트 없이 열어도 화면이 보여야 하고, 경계 안에서 난 notFound()가 404로 응답해야 합니다.
+ * View Transitions를 지원하지 않는 브라우저에서는 움직임 없이 바로 바뀝니다.
  */
 export function RouteBoundary({ children, className }: { children: ReactNode; className?: string }) {
-  // 접두어를 정리한 지금 주소입니다.
+  // 주소창에 보이는 경로입니다. 검색 조건(?category=…)은 들어 있지 않아, 같은 화면 안의 거르기·쪽 이동은 전환하지 않습니다.
   const pathname = publicPathname(usePathname());
   return (
-    // key가 바뀌면 React는 이 요소를 "다른 요소"로 보고 새로 만듭니다. 이것이 화면 전환의 출발점입니다.
-    // data-ssgoi-transition은 SSGOI가 이 요소를 어느 주소의 화면으로 볼지 알려 주는 표시입니다.
-    <div key={pathname} data-ssgoi-transition={pathname} className={className}>
-      {children}
-    </div>
+    // default="none": 이 경계와 상관없는 전환(부조가 날아가는 전환 등)에서는 따로 움직이지 않습니다.
+    <ViewTransition key={pathname} enter="page-fade" exit="page-fade" default="none">
+      {/* data-route는 E2E가 "지금 화면이 하나만 있는지" 확인하는 데 씁니다. */}
+      <div data-route={pathname} className={className}>
+        {children}
+      </div>
+    </ViewTransition>
   );
 }

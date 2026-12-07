@@ -1,3 +1,5 @@
+// ViewTransition: 두 화면의 같은 이름 요소를 이어 움직여 주는 React 컴포넌트입니다.
+import { ViewTransition } from 'react';
 // 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -9,6 +11,8 @@ import { Link } from '@/shared/i18n';
 // 클래스 이름을 합치는 도우미입니다.
 import { cn } from '@/shared/lib';
 
+// 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
+import { swordTransitionName } from '../lib/transition-name';
 // 지금 시각의 판매가입니다.
 import { SwordPrice } from './sword-price';
 
@@ -35,8 +39,8 @@ export function SwordTile({
 }: {
   sword: SwordTileData;
   className?: string;
-  // 상세 화면의 큰 부조로 "날아가는" 화면 전환의 출발점으로 쓸지입니다. SSGOI는 같은 키의 첫 요소에서 출발하므로,
-  // 한 화면에 같은 도검이 두 번 나올 수 있는 목록(최근 본 도검)은 끕니다.
+  // 상세 화면의 큰 부조로 "날아가는" 화면 전환의 출발점으로 쓸지입니다. 한 화면에 같은 전환 이름이 둘이면 브라우저가
+  // 전환을 통째로 건너뛰므로, 같은 도검이 두 번 나올 수 있는 목록(최근 본 도검)은 끕니다.
   heroSource?: boolean;
 }) {
   // 'Tile' 묶음의 번역을 읽습니다.
@@ -45,23 +49,33 @@ export function SwordTile({
   const locale = useLocale() as Locale;
   // 재고가 0 이하면 품절입니다.
   const soldOut = sword.stock <= 0;
+  // 부조 그림입니다. 아래에서 화면 전환 이름을 붙이거나 그대로 씁니다.
+  const relief = (
+    <SwordRelief
+      // 도검의 생김새 값입니다(칼날 길이·휨·손잡이 등).
+      art={sword.art}
+      // 목록용 틀(여백·배치)입니다.
+      frame="catalog"
+      // 색의 진하기(0~1)입니다.
+      pigment={0.72}
+      // 마우스를 올리거나 키보드 초점이 오면 살짝 커집니다.
+      className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+    />
+  );
   return (
     // 칸 전체가 상세 화면으로 가는 링크입니다. `group` 클래스는 "부모에 마우스를 올렸을 때 자식 모양 바꾸기"에 씁니다.
     <Link href={`/swords/${sword.slug}`} className={cn('group grid content-start gap-3', className)}>
       {/* 부조가 놓이는 바탕입니다. aspect-[4/5]로 가로:세로 비율을 고정해, 그림이 뜨기 전에도 자리가 잡혀 화면이 밀리지 않습니다. */}
       <span className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-wall-sunk px-[8%] py-[10%]">
-        <SwordRelief
-          // 도검의 생김새 값입니다(칼날 길이·휨·손잡이 등).
-          art={sword.art}
-          // 상세 화면의 큰 부조로 이어지는 화면 전환의 출발점입니다. 같은 key끼리 이어집니다.
-          transition={heroSource ? { side: 'exit', key: sword.slug } : undefined}
-          // 목록용 틀(여백·배치)입니다.
-          frame="catalog"
-          // 색의 진하기(0~1)입니다.
-          pigment={0.72}
-          // 마우스를 올리거나 키보드 초점이 오면 살짝 커집니다.
-          className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
-        />
+        {heroSource ? (
+          // 상세 화면의 큰 부조와 같은 이름을 붙입니다. share는 이어 움직일 때의 모양 이름(globals.css의 .sword-morph)이고,
+          // default="none"은 이 카드와 상관없는 전환에서는 움직이지 않게 합니다.
+          <ViewTransition name={swordTransitionName(sword.slug)} share="sword-morph" default="none">
+            {relief}
+          </ViewTransition>
+        ) : (
+          relief
+        )}
       </span>
       {/* 이름·부제·가격 줄입니다. 좁은 화면에서는 위아래로, 넓은 화면(sm 이상)에서는 이름 왼쪽·가격 오른쪽으로 둡니다. */}
       <span className="grid gap-x-3 gap-y-1 text-[0.8125rem] leading-snug sm:grid-cols-[minmax(0,1fr)_auto]">

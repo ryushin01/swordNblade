@@ -4,6 +4,7 @@
 export { useSword, useSwords } from './api/queries';
 // 도검과 주문 줄의 이름을 화면 언어로 바꾸는 함수입니다.
 export { localizeForLocale, orderLineName } from './lib/localize';
+export { swordTransitionName } from './lib/transition-name';
 // 목록을 거르고 정렬하고 쪽으로 나누는 함수와, 주소 값을 안전하게 읽는 함수들입니다.
 export {
   filterSwords,

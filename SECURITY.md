@@ -21,4 +21,4 @@ Sword & Blade는 실제로 판매하지 않는 포트폴리오 쇼핑몰과 어�
 - Sentry(`NEXT_PUBLIC_SENTRY_DSN`이 있을 때만): 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼은 모으지 않습니다.
 - 비밀값: `NEXT_PUBLIC_*`에 비밀값을 넣지 않고 `.env`를 커밋하지 않습니다. 배포(Cloudflare Pages 정적 파일)에 쓰는 환경 변수·비밀값은 없습니다(빌드할 때 `NEXT_TELEMETRY_DISABLED=1`뿐).
 - 외부 요청 없음: 글꼴·자료가 모두 저장소 파일이며 CDN·Google Fonts 같은 바깥 요청을 새로 넣지 않습니다(`apps/*/e2e/offline.spec.ts`가 확인).
-- 의존성: Dependabot(`.github/dependabot.yml`)이 같은 메이저 안의 패치·마이너만 제안합니다. Dependabot PR은 그대로 병합하지 않고 같은 변경을 다시 만들어 병합합니다. SSGOI 패치(`patches/@ssgoi__core@7.5.0.patch`)는 올릴 때 업스트림이 고쳤는지 확인합니다.
+- 의존성: Dependabot(`.github/dependabot.yml`)이 같은 메이저 안의 패치·마이너만 제안합니다. Dependabot PR은 그대로 병합하지 않고 같은 변경을 다시 만들어 병합합니다.

@@ -7,7 +7,7 @@ import { resetStorageEachTest, waitForPageTransition } from './support';
 /*
  * 시각 회귀(pnpm --filter @snb/shop visual): 주요 화면을 데스크톱·모바일, 한국어·영어로 기준 이미지(__screenshots__)와 비교합니다.
  * 기준 이미지는 Linux(CI와 같은 Playwright 공식 Docker 이미지)에서만 만듭니다. 화면 글꼴이 운영체제 글꼴이라 macOS와 다르게 그려집니다.
- * 움직임은 멈춥니다: 동작 줄이기(reducedMotion, SSGOI 전환과 부조 스크롤 연출이 꺼짐) + toHaveScreenshot의 animations: 'disabled'.
+ * 움직임은 멈춥니다: 동작 줄이기(reducedMotion, 화면 전환과 부조 스크롤 연출이 꺼짐) + toHaveScreenshot의 animations: 'disabled'.
  * 할인 기간처럼 오늘 날짜에 따라 바뀌는 표시는 브라우저 시계를 고정합니다.
  */
 

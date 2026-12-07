@@ -20,17 +20,18 @@ export function resetStorageEachTest() {
 }
 
 /**
- * 화면 전환(SSGOI)이 끝날 때까지 기다립니다. 전환 중에는 떠나는 화면과 들어오는 화면이 겹치고 투명도가 바뀝니다.
+ * 화면 전환(React <ViewTransition>, 브라우저 View Transitions API)이 끝날 때까지 기다립니다.
+ * 전환 중에는 옛 화면과 새 화면의 사진이 겹치고 투명도가 바뀌므로, 접근성 검사나 스크롤 위치 확인은 그 뒤에 합니다.
  */
 export async function waitForPageTransition(page: Page) {
-  // 라우트 경계가 하나만 남으면(떠나는 화면이 지워지면) 전환이 끝난 것입니다.
-  await expect(page.locator('[data-ssgoi-transition]')).toHaveCount(1);
-  // SSGOI는 Element.animate로 움직입니다. 스크롤에 묶인 CSS 애니메이션(상세의 부조 연출 등)은 계속 도므로 세지 않습니다.
+  // 화면 경계는 언제나 하나입니다(옛 화면은 사진으로만 남고 DOM에서는 바로 지워짐).
+  await expect(page.locator('[data-route]')).toHaveCount(1);
+  // 전환의 사진들은 ::view-transition-… 가상 요소에서 움직입니다. 그 애니메이션이 하나도 남지 않으면 끝난 것입니다.
+  // 스크롤에 묶인 CSS 애니메이션(상세의 부조 연출 등)은 가상 요소가 아니라 세지 않습니다.
   await page.waitForFunction(() =>
     document
       .getAnimations()
-      .filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
-      .every((a) => a.playState !== 'running'),
+      .every((a) => !(a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith('::view-transition'))),
   );
 }
 

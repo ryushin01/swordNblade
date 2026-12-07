@@ -103,7 +103,7 @@ export function RecentSwords({ swordId, relatedTo }: { swordId: string; relatedT
       <ul aria-labelledby="recent-title" className="grid grid-cols-2 border-l border-t border-line xl:grid-cols-4">
         {swords.map((sword) => (
           <li key={sword.id} className="border-b border-r border-line">
-            {/* 함께 볼 도검에도 있는 도검은 화면 전환의 출발점으로 쓰지 않습니다. SSGOI는 같은 키의 첫 요소(위쪽 카드)에서 출발합니다. */}
+            {/* 함께 볼 도검에도 있는 도검은 화면 전환의 출발점으로 쓰지 않습니다. 한 화면에 같은 전환 이름이 둘이면 전환이 통째로 건너뛰어집니다. */}
             <SwordTile sword={localizeForLocale(sword, locale)} heroSource={!relatedIds.has(sword.id)} />
           </li>
         ))}

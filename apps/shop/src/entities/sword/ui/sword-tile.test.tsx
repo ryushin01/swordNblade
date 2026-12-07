@@ -28,16 +28,11 @@ describe('SwordTile', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('부조에 상세의 큰 부조로 날아가는 화면 전환 키를 단다', () => {
-    const { container } = renderWithProviders(<SwordTile sword={sword} />);
-    // 화면 전환 출발점 표시(data-hero-exit-key)가 붙었는지 봅니다.
-    expect(container.querySelector('svg')).toHaveAttribute('data-hero-exit-key', 'ssangsudo');
-  });
-
-  it('heroSource를 끄면 화면 전환 키를 달지 않는다(같은 도검이 두 번 나오는 목록)', () => {
-    // 끄면 표시가 없어야 합니다.
+  it('화면 전환의 출발점으로 쓰지 않아도(heroSource 끔) 부조와 링크는 그대로다', () => {
+    // 전환 이름은 브라우저가 전환할 때만 붙으므로(E2E가 확인), 여기서는 그림과 링크가 그대로인지만 봅니다.
     const { container } = renderWithProviders(<SwordTile sword={sword} heroSource={false} />);
-    expect(container.querySelector('svg')).not.toHaveAttribute('data-hero-exit-key');
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: /쌍수도/ })).toHaveAttribute('href', '/swords/ssangsudo');
   });
 
   it('할인 중이면 정가·할인가·할인율이 링크 이름에 들어간다', () => {

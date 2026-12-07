@@ -10,6 +10,7 @@
 | 어드민 | https://swordnblade-ryushin01.pages.dev/admin (단독 주소 `https://swordnblade-admin-ryushin01.pages.dev`) |
 | Storybook | `/storybook/`, `/admin/storybook/` |
 | 버전 확인 | 두 앱의 `/version.txt`(빌드한 커밋) |
+| 배포 실행 기록 | `gh run list -w deploy.yml`(`main` 병합마다 한 번), Cloudflare 대시보드의 Deployments |
 | 배포 후 검사 | `.github/workflows/live-check.yml`(배포 뒤 Actions에서 Run workflow) |
 
 ## 장애 등급
@@ -48,7 +49,7 @@ curl -s https://swordnblade-admin-ryushin01.pages.dev/admin/version.txt
 | 번들 크기 검사 실패 | 화면 코드가 `@snb/mocks` 묶음을 값으로 불러왔는지 확인합니다(`import type` 또는 `@snb/mocks/admin-account` 같은 하위 경로). 예산(JS 540 kB, CSS 12 kB)은 올리지 않습니다. |
 | 시각 회귀 실패 | 기준 이미지는 Linux 기준입니다. 로컬은 `pnpm visual:docker`, 일부러 바꾼 화면이면 `pnpm visual:docker --update`로 기준 이미지를 다시 만들어 커밋합니다. |
 | 도검 공유 이미지 파일 누락으로 단위 테스트 실패 | `apps/shop`에서 `node scripts/generate-og.mjs http://localhost:3101 --missing`으로 만듭니다. |
-| 배포가 막힘 | Cloudflare Pages 무료 한도(월 빌드 500회)는 이 Mac에서 올리는 직접 업로드에는 해당하지 않습니다. 로그인이 풀렸으면 `wrangler login`을 다시 합니다. Vercel 팀이 풀리면(2027-01-05 이후) `docs/ci-deploy.md`의 '되돌리는 방법'을 봅니다. |
+| 배포가 막힘 | Deploy 워크플로가 실패했으면 `gh run view <실행 번호> --log-failed`로 까닭을 보고, 시크릿(`CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`)이 없으면 건너뛴 것입니다. Cloudflare Pages 무료 한도(월 빌드 500회)는 `wrangler pages deploy`로 올리는 직접 업로드(워크플로·이 Mac 모두)에는 해당하지 않습니다. 이 Mac에서 올릴 때 로그인이 풀렸으면 `wrangler login`을 다시 합니다. Vercel 팀이 풀리면(2027-01-05 이후) `docs/ci-deploy.md`의 '되돌리는 방법'을 봅니다. |
 | 커밋이 `lint-staged`에서 멈춤 | 스테이징한 파일의 ESLint·Stylelint·Prettier 오류를 고칩니다. `--no-verify`로 우회하지 않습니다. |
 
 ## 사후 분석

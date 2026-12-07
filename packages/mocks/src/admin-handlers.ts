@@ -14,7 +14,7 @@ import type { AdminSession, Db } from './db';
  */
 const freshAdminSessions = (sessions: Array<AdminSession | string> | undefined): AdminSession[] =>
   (sessions ?? []).filter(
-    // `session is AdminSession`은 타입 가드입니다. filter를 지나면 배열의 타입이 AdminSession[]로 좁혀집니다.
+    // `session is AdminSession`은 타입 가드입니다. 걸러 낸 뒤에는 배열의 타입이 AdminSession[]로 좁혀집니다.
     (session): session is AdminSession =>
       typeof session === 'object' && isFreshSession(session.createdAt, ADMIN_SESSION_TTL_MS),
   );

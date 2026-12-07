@@ -27,7 +27,7 @@ interface WishlistState {
  * 저장값에서 문자열 id만 남깁니다. 배열이 아니면 빈 목록입니다.
  */
 export const toValidIds = (value: unknown): string[] =>
-  // `(id): id is string`은 타입 가드입니다. filter 결과가 string[]임을 TypeScript에 알려 줍니다.
+  // `(id): id is string`은 타입 가드입니다. 걸러 낸 결과가 string[]임을 TypeScript에 알려 줍니다.
   Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 
 export const useWishlistStore = create<WishlistState>()(

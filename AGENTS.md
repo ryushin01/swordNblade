@@ -71,6 +71,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - **서식:** Prettier(`.prettierrc.json`: 작은따옴표, 한 줄 120자)를 그대로 따릅니다(Biome 없음). `*.md`는 표를 손으로 맞춰 Prettier에서 제외합니다. CSS는 Stylelint(`.stylelintrc.json`, `stylelint-config-standard`, 클래스는 BEM, 생성 글꼴 CSS 제외)로도 검사합니다.
 - import 순서: react → next → 외부 → `@snb/` → `@/` → 상대 경로 → `import type` → CSS(자동 정렬).
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
+- **주석(1.17.9~):** 소스에는 신입 개발자도 따라 읽게 줄마다 "무엇을, 왜"를 한국어 `~입니다` 문장으로 답니다(import·함수·까닭이 필요한 줄). 코드를 고치면 주석도 함께 고치고, 주석에 실제로 쓰지 않는 Tailwind 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남). effect 안에서만 부르는 리스너는 `useEffectEvent`, 폼 오류 요약은 `useFormErrors`를 씁니다(`docs/development.md` '코드 스타일').
 - **접근성: WCAG 2.2·KWCAG 2.2.** 자동 검사는 eslint-plugin-jsx-a11y(recommended 전체를 켬)와 axe(Storybook·Playwright)이고, axe 통과가 KWCAG 준수는 아니므로 `docs/development.md`의 '접근성 점검 (KWCAG 2.2)' 표를 함께 지킵니다. 네이티브 요소 우선(`<button type="button">`, `<a href>`), 텍스트 대비 4.5:1 이상(쇼핑몰 5.35:1, 어드민은 대비가 모자란 Ant Design 토큰을 진하게), 모든 기능 키보드, 초점 표시 유지(`outline: none` 단독 금지), 조작 크기 24px 이상(링크·버튼은 `min-h-11` 44px), 입력 레이블과 오류의 `aria-invalid`·`aria-describedby` 연결·오류 칸으로 초점, 바뀌는 안내는 `role="status"`, 항목 삭제 뒤 초점 이동(`useRemovalFocus`), `prefers-reduced-motion`이면 전환 끄기. 줄 그은 정가에는 숨긴 글자로 '정가'·'할인가'를 붙입니다.
 - **타입: TypeScript strict.** `tsconfig.base.json`에서 `strict`와 `noUncheckedIndexedAccess`를 켭니다. `any`·`as` 단언·`@ts-ignore`는 피하고, 외부 입력(Mock API 요청 본문, 저장값, URL)은 서버·불러오기 쪽에서 모양을 검사합니다.
 

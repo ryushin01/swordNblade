@@ -1,3 +1,4 @@
+// API 클라이언트 테스트입니다. 토큰 붙이기, 오류 변환, 204 처리, 페이지 안 fetch 사용을 확인합니다.
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 

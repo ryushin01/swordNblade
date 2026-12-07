@@ -1,3 +1,5 @@
+// 이 파일은 프로젝트 전체가 함께 쓰는 "자료의 모양"(타입)을 모아 둔 곳입니다. 실행되는 코드는 없고, 빌드하면 모두 사라집니다.
+// 타입을 한곳에 두면 쇼핑몰·어드민·Mock 서버가 같은 모양을 믿고 주고받을 수 있습니다.
 import type { SwordDiscount } from './discount';
 
 /** ISO 3166-1 alpha-2 국가 코드 중 이 쇼핑몰에서 쓰는 것 */
@@ -39,6 +41,7 @@ export type CountryCode =
   | 'RW'
   | 'IQ';
 
+// 환율을 다루는 통화 코드입니다.
 export type CurrencyCode = 'KRW' | 'USD' | 'JPY' | 'CNY' | 'GBP' | 'EUR' | 'AUD' | 'CAD';
 
 /**
@@ -55,7 +58,9 @@ export type SwordKind = 'straight' | 'curved' | 'great' | 'dagger' | 'exotic' | 
 /** 진검(날 있음) 또는 장식용(날 없음) */
 export type EdgeKind = 'sharp' | 'blunt';
 
+// 도검 부조 그림을 그리는 데 필요한 값입니다. 이미지 파일 대신 이 숫자·종류로 SVG를 그립니다. 크게 칼날·고리·코등이·손잡이·폼멜·술로 나뉩니다.
 export interface SwordArt {
+  // 칼날입니다. `?`가 붙은 속성은 없어도 되는 선택 값입니다.
   blade: {
     /** mm */
     length: number;
@@ -141,7 +146,9 @@ export interface SwordArt {
     /** 칼날 판 이음매를 따라 판 네모 홈(합체검의 백 블레이드). count는 1~12, at은 너비 방향 위치(0 등 ~ 1 날, 기본 0.72)입니다. */
     notches?: { count: number; at?: number };
   };
+  // 칼날 밑동의 고리(하바키) 색입니다.
   collar?: { color: string };
+  // 코등이(손 보호대)입니다.
   guard: {
     /** dguard 손등 보호대, swept 스웹트 힐트, cup 컵 힐트, basket 바구니 힐트, katar 카타르 H자 틀, crescent 초승달(구), ring 총구 고리(대검), ganja 비대칭 받침(크리스), plate 두툼한 민무늬 원판(쌍수도) */
     type:
@@ -164,6 +171,7 @@ export interface SwordArt {
     color: string;
     accent?: string;
   };
+  // 손잡이입니다.
   grip: {
     length: number;
     color: string;
@@ -173,12 +181,14 @@ export interface SwordArt {
     /** 코등이 바로 뒤의 원통형 쇠 깃(쌍수도의 황동 깃). length는 mm */
     ferrule?: { length: number; color: string };
   };
+  // 폼멜(손잡이 끝 장식)입니다.
   pommel: {
     /** none 없음, crook 굽은 지팡이 머리, beak 새부리(세이버), spike 뾰족한 끝(구) */
     type: 'cap' | 'wheel' | 'lobed' | 'ball' | 'ring' | 'jian' | 'gem' | 'none' | 'crook' | 'beak' | 'spike';
     color: string;
     gem?: string;
   };
+  // 술(끝에 다는 장식 끈)의 색입니다.
   tassel?: string;
 }
 
@@ -191,6 +201,7 @@ export interface SwordImage {
   altEn?: string;
 }
 
+// 전해지는 이야기 한 줄입니다.
 export interface SwordStory {
   /** 연도나 시기 표기, 예: "1598" 또는 "6세기" */
   when: string;
@@ -209,6 +220,7 @@ export interface SwordTranslation {
   stories: SwordStory[];
 }
 
+// 도검 한 점(상품)입니다.
 export interface Sword {
   id: string;
   slug: string;
@@ -223,6 +235,7 @@ export interface Sword {
   summary: string;
   description: string;
   stories: SwordStory[];
+  // 제원입니다: 칼날 길이·전체 길이(mm), 무게(g), 재질, 날 형태.
   specs: {
     bladeLength: number;
     totalLength: number;
@@ -242,13 +255,16 @@ export interface Sword {
   translations?: Partial<Record<Exclude<Locale, 'ko'>, SwordTranslation>>;
 }
 
+// 장바구니의 한 줄입니다.
 export interface CartLine {
   swordId: string;
   quantity: number;
 }
 
+// 주문 상태입니다: 결제 완료 → (허가 확인 중) → 출고 준비 → 배송 중 → 배송 완료, 또는 취소.
 export type OrderStatus = 'paid' | 'permit-review' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
 
+// 주문에 담긴 상품 한 줄입니다. 주문 당시의 이름·가격을 그대로 남겨, 나중에 상품이 바뀌어도 영수증은 그대로입니다.
 export interface OrderLine {
   swordId: string;
   name: string;
@@ -262,6 +278,7 @@ export interface OrderLine {
   quantity: number;
 }
 
+// 받는 분 정보입니다.
 export interface Customer {
   name: string;
   email: string;
@@ -293,6 +310,7 @@ export interface Review {
   createdAt: string;
 }
 
+// 주문 한 건입니다.
 export interface Order {
   id: string;
   createdAt: string;
@@ -309,6 +327,7 @@ export interface Order {
   lines: OrderLine[];
   paymentMethod: 'card' | 'transfer';
   permitConfirmed: boolean;
+  // 금액 내역입니다. 주문할 때 Mock 서버가 계산해 저장합니다.
   amounts: {
     goods: number;
     shipping: number;
@@ -318,6 +337,7 @@ export interface Order {
   };
 }
 
+// 배송 국가 하나의 관세 규칙입니다.
 export interface CountryRule {
   code: CountryCode;
   name: string;
@@ -341,6 +361,7 @@ export interface CountryRule {
   permitNoteEn?: string;
 }
 
+// 관세 설정 전체입니다. 어드민에서 고칠 수 있습니다.
 export interface CustomsConfig {
   /** 1 단위 외화당 원화 */
   exchangeRates: Record<CurrencyCode, number>;

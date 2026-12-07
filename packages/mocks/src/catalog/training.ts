@@ -1,5 +1,7 @@
+// 이 파일은 로직이 거의 없는 "자료" 파일입니다. 도검 한 점이 객체 하나이고, 칸의 뜻은 catalog/build.ts의 CatalogEntry(시드 16점은 @snb/domain의 Sword)에 적혀 있습니다.
 import type { CatalogEntry } from './build';
 
+// 그림에 되풀이해 쓰는 색 이름표입니다. 색 코드를 이름으로 불러 목록이 읽기 쉬워집니다.
 const IRON = '#3a3532';
 const LEATHER = '#4a2e1c';
 

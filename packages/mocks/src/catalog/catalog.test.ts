@@ -1,3 +1,5 @@
+// 시드 도검 목록 전체의 약속(id·slug가 겹치지 않음, 번역이 있음, 제원이 말이 됨 등)을 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { describe, expect, it } from 'vitest';
 
 import { isHistorical } from '@snb/domain';

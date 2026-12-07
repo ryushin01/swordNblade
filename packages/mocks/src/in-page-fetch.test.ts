@@ -1,3 +1,5 @@
+// 서비스 워커 없이 페이지 안에서 답하는 fetch가 같은 핸들러로 답하는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 

@@ -1,3 +1,4 @@
+// 관세 계산 테스트입니다. 실제 금액 예시로 CIF/FOB, 면세 한도, 출고지별 묶음 계산을 확인합니다.
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CUSTOMS_CONFIG } from './constants';
@@ -5,6 +6,7 @@ import { estimateCustoms, floorTo10, requiresPossessionPermit, resolveDestinatio
 
 import type { CustomsConfig } from './types';
 
+// 기본 관세 설정으로 계산합니다.
 const config = DEFAULT_CUSTOMS_CONFIG;
 
 describe('estimateCustoms: 해외 → 한국(직구)', () => {

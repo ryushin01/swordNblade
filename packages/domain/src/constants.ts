@@ -1,5 +1,7 @@
+// 타입만 가져옵니다.
 import type { CountryCode, CustomsConfig, OrderStatus, SwordCategory, SwordKind } from './types';
 
+// 분류의 한국어 이름입니다. Record<SwordCategory, string>이라 분류가 늘면 이름을 빠뜨렸을 때 타입 오류로 알려 줍니다.
 export const CATEGORY_LABEL: Record<SwordCategory, string> = {
   east: '동양 도검',
   west: '서양 도검',
@@ -11,7 +13,9 @@ export const CATEGORY_LABEL: Record<SwordCategory, string> = {
   fiction: '게임·작품 속 검',
 };
 
-/** 분류를 보여 주는 순서 */
+/**
+ * 분류를 보여 주는 순서입니다.
+ */
 export const SWORD_CATEGORIES: SwordCategory[] = [
   'east',
   'west',
@@ -23,12 +27,18 @@ export const SWORD_CATEGORIES: SwordCategory[] = [
   'fiction',
 ];
 
-/** 실제 역사가 없는 분류(신화·전설 재현품, 전설 금속 장식품, 판타지 창작품, 작품 속 검의 팬 재현품). 연대가 없어 연표에서 빼고, 날을 세우지 않습니다. */
+/**
+ * 실제 역사가 없는 분류입니다(신화·전설 재현품, 전설 금속 장식품, 판타지 창작품, 작품 속 검의 팬 재현품).
+ * 연대가 없어 연표에서 빼고, 날을 세우지 않습니다.
+ */
 export const FICTIONAL_CATEGORIES: readonly SwordCategory[] = ['legend', 'metal', 'fantasy', 'fiction'];
 
-/** 역사 도검 분류인지(연표에 놓을 수 있는지) */
+/**
+ * 역사 도검 분류인지(연표에 놓을 수 있는지) 봅니다.
+ */
 export const isHistorical = (category: SwordCategory): boolean => !FICTIONAL_CATEGORIES.includes(category);
 
+// 형태의 한국어·영어 이름과 보여 주는 순서입니다.
 export const KIND_LABEL: Record<SwordKind, string> = {
   straight: '검(곧은 칼)',
   curved: '도(휜 칼)',
@@ -49,6 +59,7 @@ export const KIND_LABEL_EN: Record<SwordKind, string> = {
 
 export const SWORD_KINDS: SwordKind[] = ['straight', 'curved', 'great', 'dagger', 'exotic', 'training'];
 
+// 분류의 영어 이름입니다.
 export const CATEGORY_LABEL_EN: Record<SwordCategory, string> = {
   east: 'Eastern',
   west: 'Western',
@@ -60,6 +71,7 @@ export const CATEGORY_LABEL_EN: Record<SwordCategory, string> = {
   fiction: 'Swords from Games & Fiction',
 };
 
+// 국가의 한국어 이름입니다. 출고지 선택지로도 씁니다.
 export const COUNTRY_NAME: Record<CountryCode, string> = {
   KR: '대한민국',
   JP: '일본',
@@ -99,6 +111,7 @@ export const COUNTRY_NAME: Record<CountryCode, string> = {
   IQ: '이라크',
 };
 
+// 주문 상태의 한국어 이름입니다.
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   paid: '결제 완료',
   'permit-review': '허가 확인 중',
@@ -109,10 +122,11 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 /**
- * 포트폴리오용 예시 값입니다. 실제 세율·한도·환율과 다를 수 있으며 어드민에서 바꿀 수 있습니다.
+ * 기본 관세 설정입니다. 포트폴리오용 예시 값이며 실제 세율·한도·환율과 다를 수 있고, 어드민에서 바꿀 수 있습니다.
  * 도검은 HS 9307(칼·검과 그 칼집) 기준으로 잡았습니다.
  */
 export const DEFAULT_CUSTOMS_CONFIG: CustomsConfig = {
+  // 환율입니다(그 통화 1단위당 원).
   exchangeRates: {
     KRW: 1,
     USD: 1390,
@@ -123,7 +137,9 @@ export const DEFAULT_CUSTOMS_CONFIG: CustomsConfig = {
     AUD: 910,
     CAD: 1000,
   },
+  // 배송비(원)입니다. 출고지 한 곳당 한 번 붙습니다.
   shipping: { domestic: 15000, international: 85000 },
+  // 배송 국가별 규칙입니다: 관세율·부가세율(0~1), 면세 한도와 그 통화, 과세 기준(CIF/FOB), 소지·통관 안내문.
   countries: [
     {
       code: 'KR',
@@ -134,6 +150,7 @@ export const DEFAULT_CUSTOMS_CONFIG: CustomsConfig = {
       dutyFreeLimit: 150,
       vatFreeLimit: 150,
       limitCurrency: 'USD',
+      // 출고지에 따라 다른 면세 한도입니다(미국발은 200달러).
       originLimits: { US: 200 },
       valuation: 'CIF',
       permitNote:
@@ -238,8 +255,12 @@ export const DEFAULT_CUSTOMS_CONFIG: CustomsConfig = {
   updatedAt: '2026-11-01T00:00:00.000Z',
 };
 
-/** 기본 관세 표에 있는 배송 국가. 브라우저에 저장된 배송 국가를 불러올 때 이 값만 받습니다. */
+/**
+ * 기본 관세 표에 있는 배송 국가 목록입니다. 브라우저에 저장된 배송 국가를 불러올 때 이 값만 받습니다.
+ */
 export const DESTINATION_CODES: CountryCode[] = DEFAULT_CUSTOMS_CONFIG.countries.map((country) => country.code);
 
-/** 한 도검을 한 번에 담고 주문할 수 있는 최대 수량. 쇼핑몰 장바구니와 Mock 서버가 같은 값을 씁니다. */
+/**
+ * 한 도검을 한 번에 담고 주문할 수 있는 최대 수량입니다. 쇼핑몰 장바구니와 Mock 서버가 같은 값을 씁니다.
+ */
 export const MAX_ORDER_QUANTITY = 5;

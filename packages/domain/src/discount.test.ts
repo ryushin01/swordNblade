@@ -1,8 +1,10 @@
+// 할인 계산·검증의 단위 테스트입니다. 순수 함수라 시각(now)을 직접 넣어 가며 확인합니다.
 import { describe, expect, it } from 'vitest';
 
 import { discountedPrice, discountStatus, priceOf } from './discount';
 import { validateDiscount } from './discount-validation';
 
+// ISO 날짜 글자를 밀리초로 바꾸는 도우미입니다.
 const at = (iso: string) => Date.parse(iso);
 
 describe('할인', () => {

@@ -1,3 +1,5 @@
+// Mock DB가 localStorage에 저장·공유되는지, 예전 시드로 저장된 데이터를 새 시드에 맞게 옮기는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -22,6 +24,7 @@ const withoutDiscount = (sword: Sword): Sword => {
 };
 
 describe('createDb (localStorage 공유)', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('같은 키를 쓰는 다른 앱(DB 인스턴스)이 바꾼 내용을 다음 읽기에서 본다', () => {
@@ -56,6 +59,7 @@ describe('createDb (localStorage 공유)', () => {
 });
 
 describe('migrateSeed (시드 버전)', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('예전 시드 데이터는 그림·설명을 새 시드로 바꾸고 가격·재고는 둔다', () => {
@@ -260,6 +264,7 @@ describe('migrateSeed (시드 버전)', () => {
 });
 
 describe('시드 버전 14', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('1.4.0(시드 버전 13) 데이터에는 「가공의 도검」 3단계 1차 16점을 뒤에 붙인다', () => {
@@ -277,6 +282,7 @@ describe('시드 버전 14', () => {
 });
 
 describe('시드 버전 15', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('1.5.0(시드 버전 14) 데이터에는 3단계 2차 30점을 뒤에 붙인다', () => {
@@ -294,6 +300,7 @@ describe('시드 버전 15', () => {
 });
 
 describe('시드 버전 18', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('1.9.0(시드 버전 17) 데이터에는 미뤘던 검 5점을 뒤에 붙인다', () => {
@@ -311,6 +318,7 @@ describe('시드 버전 18', () => {
 });
 
 describe('시드 버전 20', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('1.15.x(시드 버전 19) 데이터에는 전설 금속과 칠지도 등 40점을 뒤에 붙인다', () => {
@@ -328,6 +336,7 @@ describe('시드 버전 20', () => {
 });
 
 describe('번역을 두기 전 데이터', () => {
+  // 테스트마다 저장소를 비워 앞 테스트의 데이터가 남지 않게 합니다.
   beforeEach(() => localStorage.clear());
 
   it('번역 속성이 없는 시드 도검은 읽을 때 시드 번역을 채우고, 비운 번역과 어드민에서 만든 도검은 둔다', () => {

@@ -1,3 +1,5 @@
+// 도검 부조 SVG가 모든 시드 도검과 모든 확대 구도에서 깨진 숫자(NaN 등) 없이 그려지는지 검사합니다.
+// 테스트는 describe(묶음) 안의 it(한 가지 약속)으로 이루어지고, expect로 "이래야 한다"를 적습니다.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 

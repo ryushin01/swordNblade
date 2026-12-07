@@ -340,6 +340,7 @@
     "browse": "Browse the Hall of Blades",
     "count": "{count, plural, one {# sword} other {# swords}}",
     "remove": "Remove {name} from wishlist",
+    "sortDefault": "Order added",
     "loading": "Loading your wishlist.",
     "loadError": "We could not load your wishlist.",
     "retry": "Try again"
@@ -401,6 +402,7 @@
   "Recent": {
     "title": "Recently viewed",
     "clear": "Clear history",
+    "sortDefault": "Most recent",
     "cleared": "Your recently viewed swords are cleared."
   },
   "Timeline": {

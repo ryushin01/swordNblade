@@ -79,6 +79,8 @@ test('화면: admin-dashboard', async ({ page }) => {
   await page.getByRole('button', { name: '데모 계정으로 로그인' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '대시보드' })).toBeVisible();
   await expect(page.getByText('374', { exact: true })).toBeVisible();
+  // 기간별 매출 차트는 따로 내려받아 그리므로, 다 그려졌다는 표시를 기다린 뒤에 찍습니다.
+  await expect(page.locator('[data-chart-ready]')).toBeVisible({ timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page).toHaveScreenshot('admin-dashboard.png');
 });

@@ -310,6 +310,17 @@ export interface Review {
   createdAt: string;
 }
 
+/** 주문 상태를 바꾼 주체입니다. customer: 주문한 고객(주문·취소), admin: 어드민, system: 자동 처리. */
+export type OrderActor = 'customer' | 'admin' | 'system';
+
+/** 주문 상태가 바뀐 기록 한 줄입니다. 누가(by) 언제(at) 어떤 상태(status)로 바꿨는지 남깁니다. */
+export interface OrderStatusChange {
+  status: OrderStatus;
+  /** 바뀐 시각(ISO 8601) */
+  at: string;
+  by: OrderActor;
+}
+
 // 주문 한 건입니다.
 export interface Order {
   id: string;
@@ -327,6 +338,8 @@ export interface Order {
   lines: OrderLine[];
   paymentMethod: 'card' | 'transfer';
   permitConfirmed: boolean;
+  /** 상태 변경 이력(오래된 것부터). 이력을 남기기 전(1.19.0 전)에 만든 주문에는 없습니다. */
+  history?: OrderStatusChange[];
   // 금액 내역입니다. 주문할 때 Mock 서버가 계산해 저장합니다.
   amounts: {
     goods: number;

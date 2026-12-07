@@ -55,7 +55,7 @@
 | POST · PUT · DELETE | `/api/swords`, `/api/swords/:id` | 상품 등록·수정·삭제 |
 | GET · PUT | `/api/customs-config` | 관세·환율 설정 |
 | GET · POST | `/api/orders` | 주문 목록·주문 |
-| GET · PATCH | `/api/orders/:id` | 주문 상세(주문한 기기의 주문 키 `X-Order-Key`·주문한 회원·어드민만)·상태 변경 |
+| GET · PATCH | `/api/orders/:id` | 주문 상세(주문한 기기의 주문 키 `X-Order-Key`·주문한 회원·어드민만)·상태 변경. 상태가 바뀔 때마다 주문의 `history`에 `{ status, at, by }`(by: `customer`·`admin`·`system`)를 덧붙임. 같은 상태를 다시 고르면 덧붙이지 않고, 1.19.0 전에 만든 주문(시드 주문 포함)은 다음 변경부터 기록 |
 | POST | `/api/orders/lookup` | 비회원 주문 조회: 주문번호와 주문할 때 쓴 이메일이 맞으면 `{ id, accessKey }`, 틀리면 무엇이 틀렸는지 밝히지 않고 404 |
 | GET | `/api/stats` | 대시보드 통계 |
 | POST · GET | `/api/images`, `/api/images/:id` | 사진 올리기(이미지만, 5MB 이하, IndexedDB에 저장)·받기 |
@@ -75,6 +75,13 @@
 로그인 세션은 회원 30일, 어드민 1일이 지나면 무효이고, 새로 로그인할 때 만료된 세션을 지웁니다. 만료를 두기 전에 저장된 어드민 토큰(문자열)은 무효라 한 번 다시 로그인합니다.
 
 회원 비밀번호는 Mock DB에 SHA-256 해시로만 두고, 로그인 실패는 어느 칸이 틀렸는지 밝히지 않습니다. 실제 서비스라면 서버에서 느린 해시(bcrypt·Argon2)와 HttpOnly 쿠키 세션을 써야 합니다. 로그인 뒤 돌아갈 주소(`?next=`)는 `/`로 시작하는 사이트 안 주소만 따릅니다.
+
+## 어드민 매출 차트 (1.19.0)
+
+- 대시보드의 '기간별 매출'은 주문 목록(`GET /api/orders`)에서 화면이 직접 집계합니다(`apps/admin/src/_pages/dashboard/model/sales.ts`의 `salesByPeriod`). 취소한 주문은 빼고 상품 금액(`amounts.goods`)만 더하며, 날짜는 한국 시간으로 가릅니다. 일별은 최근 14일, 월별은 최근 6개월이고 주문이 없는 기간도 0으로 보여 줍니다.
+- 차트는 `@ant-design/charts`의 `Column`입니다(사용자 결정). 용량이 커서 `sales-card.tsx`가 `next/dynamic`(`ssr: false`)으로 대시보드에서만 따로 내려받습니다. 바깥 요청은 없고(오프라인 E2E가 확인), 쇼핑몰 번들에는 들어가지 않습니다.
+- 접근성: 캔버스 차트는 화면 낭독기가 값을 읽을 수 없어, 차트를 `role="img"`와 요약 이름(기간·합계)으로 감싸고 같은 값을 표(`기간별 매출을 표로 보기`)로도 줍니다. 축 글자는 어드민 보조 글자색으로 진하게 했습니다.
+- 차트가 처음 그려지면 `data-chart-ready`가 붙습니다. 시각 회귀(`pages.visual.ts`의 admin-dashboard)와 E2E가 이 표시를 기다립니다.
 
 ## 브라우저 저장값
 

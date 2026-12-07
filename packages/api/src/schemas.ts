@@ -240,6 +240,10 @@ export const orderSchema = z.object({
   ),
   paymentMethod: paymentMethodSchema,
   permitConfirmed: z.boolean(),
+  // 상태 변경 이력입니다. 이력을 남기기 전에 만든 주문에는 없어 선택 속성입니다.
+  history: z
+    .array(z.object({ status: orderStatusSchema, at: z.string(), by: z.enum(['customer', 'admin', 'system']) }))
+    .optional(),
   amounts: z.object({
     goods: z.number(),
     shipping: z.number(),

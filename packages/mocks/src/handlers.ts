@@ -27,6 +27,7 @@ import {
   reviveShortage,
   withEnglishNames,
   withoutAccessKey,
+  withStatus,
 } from './order-stock';
 import { createReviewHandlers } from './review-handlers';
 
@@ -430,13 +431,16 @@ export function createHandlers(db: Db, options: HandlerOptions = {}) {
       // 로그인한 회원이면 주문에 회원을 붙입니다.
       const buyer = findSessionUser(db, request);
       const now = new Date();
+      // 허가가 필요한 주문은 '허가 확인 중'으로, 아니면 '결제 완료'로 시작합니다.
+      const status: OrderStatus = needsPermit ? 'permit-review' : 'paid';
       const order: Order = {
         id: nextOrderId(state.orders, now),
         createdAt: now.toISOString(),
         // 이 기기에서 주문 확인을 열 때 씁니다(응답에만 싣고, 화면이 기기에 남김).
         accessKey: crypto.randomUUID(),
-        // 허가가 필요한 주문은 '허가 확인 중'으로, 아니면 '결제 완료'로 시작합니다.
-        status: needsPermit ? 'permit-review' : 'paid',
+        status,
+        // 상태 변경 이력의 첫 줄입니다: 고객이 주문한 순간의 상태를 남깁니다.
+        history: [{ status, at: now.toISOString(), by: 'customer' }],
         destination: body.destination!,
         // 로그인한 채 주문하면 내 주문 내역에 남도록 회원 id를 붙입니다.
         ...(buyer ? { userId: buyer.id } : {}),
@@ -478,10 +482,15 @@ export function createHandlers(db: Db, options: HandlerOptions = {}) {
         if (short) return error(409, { message: `${short}의 재고가 모자라 주문을 되살릴 수 없습니다.` });
       }
       const next = db.write((state) => {
-        if (cancelling) return cancelOrderInState(state, order);
-        if (reviving) return reviveOrderInState(state, order, status);
+        if (cancelling) return cancelOrderInState(state, order, 'admin');
+        if (reviving) return reviveOrderInState(state, order, status, 'admin');
         // 그 밖의 상태 변경은 상태만 바꿉니다.
-        return { ...state, orders: state.orders.map((item) => (item.id === params.id ? { ...item, status } : item)) };
+        // 같은 상태를 다시 고른 것이면 아무것도 바꾸지 않습니다(이력에 같은 줄이 겹쳐 쌓이지 않게).
+        if (status === order.status) return state;
+        return {
+          ...state,
+          orders: state.orders.map((item) => (item.id === params.id ? withStatus(item, status, 'admin') : item)),
+        };
       });
       const updated = next.orders.find((item) => item.id === params.id);
       return HttpResponse.json(updated && withoutAccessKey(updated));

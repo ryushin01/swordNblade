@@ -158,7 +158,7 @@ export function createAuthHandlers(
       if (!canCustomerCancel(order.status))
         return HttpResponse.json({ message: '출고된 주문은 취소할 수 없습니다.' }, { status: 409 });
       // 주문을 취소 상태로 바꾸고 재고를 되돌립니다. write는 바뀐 새 상태를 돌려줍니다.
-      const next = db.write((state) => cancelOrderInState(state, order));
+      const next = db.write((state) => cancelOrderInState(state, order, 'customer'));
       const cancelled = next.orders.find((item) => item.id === params.id);
       // 주문 키를 뺀 주문을 답으로 줍니다.
       return HttpResponse.json(cancelled && withoutAccessKey(cancelled));

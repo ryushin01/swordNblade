@@ -11,7 +11,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 ## 2. 기술 스택과 구조
 
 - pnpm 워크스페이스 + Turborepo. Next.js 16(App Router, multi-zones), React 19, TypeScript 6(6.0으로 고정, typescript-eslint가 7.0 미지원).
-- 쇼핑몰: Tailwind CSS 4, shadcn/ui, React `<ViewTransition>`(화면 전환), next-intl(한국어 `/`, 영어 `/en`). 어드민: Ant Design 6(한국어만). 공통: TanStack Query 5, Zustand 5, MSW 3, Zodios 10(axios·zod 4, `@snb/api`).
+- 쇼핑몰: Tailwind CSS 4, shadcn/ui, React `<ViewTransition>`(화면 전환), next-intl(한국어 `/`, 영어 `/en`). 어드민: Ant Design 6, @ant-design/charts(대시보드 매출 차트), 한국어만. 공통: TanStack Query 5, Zustand 5, MSW 3, Zodios 10(axios·zod 4, `@snb/api`).
 
 ```
 apps/shop       쇼핑몰 (포트 3000)

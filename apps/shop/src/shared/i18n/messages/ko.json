@@ -340,6 +340,7 @@
     "browse": "검의 회랑 둘러보기",
     "count": "{count}점",
     "remove": "{name} 찜 해제",
+    "sortDefault": "찜한 순",
     "loading": "찜 목록을 불러오는 중입니다.",
     "loadError": "찜 목록을 불러오지 못했습니다.",
     "retry": "다시 불러오기"
@@ -401,6 +402,7 @@
   "Recent": {
     "title": "최근 본 도검",
     "clear": "기록 지우기",
+    "sortDefault": "최근 본 순",
     "cleared": "최근 본 도검 기록을 지웠습니다."
   },
   "Timeline": {

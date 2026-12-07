@@ -87,6 +87,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - **버전: Semantic Versioning.** 호환이 깨지면 주, 기능 추가는 부, 버그 수정·작은 개선은 수. 버전을 맞추는 곳은 두 앱의 `package.json`(`apps/shop`, `apps/admin`의 `version`), `CHANGELOG.md`, README 버전 배지(`version-x.y.z`)입니다. 루트에는 `version`이 없고, `packages/*`는 0.1.0 그대로 둡니다. 문서만 바뀐 PR은 보통 버전을 올리지 않습니다.
 - **변경 기록: Keep a Changelog.** `CHANGELOG.md`에 최신 버전을 위에 `## x.y.z - YYYY-MM-DD`로 적습니다. 표준과 다른 점: 추가·변경·수정·제거 소제목 대신 요약 한 문단과 `영역: 내용` 목록으로 적고, `[Unreleased]` 절은 쓰지 않습니다(PR마다 바로 버전을 붙임).
 - 병합은 squash(제목 끝 `(#번호)`). **CI가 통과하면 바로 병합**하고 CodeRabbit 리뷰는 기다리지 않습니다(이미 달린 맞는 지적은 반영). 원격 브랜치 삭제는 저장소 설정에 맡깁니다.
+- `main` 보호의 필수 상태 검사는 `Lint · Format · Typecheck · Test`입니다(관리자에게도 적용, 문서만 바뀐 PR에서도 돎). CI 작업 이름을 바꾸면 보호 규칙도 맞춥니다.
 - 공개 저장소라 Actions가 돕니다. Actions가 막히면 CI와 같은 검사를 로컬에서 돌려 대신합니다.
 
 ## 7. 배포·릴리스

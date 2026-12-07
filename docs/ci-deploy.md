@@ -14,7 +14,7 @@
 | 시각 회귀 | 빌드 결과물을 받아 Playwright Docker 이미지 안에서 기준 이미지와 비교. 손으로 돌릴 때 `update-snapshots`를 켜면 기준 이미지를 결과물로 올림 | 빌드 |
 | Lighthouse | 빌드 결과물을 받아 쇼핑몰 `lhci` | 빌드 |
 
-작업마다 `pnpm check <단계>`(`scripts/check.mjs`)를 부르므로 로컬에서도 같은 명령으로 같은 검사를 돌립니다(`docs/development.md`의 'CI와 `pnpm check`'). 문서·기록만 바뀐 변경(바뀐 파일이 모두 Markdown)은 Storybook·E2E·시각 회귀·Lighthouse를 건너뜁니다. 코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사를 돕니다. `main`에는 필수 상태 검사를 걸지 않았으므로 작업 이름을 바꿔도 막히는 조건은 없습니다.
+작업마다 `pnpm check <단계>`(`scripts/check.mjs`)를 부르므로 로컬에서도 같은 명령으로 같은 검사를 돌립니다(`docs/development.md`의 'CI와 `pnpm check`'). 문서·기록만 바뀐 변경(바뀐 파일이 모두 Markdown)은 Storybook·E2E·시각 회귀·Lighthouse를 건너뜁니다. 코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사를 돕니다. `main`에는 브랜치 보호의 필수 상태 검사로 `Lint · Format · Typecheck · Test`가 걸려 있고 관리자에게도 적용됩니다(2026-12-07 `gh api repos/ryushin01/swordNblade/branches/main/protection`으로 확인). 이 작업은 문서만 바뀐 PR에서도 돌므로 문서 PR이 막히지 않습니다. 작업 이름을 바꾸면 보호 규칙의 검사 이름도 함께 바꿔야 병합이 막히지 않습니다.
 
 CI는 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해, 쇼핑몰의 `/admin`이 로컬 어드민 서버로 넘어가게 합니다.
 

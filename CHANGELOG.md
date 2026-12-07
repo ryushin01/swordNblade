@@ -8,7 +8,7 @@
 - 수정: 주문이 거절됐을 때의 캐시 정리를 하나로 모음. 금액이 바뀐 경우(`price-changed`)와 재고가 모자란 경우(`out-of-stock`) 모두 상품을 다시 받고, 금액이 바뀐 경우에만 관세 설정도 다시 받음(`entities/order/api/queries.ts`). 동작은 같음
 - 성능: 금액·숫자 표시가 부를 때마다 만들던 `Intl.NumberFormat`을 언어·옵션별로 한 번만 만들어 다시 씀(`packages/domain/src/format.ts`). 표시 결과는 같음
 - 주석: `apps/shop`·`apps/admin`·`packages/*`의 소스와 테스트에 신입 개발자도 따라 읽을 수 있는 한국어 설명을 줄마다 달고 기존 주석도 같은 문체로 다시 씀. 주석 전후의 TypeScript 구문 트리가 같은지 파일마다 확인함. 자료 파일(도검 목록)·큰 E2E·설정 파일·빌드 스크립트·CSS는 결정 기록이 담긴 기존 주석을 두고 설명을 더함
-- 문서: `ROADMAP.md`(현재 버전·마일스톤·고도화 후보), `docs/design.md`(1.13.0 개편 뒤의 참고·글꼴·팔레트와 대비, 로고·쌍수도 설명), `docs/ci-deploy.md`(시각 회귀 작업·쇼핑몰 E2E 3조각·`pnpm check`, 배포 후 검사 설명), `docs/development.md`(번들 예산 540 kB, 주석·React 19 문법 규칙), `docs/RUNBOOK.md`(배포 실행 기록·Deploy 워크플로 실패), README(기술 스택의 글꼴, 웹 폰트 표, 문서 표), `AGENTS.md`(주석 규칙)
+- 문서: `ROADMAP.md`(현재 버전·마일스톤·고도화 후보), `docs/design.md`(1.13.0 개편 뒤의 참고·글꼴·팔레트와 대비, 로고·쌍수도 설명), `docs/ci-deploy.md`(시각 회귀 작업·쇼핑몰 E2E 3조각·`pnpm check`, `main`의 필수 상태 검사, 배포 후 검사 설명), `docs/development.md`(번들 예산 540 kB, 주석·React 19 문법 규칙), `docs/RUNBOOK.md`(배포 실행 기록·Deploy 워크플로 실패), README(기술 스택의 글꼴, 웹 폰트 표, 문서 표), `AGENTS.md`(주석 규칙)
 - 문서: 시퀀스 다이어그램을 다섯 개로 다시 그림(Mock API 시작과 페이지 안 모드, 데이터 공유의 `storage` 이벤트, 주문의 금액 변경·품절 분기와 주문 키, 주문 확인과 비회원 조회, 로그인 세션). README 핵심 화면 스크린샷을 다시 찍음
 
 ## 1.17.8 - 2026-12-07

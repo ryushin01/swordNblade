@@ -153,7 +153,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - Prettier(`.prettierrc.json`): 작은따옴표, 한 줄 120자. 문서(`*.md`)는 표를 손으로 맞춰 두어 제외합니다.
 - husky: 커밋 전에 바뀐 파일에 ESLint·Prettier(lint-staged), 전체 타입 검사, 단위 테스트를 실행합니다.
 - TypeScript는 6.0으로 고정합니다. typescript-eslint가 아직 7.0을 지원하지 않습니다.
-- 주석(1.17.9~): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 줄마다 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. import에는 무엇을 가져오는지, 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄 위에 `//`를 답니다. 코드를 고치면 주석도 함께 고칩니다. 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다. Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
+- 주석(1.17.9~): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄 위에 `//`를 답니다. 기준(2026-12-08): 새 줄별 주석은 의미 있는 줄(왜·규칙·주의점·낯선 문법)에만 달고, 단순 대입·단순 import·이름만 봐도 아는 줄에는 달지 않습니다. 데이터·생성 파일(시드, JSON, 자동 생성물)은 파일 맨 위 설명만 둡니다. 이미 있는 주석은 그대로 두고 새로 쓰거나 고치는 코드에만 적용합니다. 코드를 고치면 주석도 함께 고칩니다. 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다. Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
 - React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`packages/react-kit/src/use-storage-change.ts`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`), 같은 요청을 두 번 보내지 않는 잠금은 `useSubmitLock`(`@snb/react-kit`)을 씁니다. 화면 전환은 React `<ViewTransition>`입니다(아래 '품질 예산'의 화면 전환).
 
 ## 언어 (next-intl)

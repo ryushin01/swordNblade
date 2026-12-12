@@ -27,7 +27,7 @@
 
 - 디자인: 바탕을 개편 전 석고색(`#dddcd7`)에서 목록의 상품 칸과 같은 연한 회색(`#ebebeb`)으로, 글자를 본문색(`#111`)으로 바꿈(사용자 결정). 구도와 크기(1200×630)는 그대로
 - 스크립트: `apps/shop/scripts/generate-og.mjs`의 바탕·글자색. `apps/shop/public/og/swords/*.jpg` 374장을 다시 만듦
-- 문서: `docs/development.md`의 '도검별 공유 이미지', ROADMAP
+- 문서: `docs/DEVELOPMENT.md`의 '도검별 공유 이미지', ROADMAP
 
 ## 1.19.0 - 2026-12-07
 
@@ -40,7 +40,7 @@
 - API 계약: `orderSchema`에 선택 속성 `history` 추가(`@snb/api`), 도메인에 `OrderStatusChange`·`OrderActor` 추가
 - 번들: 쇼핑몰 JS 510.03 kB(예산 540 kB), CSS 8.76 kB(예산 12 kB)
 - 테스트: Mock API의 이력 기록 3건, 매출 집계 4건, 이력·정렬 컴포넌트 4건, 어드민 E2E(차트와 표, 이력)와 쇼핑몰 E2E(찜 정렬). 시각 회귀의 어드민 대시보드 기준 이미지 갱신
-- 문서: README(기능 표·사진), AGENTS, ARCHITECTURE, `docs/development.md`(주문 이력, 어드민 매출 차트), ROADMAP
+- 문서: README(기능 표·사진), AGENTS, ARCHITECTURE, `docs/DEVELOPMENT.md`(주문 이력, 어드민 매출 차트), ROADMAP
 
 ## 1.18.1 - 2026-12-07
 
@@ -52,7 +52,7 @@
 - 디자인: 찜 목록 칸의 이름·가격 줄에 좌우·아래 여백을 줌(사용자 결정). 다른 목록은 그대로
 - 번들: 쇼핑몰 JS 509.33 kB(예산 540 kB), CSS 8.76 kB(예산 12 kB)
 - 테스트: 공용 훅 단위 테스트 10건(커버리지 표와 `pnpm check quality`에 포함)
-- 문서: AGENTS·README·ARCHITECTURE·`docs/development.md`·ROADMAP에 공용 패키지 설명
+- 문서: AGENTS·README·ARCHITECTURE·`docs/DEVELOPMENT.md`·ROADMAP에 공용 패키지 설명
 
 ## 1.18.0 - 2026-12-07
 
@@ -64,7 +64,7 @@
 - 제거: `@ssgoi/react` 의존성과 `patches/@ssgoi__core@7.5.0.patch`, `_app/transitions`의 SSGOI 설정(`config.ts`, `page-transitions.tsx`), `SwordRelief`의 `transition` 속성(`data-hero-*`). `next.config.ts`는 바꾸지 않음(Next.js 16 App Router에서 설정 없이 동작)
 - 번들: 쇼핑몰 JS 538.73 → 509.32 kB(예산 540 kB 그대로), CSS 8.65 → 8.73 kB(예산 12 kB)
 - 테스트: 화면 전환 E2E를 View Transitions 기준으로 다시 씀(부조가 같은 이름으로 짝지어 움직이는지, 동작 줄이기에서 움직이지 않는지, 뒤로 가기·새로고침의 스크롤 복원). SSGOI 복제 패치를 확인하던 E2E는 지움. `swordTransitionName` 단위 테스트 추가
-- 문서: README·AGENTS·ARCHITECTURE·SECURITY·`docs/development.md`의 화면 전환 설명, ROADMAP
+- 문서: README·AGENTS·ARCHITECTURE·SECURITY·`docs/DEVELOPMENT.md`의 화면 전환 설명, ROADMAP
 
 ## 1.17.9 - 2026-12-07
 
@@ -74,7 +74,7 @@
 - 수정: 주문이 거절됐을 때의 캐시 정리를 하나로 모음. 금액이 바뀐 경우(`price-changed`)와 재고가 모자란 경우(`out-of-stock`) 모두 상품을 다시 받고, 금액이 바뀐 경우에만 관세 설정도 다시 받음(`entities/order/api/queries.ts`). 동작은 같음
 - 성능: 금액·숫자 표시가 부를 때마다 만들던 `Intl.NumberFormat`을 언어·옵션별로 한 번만 만들어 다시 씀(`packages/domain/src/format.ts`). 표시 결과는 같음
 - 주석: `apps/shop`·`apps/admin`·`packages/*`의 소스와 테스트에 신입 개발자도 따라 읽을 수 있는 한국어 설명을 줄마다 달고 기존 주석도 같은 문체로 다시 씀. 주석 전후의 TypeScript 구문 트리가 같은지 파일마다 확인함. 자료 파일(도검 목록)·큰 E2E·설정 파일·빌드 스크립트·CSS는 결정 기록이 담긴 기존 주석을 두고 설명을 더함
-- 문서: `ROADMAP.md`(현재 버전·마일스톤·고도화 후보), `docs/design.md`(1.13.0 개편 뒤의 참고·글꼴·팔레트와 대비, 로고·쌍수도 설명), `docs/ci-deploy.md`(시각 회귀 작업·쇼핑몰 E2E 3조각·`pnpm check`, `main`의 필수 상태 검사, 배포 후 검사 설명), `docs/development.md`(번들 예산 540 kB, 주석·React 19 문법 규칙), `docs/RUNBOOK.md`(배포 실행 기록·Deploy 워크플로 실패), README(기술 스택의 글꼴, 웹 폰트 표, 문서 표), `AGENTS.md`(주석 규칙)
+- 문서: `ROADMAP.md`(현재 버전·마일스톤·고도화 후보), `docs/design.md`(1.13.0 개편 뒤의 참고·글꼴·팔레트와 대비, 로고·쌍수도 설명), `docs/ci-deploy.md`(시각 회귀 작업·쇼핑몰 E2E 3조각·`pnpm check`, `main`의 필수 상태 검사, 배포 후 검사 설명), `docs/DEVELOPMENT.md`(번들 예산 540 kB, 주석·React 19 문법 규칙), `docs/RUNBOOK.md`(배포 실행 기록·Deploy 워크플로 실패), README(기술 스택의 글꼴, 웹 폰트 표, 문서 표), `AGENTS.md`(주석 규칙)
 - 문서: 시퀀스 다이어그램을 다섯 개로 다시 그림(Mock API 시작과 페이지 안 모드, 데이터 공유의 `storage` 이벤트, 주문의 금액 변경·품절 분기와 주문 키, 주문 확인과 비회원 조회, 로그인 세션). README 핵심 화면 스크린샷을 다시 찍음
 
 ## 1.17.8 - 2026-12-07
@@ -112,7 +112,7 @@ Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되�
 - 추가: `pnpm build:static`(`scripts/build-static.mjs`, Next.js 정적 내보내기 `STATIC_EXPORT=1`)과 `pnpm deploy:cf`(이 Mac에서 `wrangler pages deploy`). `_headers`(보안 헤더·CSP는 그대로)와 `_redirects`를 만듭니다. 켜지 않은 `pnpm build`는 지금까지처럼 Next 서버 모드입니다(서버 코드는 그대로 둠)
 - 변경: 정적 모드에서 서버가 읽던 값을 브라우저가 읽습니다. 첫 화면의 검색 조건·입장 쿠키(`StaticHome`), 로그인·가입의 `?next=`, 비교의 `?a=&b=&c=`, 주문번호·상품 번호·어드민에서 만든 도검의 주소(자리표시 화면 + `useRouteId`). 한국어는 빌드가 만든 `/ko` 파일을 루트로 옮겨 냅니다. 화면 전환의 라우트 경계는 `/ko` 접두어를 떼고 읽습니다. 서버 모드의 동작은 같습니다
 - 변경: `live-check.yml`은 배포를 기다리지 않고 수동 실행(Run workflow)으로만 돕니다. `vercel.json`·`scripts/vercel-ignore.sh`를 지웠고(마지막 Vercel 판은 태그 `v1.17.2`), `ADMIN_ORIGIN` 기본값에서 Vercel 주소를 뺐습니다. 다시 Vercel로 돌리는 방법은 `docs/ci-deploy.md`
-- 문서: README·AGENTS.md·`docs/ci-deploy.md`·`RUNBOOK.md`·`ARCHITECTURE.md`·`development.md`·`SECURITY.md`의 Vercel 설명과 주소를 새 방식으로 고침
+- 문서: README·AGENTS.md·`docs/ci-deploy.md`·`RUNBOOK.md`·`ARCHITECTURE.md`·`DEVELOPMENT.md`·`SECURITY.md`의 Vercel 설명과 주소를 새 방식으로 고침
 
 ## 1.17.2 - 2026-12-05
 
@@ -209,7 +209,7 @@ Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되�
 - 호출부: 쇼핑몰·어드민의 `apiFetch<T>(경로, …)`를 `api.getSwords()`·`api.createOrder(body)` 같은 이름 있는 호출로 바꿈. 3D 모델(`.gltf`·`.bin`·그림)은 계약 밖 정적 파일이라 같은 axios 인스턴스로 받음(`responseType` text·arraybuffer·blob). 어드민 서비스 워커 찾기(HEAD)도 같은 인스턴스
 - 그대로 둔 fetch: `@snb/mocks/browser`의 시드 JSON 받기(MSW를 켜기 전에 도는 Mock 인프라 코드), 테스트·scripts·E2E
 - 테스트: `@snb/api` 클라이언트(준비 순서, Bearer, 오류 변환, JSON 아닌 오류 본문, 401 알림, 네트워크 오류, 204, 모양이 다른 응답 거절, FormData)를 jsdom의 XHR과 MSW로 확인. 모델 받기는 MSW가 저장소 파일을 돌려주는 경우와 404인 경우. 앱 테스트의 `fetch` 주소 고치기 코드는 필요 없어져 지움
-- 번들: Zodios가 axios·zod 3을 함께 들여 쇼핑몰 JS가 약 40 kB(gzip) 늘어 515.8 kB가 됨. 크기 예산을 490 kB에서 520 kB로 올림(사용자 승인, `apps/shop/.size-limit.json`·`docs/development.md`)
+- 번들: Zodios가 axios·zod 3을 함께 들여 쇼핑몰 JS가 약 40 kB(gzip) 늘어 515.8 kB가 됨. 크기 예산을 490 kB에서 520 kB로 올림(사용자 승인, `apps/shop/.size-limit.json`·`docs/DEVELOPMENT.md`)
 
 ## 1.15.0 - 2026-11-23
 
@@ -228,7 +228,7 @@ Vercel 팀(`ryushin0s-projects`)이 무료 사용량 초과로 일시 중지되�
 - 자동 발견: 모든 쇼핑몰 화면 머리에 `<link rel="alternate" type="application/rss+xml">`(언어에 맞는 피드 주소). `languageAlternates`가 hreflang·canonical과 함께 `types`를 내보냄
 - 구현: `_app/seo`의 `changelog.ts`(CHANGELOG 파서)·`feed.ts`(RSS 만들기)·`feed-route.ts`(빌드할 때 `CHANGELOG.md`를 찾아 읽음). 라우트는 `force-static`이라 빌드 때 한 번 만들어져 인터넷이 없어도 되고, 서버 코드라 화면 JS 묶음(크기 예산)에는 들어가지 않음. 새 의존성 없음
 - 테스트: 파서(요약·마크다운 제거·시드 버전·길이 제한), 피드(올바른 XML·필수 필드·guid 중복 없음·최신순·30개 제한·특수문자 이스케이프·영어 피드), 자동 발견 링크, E2E(피드 두 개와 머리 링크)
-- 문서: README 기능 표, `docs/development.md` 'RSS 피드' 절
+- 문서: README 기능 표, `docs/DEVELOPMENT.md` 'RSS 피드' 절
 
 ## 1.13.0 - 2026-11-23
 

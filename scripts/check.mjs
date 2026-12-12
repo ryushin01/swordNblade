@@ -7,7 +7,7 @@
  *   build      두 앱 빌드(Storybook 포함, ADMIN_ORIGIN 기본 http://localhost:3102) → 번들 크기(size-limit)
  *   e2e-shop   쇼핑몰 E2E(빌드 뒤, E2E_SHARD=1/3처럼 나눠 돌릴 수 있음)
  *   e2e-admin  어드민 E2E(빌드 뒤)
- *   visual     시각 회귀(빌드 뒤, Linux에서만. macOS에서는 건너뜀 — docs/development.md '시각 회귀')
+ *   visual     시각 회귀(빌드 뒤, Linux에서만. macOS에서는 건너뜀 — docs/DEVELOPMENT.md '시각 회귀')
  *   lighthouse Lighthouse 기준(빌드 뒤, 결과는 파일로만: --upload.target=filesystem)
  *
  * 단계를 주지 않으면 모두 차례로 돌립니다. CHECK_AFFECTED=1이면 turbo의 --affected로 바뀐 패키지만 검사합니다(CI의 PR).

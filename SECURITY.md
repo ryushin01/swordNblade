@@ -13,7 +13,7 @@ Sword & Blade는 실제로 판매하지 않는 포트폴리오 쇼핑몰과 어�
 ## 보안 기준
 
 - 응답 헤더(두 앱의 `next.config.ts`): `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy`(`frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`), `Permissions-Policy`(카메라·마이크·위치·결제·USB 차단). Storybook이 같은 출처의 iframe으로 스토리를 그려 같은 출처의 프레임만 허용합니다. 쇼핑몰 헤더는 `/admin`을 뺍니다(어드민이 같은 헤더를 붙이므로). E2E가 운영에서도 확인합니다.
-- Mock 인증은 실제 보안이 아닙니다. 회원 비밀번호는 Mock DB에 SHA-256 해시로만 두고, 어드민은 로그인 화면에 공개한 데모 계정과 데모 토큰을 씁니다. 토큰과 데이터가 모두 브라우저 안에 있습니다. 실제 서비스라면 서버에서 느린 해시(bcrypt·Argon2)와 HttpOnly 쿠키 세션으로 권한을 확인해야 합니다(`docs/development.md`의 "Mock API").
+- Mock 인증은 실제 보안이 아닙니다. 회원 비밀번호는 Mock DB에 SHA-256 해시로만 두고, 어드민은 로그인 화면에 공개한 데모 계정과 데모 토큰을 씁니다. 토큰과 데이터가 모두 브라우저 안에 있습니다. 실제 서비스라면 서버에서 느린 해시(bcrypt·Argon2)와 HttpOnly 쿠키 세션으로 권한을 확인해야 합니다(`docs/DEVELOPMENT.md`의 "Mock API").
 - 서버가 다시 계산하는 값: 주문 금액은 클라이언트가 보낸 값을 쓰지 않고 Mock 서버가 판매가(할인 적용)와 `estimateCustoms`로 다시 계산하며, 재고 부족(409)·입력 오류(422)도 서버에서 판단합니다. 이 보호를 약하게 만들지 않습니다.
 - 주문 확인 보호: 주문번호(`SNB-날짜-순번`)만으로는 받는 분 정보를 열지 않습니다. 주문한 기기의 주문 키(`X-Order-Key`), 주문한 회원, 어드민만 열 수 있고, 비회원 조회는 주문번호와 이메일이 맞아야 하며 틀려도 무엇이 틀렸는지 밝히지 않습니다.
 - 세션 만료: 회원 30일, 어드민 1일이 지나면 무효입니다. 로그인 뒤 돌아갈 주소(`?next=`)는 `/`로 시작하는 사이트 안 주소만 따릅니다.

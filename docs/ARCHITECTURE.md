@@ -1,6 +1,6 @@
 # 아키텍처
 
-pnpm 워크스페이스 + Turborepo 모노레포입니다. 구현 메모는 `docs/development.md`, 디자인은 `docs/design.md`, 관세는 `docs/customs.md`, CI·배포는 `docs/ci-deploy.md`, 결정의 배경은 `docs/adr/`에 있습니다.
+pnpm 워크스페이스 + Turborepo 모노레포입니다. 구현 메모는 `docs/DEVELOPMENT.md`, 디자인은 `docs/design.md`, 관세는 `docs/customs.md`, CI·배포는 `docs/ci-deploy.md`, 결정의 배경은 `docs/adr/`에 있습니다.
 
 ## 구성
 

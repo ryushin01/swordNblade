@@ -15,7 +15,7 @@
 
 ## 결정
 
-`apps/shop`(쇼핑몰)·`apps/admin`(어드민)과 `packages/api`(zod 스키마 + Zodios 계약, axios 클라이언트), `packages/domain`(타입, 관세 계산 `estimateCustoms`), `packages/mocks`(시드, Mock DB, MSW 핸들러), `packages/sword-art`(도검 부조 SVG)로 나눕니다. 패키지는 빌드하지 않고 TS 소스를 그대로 내보내며 앱이 `transpilePackages`로 읽습니다. API는 브라우저의 MSW 서비스 워커(워커를 쓸 수 없으면 `InPageFetch`)가 가상 데이터(localStorage `snb-db-v1`)로 응답합니다. 쇼핑몰과 어드민은 Next.js multi-zones로 한 주소(`/admin`)에서 엽니다. 구조는 두 앱 모두 FSD v2.1입니다(`docs/development.md`).
+`apps/shop`(쇼핑몰)·`apps/admin`(어드민)과 `packages/api`(zod 스키마 + Zodios 계약, axios 클라이언트), `packages/domain`(타입, 관세 계산 `estimateCustoms`), `packages/mocks`(시드, Mock DB, MSW 핸들러), `packages/sword-art`(도검 부조 SVG)로 나눕니다. 패키지는 빌드하지 않고 TS 소스를 그대로 내보내며 앱이 `transpilePackages`로 읽습니다. API는 브라우저의 MSW 서비스 워커(워커를 쓸 수 없으면 `InPageFetch`)가 가상 데이터(localStorage `snb-db-v1`)로 응답합니다. 쇼핑몰과 어드민은 Next.js multi-zones로 한 주소(`/admin`)에서 엽니다. 구조는 두 앱 모두 FSD v2.1입니다(`docs/DEVELOPMENT.md`).
 
 ## 결과
 

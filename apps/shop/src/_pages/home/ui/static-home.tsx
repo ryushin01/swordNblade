@@ -30,7 +30,7 @@ const readEntered = () => document.cookie.split('; ').includes(`${INTRO_ENTERED_
  * 정적 내보내기용 첫 화면입니다. 서버가 검색 조건·쿠키를 읽을 수 없어 브라우저에서 주소(?category=&q=…)와 입장 쿠키를 읽어 그립니다.
  * 서버가 그린 목록(initialView)은 조건이 없을 때만 맞으므로 그때만 씁니다. 조건이 있으면 Mock API 값이 올 때까지 빈 칸을 보여 줍니다.
  */
-export function StaticHome({ initialView }: { initialView: WallView }) {
+export function StaticHome({ initialView, modelUrl }: { initialView: WallView; modelUrl?: string }) {
   // 지금 주소의 검색 조건입니다.
   const params = useSearchParams();
   // 처음 그릴 때 한 번만 쿠키를 읽습니다. useState에 함수를 주면 처음에만 실행됩니다. 입장한 뒤에는 IntroGate가 화면을 바꾸므로 setter는 쓰지 않습니다.
@@ -62,5 +62,5 @@ export function StaticHome({ initialView }: { initialView: WallView }) {
     />
   );
   // 조건 없이 처음 들어오면 3D 검 인트로만 보여 주고, 이번 세션에 이미 입장했거나 조건을 골라 들어오면 바로 목록부터 보입니다.
-  return bare && !entered ? <IntroGate>{body}</IntroGate> : body;
+  return bare && !entered ? <IntroGate modelUrl={modelUrl}>{body}</IntroGate> : body;
 }

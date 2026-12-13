@@ -17,6 +17,8 @@ import { STATIC_EXPORT } from '@/shared/config';
 // 주소의 반복된 값에서 첫 값만 꺼내는 함수입니다.
 import { firstParam } from '@/shared/lib';
 
+// 3D 모델 교체 폴더(public/models/custom)에서 모델을 찾는 함수입니다.
+import { findCustomSwordModel } from '../model/custom-model';
 // 입장 쿠키의 이름입니다.
 import { INTRO_ENTERED_COOKIE } from '../model/intro';
 // 검의 회랑, 인트로 문지기, 정적 배포용 첫 화면입니다.
@@ -95,6 +97,8 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
   // 주소의 언어를 꺼내 이번 렌더의 언어로 정합니다.
   const { locale } = await params;
   setRequestLocale(locale);
+  // 교체 폴더에 넣은 3D 모델 주소입니다. 개발 서버·서버 모드는 요청마다, 정적 내보내기는 빌드할 때 폴더를 읽습니다.
+  const modelUrl = findCustomSwordModel();
 
   // 정적 내보내기: 검색 조건·쿠키를 서버가 읽을 수 없으므로 조건 없는 목록을 미리 그려 두고(검색 엔진·자바스크립트 전),
   // 브라우저에서 주소와 입장 쿠키를 읽어 바꿉니다(StaticHome).
@@ -103,7 +107,7 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
     return (
       // 서버 HTML에는 fallback(조건 없는 목록)이 그려집니다.
       <Suspense fallback={<HomeBody {...DEFAULT_CONDITION} initialView={initialView} />}>
-        <StaticHome initialView={initialView} />
+        <StaticHome initialView={initialView} modelUrl={modelUrl} />
       </Suspense>
     );
   }
@@ -142,5 +146,5 @@ export async function HomePage({ params, searchParams }: { params: Params; searc
   // 입장 쿠키가 있는지입니다.
   const entered = (await cookies()).get(INTRO_ENTERED_COOKIE)?.value === '1';
   // 조건이 없고 입장한 적도 없을 때만 인트로로 감쌉니다.
-  return bare && !entered ? <IntroGate>{body}</IntroGate> : body;
+  return bare && !entered ? <IntroGate modelUrl={modelUrl}>{body}</IntroGate> : body;
 }

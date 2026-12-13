@@ -12,9 +12,10 @@ import { IntroStage } from './intro-stage';
 /**
  * 첫 화면을 인트로(3D 검)와 검의 회랑으로 나눕니다. 인트로가 떠 있는 동안 목록은 그리지 않아 아래로 내려갈 수 없고,
  * [쇼핑몰 입장하기]를 누르면 목록(children)으로 바뀌며 초점이 목록 제목(#wall-title)으로 갑니다.
+ * modelUrl은 서버가 교체 폴더에서 찾은 3D 모델 주소입니다(없으면 기본 모델).
  * children은 서버가 미리 그려 넘긴 목록입니다. 클라이언트 컴포넌트가 서버 컴포넌트를 children으로 받아 "보여 줄지"만 정하는 패턴입니다.
  */
-export function IntroGate({ children }: { children: ReactNode }) {
+export function IntroGate({ children, modelUrl }: { children: ReactNode; modelUrl?: string }) {
   // 입장했는지입니다. 처음에는 false라 인트로를 보여 줍니다.
   const [entered, setEntered] = useState(false);
 
@@ -30,6 +31,7 @@ export function IntroGate({ children }: { children: ReactNode }) {
   if (entered) return children;
   return (
     <IntroStage
+      modelUrl={modelUrl}
       // 입장 버튼을 누르면: 쿠키를 남기고(다음에는 서버가 인트로를 건너뜀) 목록으로 바꿉니다.
       onEnter={() => {
         rememberIntroEntered();

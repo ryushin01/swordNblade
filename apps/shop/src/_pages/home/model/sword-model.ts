@@ -4,22 +4,22 @@ import { http } from '@/shared/api';
 // 모델을 세우고(alignSwordUp) 크기를 맞추는(fitMesh) 함수와 모델 타입입니다.
 import { alignSwordUp, fitMesh, type SwordMesh } from '../lib/mesh';
 // glTF 파일을 해석하는 함수들입니다.
-import { gltfBufferUris, gltfTextureUris, parseGlb, parseGltfText } from '../lib/parse-gltf';
+import { glbTextureImages, gltfBufferUris, gltfTextureUris, parseGlb, parseGltfText } from '../lib/parse-gltf';
 // 코드로 직접 만든 검입니다(모델 파일을 못 받았을 때의 대안).
 import { buildProceduralSword } from '../lib/procedural-sword';
 
 /**
- * 첫 화면 3D 무대에 올릴 검 모델을 정하는 유일한 곳입니다.
+ * 첫 화면 3D 무대의 기본 검 모델입니다.
  *
  * 지금은 "Excalibur - Fate/Grand Order"(Beto Alarcon, CC-BY-4.0, 출처는 README·바닥글·public/models/excalibur-fgo/LICENSE.txt)를 씁니다.
  * 그림(바탕색, 금속성·거칠기)은 1024px JPEG로 줄여 같은 폴더에 둡니다.
- * 다른 모델로 바꾸려면 .glb 또는 .gltf(+.bin)를 apps/shop/public/models/ 아래에 두고 아래 SWORD_MODEL_URL만 바꿉니다
- * (바꾼 모델의 저작자 표기도 함께). 파일은 같은 사이트에서 받으므로 인터넷이 끊겨도 동작하고, 받지 못하거나
- * 읽지 못하면 코드로 직접 모델링한 검(lib/procedural-sword.ts)으로 돌아갑니다. 읽는 범위는 lib/parse-gltf.ts에 있습니다.
+ * 다른 모델로 바꾸려면 코드를 고치지 않고 .glb 또는 .gltf(+.bin·그림)를 apps/shop/public/models/custom/에 넣습니다
+ * (교체 폴더를 찾는 일은 custom-model.ts, 쓰는 법은 docs/3d-models.md). 교체 모델을 받지 못하거나 읽지 못하면 이 기본 모델로,
+ * 기본 모델도 안 되면 코드로 직접 모델링한 검(lib/procedural-sword.ts)으로 돌아갑니다. 파일은 같은 사이트에서 받으므로 인터넷이 끊겨도 동작합니다.
  *
  * 모델의 방향은 파일마다 달라서, 칼 길이 방향을 찾아 칼끝이 위로 가게 무대가 직접 세웁니다(alignSwordUp).
  */
-export const SWORD_MODEL_URL: string | null = '/models/excalibur-fgo/excalibur-fgo.gltf';
+export const DEFAULT_SWORD_MODEL_URL = '/models/excalibur-fgo/excalibur-fgo.gltf';
 
 /**
  * 무대 안 모델의 세로 길이(월드 단위)입니다. 무대의 카메라와 바닥이 이 크기에 맞춰져 있습니다.
@@ -28,20 +28,21 @@ export const SWORD_MODEL_HEIGHT = 1.7;
 
 /**
  * 모델을 불러옵니다. 받은 바이트의 비율(0~1)을 onProgress로 알려 줍니다.
+ * customUrl은 서버가 교체 폴더에서 찾은 모델 주소(findCustomSwordModel)이고, 있으면 기본 모델보다 먼저 시도합니다.
  */
-export async function loadSwordModel(onProgress?: (ratio: number) => void): Promise<SwordMesh> {
-  // 모델 주소가 있으면 받아 봅니다.
-  if (SWORD_MODEL_URL) {
+export async function loadSwordModel(onProgress?: (ratio: number) => void, customUrl?: string): Promise<SwordMesh> {
+  // 교체 모델 → 기본 모델 순서로 받아 봅니다.
+  for (const url of customUrl ? [customUrl, DEFAULT_SWORD_MODEL_URL] : [DEFAULT_SWORD_MODEL_URL]) {
     try {
       // 파일을 받아 해석합니다.
-      const mesh = await fetchModel(SWORD_MODEL_URL, onProgress);
+      const mesh = await fetchModel(url, onProgress);
       // 다 받았다고 알립니다. `?.()`는 함수가 있을 때만 부릅니다.
       onProgress?.(1);
       // 칼끝이 위로 가게 세우고 무대 크기에 맞춥니다.
       return fitMesh(alignSwordUp(mesh), SWORD_MODEL_HEIGHT);
     } catch (error) {
-      // 실패하면 경고만 남기고 아래의 기본 검으로 넘어갑니다. 인트로가 통째로 깨지는 것보다 낫습니다.
-      console.warn('3D 모델 파일을 읽지 못해 기본 검을 보여 줍니다.', error);
+      // 실패하면 경고만 남기고 다음 후보(기본 모델, 마지막엔 코드로 만든 검)로 넘어갑니다. 인트로가 통째로 깨지는 것보다 낫습니다.
+      console.warn(`3D 모델 파일(${url})을 읽지 못해 다른 모델을 보여 줍니다.`, error);
     }
   }
   // 기본 검도 "다 됐다"고 알리고 같은 크기로 맞춰 돌려줍니다.
@@ -54,8 +55,15 @@ export async function loadSwordModel(onProgress?: (ratio: number) => void): Prom
  * 실패 응답(4xx·5xx)은 axios가 오류로 던지므로, 받지 못하면 loadSwordModel이 기본 검으로 돌아갑니다.
  */
 async function fetchModel(url: string, onProgress?: (ratio: number) => void): Promise<SwordMesh> {
-  // .glb는 한 파일에 모두 들어 있는 바이너리 형식입니다.
-  if (url.endsWith('.glb')) return parseGlb(await getBytes(url, onProgress));
+  // .glb는 한 파일에 모두(그림까지) 들어 있는 바이너리 형식입니다. 주소의 ?·# 뒤는 빼고 대소문자 없이 확장자를 봅니다.
+  if (/\.glb$/i.test(new URL(url, window.location.href).pathname)) {
+    const bytes = await getBytes(url, onProgress);
+    const mesh = parseGlb(bytes);
+    // 파일 안의 그림을 꺼내 디코드합니다.
+    const images = glbTextureImages(bytes);
+    const [baseColor, metalRough] = await Promise.all([decodeImage(images.baseColor), decodeImage(images.metalRough)]);
+    return withTextures(mesh, baseColor, metalRough);
+  }
   // .gltf: JSON 글자와, 그 안에 적힌 .bin 파일을 같은 폴더에서 받습니다.
   const { data: text } = await http.get<unknown>(url, { responseType: 'text' });
   // 응답이 글자가 맞는지 확인합니다(외부 입력은 모양을 검사).
@@ -80,10 +88,28 @@ async function fetchModel(url: string, onProgress?: (ratio: number) => void): Pr
     uris.baseColor ? loadImage(new URL(uris.baseColor, base)) : undefined,
     uris.metalRough ? loadImage(new URL(uris.metalRough, base)) : undefined,
   ]);
-  // 텍스처 좌표가 없거나 그림을 하나도 못 받았으면 그림 없이 돌려줍니다.
+  return withTextures(mesh, baseColor, metalRough);
+}
+
+/**
+ * 받은 그림만 골라 모델에 붙입니다. 텍스처 좌표가 없거나 그림을 하나도 못 받았으면 그림 없이(재질 색으로) 돌려줍니다.
+ */
+function withTextures(mesh: SwordMesh, baseColor?: ImageBitmap, metalRough?: ImageBitmap): SwordMesh {
   if (!mesh.uvs || (!baseColor && !metalRough)) return mesh;
-  // 받은 그림만 골라 모델에 붙입니다.
   return { ...mesh, textures: { ...(baseColor ? { baseColor } : {}), ...(metalRough ? { metalRough } : {}) } };
+}
+
+/**
+ * .glb에서 꺼낸 그림을 디코드합니다. 없거나 디코드할 수 없으면 그림 없이 그립니다.
+ */
+async function decodeImage(blob: Blob | undefined): Promise<ImageBitmap | undefined> {
+  // 그림 디코드 기능이 없는 환경이면 건너뜁니다.
+  if (!blob || typeof createImageBitmap !== 'function') return undefined;
+  try {
+    return await createImageBitmap(blob);
+  } catch {
+    return undefined;
+  }
 }
 
 /**

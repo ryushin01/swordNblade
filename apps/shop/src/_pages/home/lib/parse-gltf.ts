@@ -6,12 +6,42 @@ import { MeshBuilder, type MeshMaterial, type SwordMesh, type Uv, type Vec3 } fr
  * (three.js 같은 큰 라이브러리를 쓰지 않아 번들이 가볍습니다.)
  * - 장면의 노드 변환(matrix 또는 위치·회전·크기)을 적용한 모든 삼각형 프리미티브(POSITION, 있으면 NORMAL, 인덱스)
  * - 재질: pbrMetallicRoughness와 KHR_materials_pbrSpecularGlossiness(반사색·광택). 반투명(BLEND) 재질의 메시는 그리지 않습니다.
- * - 텍스처 좌표(TEXCOORD_0)는 읽고, 그림 파일은 gltfTextureUris로 알려 줍니다(받아서 붙이는 일은 model/sword-model.ts).
+ * - 텍스처 좌표(TEXCOORD_0)는 읽고, 그림은 .gltf면 gltfTextureUris가 파일 이름을, .glb면 glbTextureImages가 파일 안의 그림을 꺼내 줍니다(받아서 붙이는 일은 model/sword-model.ts).
  *   법선 맵·애니메이션·스킨은 읽지 않습니다. 크기와 위치는 무대가 맞춥니다.
  *
  * 이 함수는 .glb(한 파일에 JSON과 바이너리가 함께 든 형식)를 읽습니다.
  */
 export function parseGlb(buffer: ArrayBuffer): SwordMesh {
+  const { json, bin } = readGlb(buffer);
+  return parseGltf(json, [bin]);
+}
+
+/**
+ * .glb 안에 함께 든 바탕색·금속성/거칠기 그림을 Blob으로 꺼냅니다(.gltf처럼 따로 받을 파일이 없기 때문입니다).
+ * 그림이 파일 밖(uri)에 있거나 없으면 그 칸은 비웁니다.
+ */
+export function glbTextureImages(buffer: ArrayBuffer): { baseColor?: Blob; metalRough?: Blob } {
+  const { json, bin } = readGlb(buffer);
+  const { baseColor, metalRough } = pbrImages(json);
+  // 그림이 가리키는 bufferView 구간을 BIN 조각에서 잘라 Blob으로 만듭니다. 형식(mimeType)은 디코드할 때 씁니다.
+  const blobOf = (image: GltfImage | undefined) => {
+    const view = image?.bufferView === undefined ? undefined : json.bufferViews?.[image.bufferView];
+    if (!view) return undefined;
+    const start = view.byteOffset ?? 0;
+    return new Blob([bin.slice(start, start + view.byteLength)], { type: image?.mimeType ?? '' });
+  };
+  const baseColorBlob = blobOf(baseColor);
+  const metalRoughBlob = blobOf(metalRough);
+  return {
+    ...(baseColorBlob ? { baseColor: baseColorBlob } : {}),
+    ...(metalRoughBlob ? { metalRough: metalRoughBlob } : {}),
+  };
+}
+
+/**
+ * .glb를 조각으로 나눠 JSON과 BIN을 돌려줍니다.
+ */
+function readGlb(buffer: ArrayBuffer): { json: GltfJson; bin: ArrayBuffer } {
   // DataView: 바이트 덩어리에서 원하는 위치의 숫자를 읽는 도구입니다.
   const view = new DataView(buffer);
   // 파일 맨 앞 4바이트가 'glTF' 표식(0x46546c67)인지 확인합니다. true는 리틀 엔디언으로 읽으라는 뜻입니다.
@@ -34,7 +64,7 @@ export function parseGlb(buffer: ArrayBuffer): SwordMesh {
   }
   // 둘 중 하나라도 없으면 읽을 수 없습니다.
   if (!json || !bin) throw new Error('GLB 파일에 JSON 또는 BIN 조각이 없습니다.');
-  return parseGltf(json, [bin]);
+  return { json, bin };
 }
 
 /**
@@ -55,18 +85,32 @@ export function gltfBufferUris(text: string): string[] {
  * 바탕색·금속성/거칠기 그림의 uri(.gltf 파일 기준 상대 경로)를 알려 줍니다. 없으면 빈 객체입니다.
  */
 export function gltfTextureUris(text: string): { baseColor?: string; metalRough?: string } {
-  const json = parseJson(text);
-  // 재질 가운데 PBR 설정이 있는 첫 재질을 봅니다.
-  const pbr = json.materials?.find((material) => material.pbrMetallicRoughness)?.pbrMetallicRoughness;
-  // 텍스처 번호 → 그림 번호 → 파일 이름 순서로 따라갑니다. 중간에 없으면 undefined입니다.
-  const uriOf = (texture: { index?: number } | undefined) => {
-    const source = texture?.index === undefined ? undefined : json.textures?.[texture.index]?.source;
-    return source === undefined ? undefined : json.images?.[source]?.uri;
-  };
-  const baseColor = uriOf(pbr?.baseColorTexture);
-  const metalRough = uriOf(pbr?.metallicRoughnessTexture);
+  const images = pbrImages(parseJson(text));
+  const baseColor = images.baseColor?.uri;
+  const metalRough = images.metalRough?.uri;
   // 찾은 것만 넣어 돌려줍니다.
   return { ...(baseColor ? { baseColor } : {}), ...(metalRough ? { metalRough } : {}) };
+}
+
+/**
+ * PBR 설정이 있는 첫 재질의 바탕색·금속성/거칠기 그림 항목입니다(.gltf는 uri, .glb는 bufferView로 가리킵니다).
+ */
+function pbrImages(json: GltfJson): { baseColor?: GltfImage; metalRough?: GltfImage } {
+  // 재질 가운데 PBR 설정이 있는 첫 재질을 봅니다.
+  const pbr = json.materials?.find((material) => material.pbrMetallicRoughness)?.pbrMetallicRoughness;
+  // 텍스처 번호 → 그림 번호 → 그림 항목 순서로 따라갑니다. 중간에 없으면 undefined입니다.
+  const imageOf = (texture: { index?: number } | undefined) => {
+    const source = texture?.index === undefined ? undefined : json.textures?.[texture.index]?.source;
+    return source === undefined ? undefined : json.images?.[source];
+  };
+  return { baseColor: imageOf(pbr?.baseColorTexture), metalRough: imageOf(pbr?.metallicRoughnessTexture) };
+}
+
+// 그림 항목입니다. 파일 밖 그림은 uri, .glb 안 그림은 bufferView와 형식(mimeType)을 가집니다.
+interface GltfImage {
+  uri?: string;
+  bufferView?: number;
+  mimeType?: string;
 }
 
 // 4×4 행렬을 숫자 16개 배열로 다룹니다.
@@ -104,7 +148,7 @@ interface GltfJson {
   nodes?: GltfNode[];
   buffers?: Array<{ uri?: string }>;
   textures?: Array<{ source?: number }>;
-  images?: Array<{ uri?: string }>;
+  images?: GltfImage[];
   meshes?: Array<{
     primitives?: Array<{
       attributes?: { POSITION?: number; NORMAL?: number; TEXCOORD_0?: number };

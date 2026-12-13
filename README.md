@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.20.0-112b46)
+![version](https://img.shields.io/badge/version-1.21.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -184,7 +184,7 @@ docs/          문서와 스크린샷
 | Spectral SC 글꼴 (라틴 400·500·700, Fontsource 5.3.1, 쇼핑몰) | Production Type | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Spectral+SC), [Fontsource](https://fontsource.org/fonts/spectral-sc) |
 | Lexend Deca 글꼴 (라틴 가변, Fontsource 5.3.1, 어드민) | The Lexend Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Lexend+Deca), [Fontsource](https://fontsource.org/fonts/lexend-deca) |
 | 펴진고딕(Pyeojin Gothic) 글꼴 (KS X 1001 한글 음절만 남긴 서브셋, 400·700, 어드민 한글) | 서지환(엔파피) | SIL OFL 1.1 | [눈누](https://noonnu.cc/font_page/1586) (`apps/admin/src/_app/fonts/OFL-PyeojinGothic.txt`) |
-| Excalibur - Fate/Grand Order 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur-fgo/`, 파일 이름을 바꾸고 그림을 1024px JPEG로 줄이고 법선 맵을 뺌) | [Beto Alarcon](https://sketchfab.com/betabel) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) |
+| Excalibur - Fate/Grand Order 3D 모델 (첫 화면 인트로의 검, `apps/shop/public/models/excalibur-fgo/`, 파일 이름을 바꾸고 그림을 1024px JPEG로 줄이고 법선 맵을 뺌. 다른 glTF 모델은 `public/models/custom/`에 넣으면 바뀜, [docs/3d-models.md](docs/3d-models.md)) | [Beto Alarcon](https://sketchfab.com/betabel) | CC-BY-4.0 (출처 표기 필수, 상업 사용 가능) | [Sketchfab](https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) |
 
 > This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 

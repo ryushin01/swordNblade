@@ -27,11 +27,11 @@ const circleButton =
 /**
  * 첫 화면 인트로입니다. 열리자마자 3D 검이 바닥의 고리 위에 떠서 천천히 돌고, 아래에 흐릿하게 맺히는 글자 로고와 [쇼핑몰 입장하기]가 있습니다.
  * 끌어서 돌리고, 왼쪽 아래 버튼으로 확대·축소·회전, 오른쪽 아래 버튼으로 자동 회전을 멈춥니다.
- * 3D 코드와 모델은 화면이 뜬 뒤에 따로 받으므로 첫 HTML·JS를 무겁게 하지 않습니다. 모델은 model/sword-model.ts 한 곳에서 정합니다.
+ * 3D 코드와 모델은 화면이 뜬 뒤에 따로 받으므로 첫 HTML·JS를 무겁게 하지 않습니다. 모델은 교체 폴더의 modelUrl이 먼저, 없으면 model/sword-model.ts의 기본 모델입니다.
  * 3D를 불러오는 중이거나 보여 줄 수 없어도 [쇼핑몰 입장하기]는 늘 쓸 수 있습니다.
  * 무대가 머리글 아래에 깔려 있는 동안 data-overlay를 달아 머리글을 투명하게 합니다(globals.css).
  */
-export function IntroStage({ onEnter }: { onEnter: () => void }) {
+export function IntroStage({ onEnter, modelUrl }: { onEnter: () => void; modelUrl?: string }) {
   // 'Intro' 묶음의 번역입니다.
   const t = useTranslations('Intro');
   // 무대 전체(<section>)와 캔버스 요소를 가리킵니다.
@@ -89,9 +89,10 @@ export function IntroStage({ onEnter }: { onEnter: () => void }) {
           import('../model/sword-model'),
         ]);
         // 모델을 받으며 진행률을 화면에 반영합니다.
+        // 교체 모델(modelUrl)이 있으면 그것부터 받습니다.
         const mesh = await loadSwordModel((ratio) => {
           if (!cancelled) setProgress(Math.round(ratio * 100));
-        });
+        }, modelUrl);
         // 그 사이 사라졌거나 캔버스가 없으면 그만둡니다.
         if (cancelled || !canvas.current) return;
         // 캔버스에 무대를 엽니다. WebGL을 쓸 수 없으면 여기서 오류가 납니다.
@@ -116,7 +117,7 @@ export function IntroStage({ onEnter }: { onEnter: () => void }) {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [modelUrl]);
 
   // 확대 배율을 바꿉니다. 범위(0.7~1.6)를 벗어나지 않게 맞춘 뒤 화면 상태와 무대에 함께 반영합니다.
   const changeZoom = (next: number) => {

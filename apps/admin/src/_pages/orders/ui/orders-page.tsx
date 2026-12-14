@@ -1,8 +1,10 @@
 // 'use client': Mock API에서 주문을 받아 그리는 클라이언트 컴포넌트입니다.
 'use client';
 
-// Ant Design의 설명 목록·셀렉트·표·글자입니다.
-import { Descriptions, Select, Table, Typography } from 'antd';
+// 내려받기 아이콘입니다.
+import { DownloadOutlined } from '@ant-design/icons';
+// Ant Design의 앱 문맥(알림)·버튼·설명 목록·가로 배치·셀렉트·표·글자입니다.
+import { App, Button, Descriptions, Flex, Select, Table, Typography } from 'antd';
 // 날짜를 원하는 형식의 글자로 바꾸는 라이브러리입니다.
 import dayjs from 'dayjs';
 
@@ -14,6 +16,8 @@ import { OrderStatusTag, useOrders, useUpdateOrderStatus } from '@/entities/orde
 // 가로 스크롤 영역입니다.
 import { ScrollRegion } from '@/shared/ui';
 
+// 주문 목록을 CSV 글로 바꾸는 함수입니다.
+import { ordersToCsv } from '../lib/orders-csv';
 // 상태 변경 이력을 그리는 컴포넌트입니다(이 화면에서만 써서 페이지 슬라이스에 둡니다).
 import { OrderHistory } from './order-history';
 
@@ -21,16 +25,45 @@ import { OrderHistory } from './order-history';
 const STATUSES = Object.keys(ORDER_STATUS_LABEL) as OrderStatus[];
 
 /**
- * 주문 관리 화면입니다: 주문 목록 표, 줄을 펼치면 상세, 줄마다 상태 변경 셀렉트.
+ * 글을 파일로 내려받게 합니다. 서버가 없으므로 브라우저 안에서 임시 주소(blob:)를 만들어 누릅니다.
+ */
+function downloadCsv(fileName: string, csv: string) {
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // 내려받기가 시작됐으면 임시 주소는 필요 없으므로 바로 풀어 줍니다.
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * 주문 관리 화면입니다: 주문 목록 표, 줄을 펼치면 상세, 줄마다 상태 변경 셀렉트, 전체 주문 CSV 내려받기.
  */
 export function OrdersPage() {
   // 주문 목록과 상태 변경 요청입니다.
   const { data, isPending } = useOrders();
   const update = useUpdateOrderStatus();
+  // 내려받은 뒤 알림을 띄웁니다(Ant Design의 message는 role="alert" 영역이라 화면 낭독기도 읽습니다).
+  const { message } = App.useApp();
+
+  // 지금 받아 둔 주문 전체를 CSV 파일로 내려받습니다. 파일 이름에 날짜를 넣어 여러 번 받아도 구분됩니다.
+  const exportCsv = () => {
+    if (!data?.length) return;
+    downloadCsv(`swordnblade-orders-${dayjs().format('YYYYMMDD')}.csv`, ordersToCsv(data));
+    void message.success(`주문 ${data.length}건을 CSV 파일로 내려받았습니다.`);
+  };
 
   return (
     <>
-      <Typography.Title level={1}>주문</Typography.Title>
+      {/* 제목 오른쪽에 내려받기 버튼을 둡니다. 좁은 화면에서는 아래 줄로 내려갑니다. */}
+      <Flex justify="space-between" align="center" wrap gap="small">
+        <Typography.Title level={1}>주문</Typography.Title>
+        {/* 주문이 없거나 아직 받는 중이면 만들 파일이 없으므로 잠급니다. */}
+        <Button icon={<DownloadOutlined />} disabled={!data?.length} onClick={exportCsv}>
+          CSV 내려받기
+        </Button>
+      </Flex>
       <ScrollRegion label="주문 목록 표">
         <Table<Order>
           rowKey="id"

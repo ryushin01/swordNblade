@@ -110,6 +110,19 @@ test('상품: 필수 칸을 비우면 저장하지 않고 안내한다', async (
   await expect(page.getByLabel('이름', { exact: true })).toBeFocused();
 });
 
+test('주문: 전체 주문을 CSV 파일로 내려받는다', async ({ page }) => {
+  await page.goto('/admin/orders');
+  await expect(page.getByRole('cell', { name: 'SNB-20261103-0002' })).toBeVisible();
+  // 서버 없이 브라우저가 파일을 만듭니다. 보안 헤더(CSP)에 막히지 않고 내려받기가 시작돼야 합니다.
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'CSV 내려받기' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^swordnblade-orders-\d{8}\.csv$/);
+  await expect(page.getByText(/주문 \d+건을 CSV 파일로 내려받았습니다\./)).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
 test('주문: 상태를 바꾼다', async ({ page }) => {
   await page.goto('/admin/orders');
   await expect(page.getByRole('heading', { level: 1, name: '주문' })).toBeVisible();

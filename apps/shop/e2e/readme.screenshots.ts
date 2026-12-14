@@ -17,6 +17,22 @@ async function shoot(page: Page, name: string, wait = 800, dir = OUT) {
   await page.screenshot({ path: `${dir}/${name}.jpg`, type: 'jpeg', quality: 82 });
 }
 
+// 끝이 있는 애니메이션(등장·전환)이 모두 끝날 때까지 기다리는 도우미입니다.
+// 고정 대기 대신 조건 대기라, 기기가 느려도 움직이는 도중의 흐린 화면이 찍히지 않습니다.
+async function waitForMotion(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const finite = document.getAnimations().filter((animation) => {
+      const end = animation.effect?.getComputedTiming().endTime;
+      // 무한 반복이나 스크롤에 묶인 애니메이션은 끝나지 않으므로 기다리지 않습니다.
+      return animation.playState === 'running' && typeof end === 'number' && Number.isFinite(end);
+    });
+    await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)));
+    // 마지막 프레임이 실제로 그려지도록 두 프레임을 더 기다립니다.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 // 도검 하나를 장바구니에 담는 도우미입니다.
 async function addToCart(page: Page, slug: string) {
   await page.goto(`/swords/${slug}`);
@@ -42,17 +58,27 @@ test.describe('공유 그림', () => {
 test.describe('데스크톱', () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 
-  test('첫 화면 인트로·상세·비교·영어 상세', async ({ page }) => {
+  // 화면마다 테스트를 나눕니다. 한 테스트에 네 화면을 몰면 제한 시간을 넘기고, 하나가 늦으면 나머지도 못 찍습니다.
+  test('첫 화면 인트로', async ({ page }) => {
     // 첫 화면은 처음 온 손님이 보는 3D 검 인트로를 찍습니다(입장 쿠키를 지움).
     await page.context().clearCookies();
     await page.goto('/');
     await expect(page.getByRole('button', { name: '확대' })).toBeVisible({ timeout: 30_000 });
     await shoot(page, 'shop-home', 1500);
+  });
+
+  test('상세', async ({ page }) => {
     await page.goto('/swords/ssangsudo');
     await shoot(page, 'shop-detail', 1500);
+  });
+
+  test('비교', async ({ page }) => {
     await page.goto('/compare?a=ssangsudo&b=claymore&c=wakizashi');
     await expect(page.getByRole('table', { name: '고른 도검의 제원 비교' })).toBeVisible();
     await shoot(page, 'shop-compare', 1500);
+  });
+
+  test('영어 상세', async ({ page }) => {
     await page.goto('/en/swords/ssangsudo');
     await shoot(page, 'shop-en-detail', 1500);
   });
@@ -67,7 +93,6 @@ test.describe('데스크톱', () => {
   });
 
   test('장바구니·주문서 오류·찜 목록·회원가입·어드민', async ({ page }) => {
-    test.setTimeout(180_000);
     // 국내 출고와 영국 출고 상품을 함께 담습니다.
     await addToCart(page, 'ssangsudo');
     await addToCart(page, 'longsword');
@@ -111,6 +136,8 @@ test.describe('데스크톱', () => {
     await page.screenshot({ path: `${OUT}/admin-dashboard.jpg`, type: 'jpeg', quality: 82 });
     await page.goto('/admin/users');
     await expect(page.getByRole('row').filter({ hasText: 'demo@example.com' })).toBeVisible();
+    // 행이 보이자마자 찍으면 표가 나타나는 도중이라 흐리게 찍힙니다. 등장 애니메이션이 끝난 뒤 찍습니다.
+    await waitForMotion(page);
     await page.screenshot({ path: `${OUT}/admin-users.jpg`, type: 'jpeg', quality: 82 });
     await page.goto('/admin/products/sw-001');
     await expect(page.getByRole('heading', { level: 1, name: /수정$/ })).toBeVisible();

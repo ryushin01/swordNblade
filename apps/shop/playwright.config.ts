@@ -74,7 +74,15 @@ export default defineConfig({
         { name: 'mobile', use: { ...devices['Pixel 7'] } },
         // README 화면 촬영(pnpm screenshots). 화면 파일을 덮어쓰므로 SCREENSHOTS=1일 때만 넣습니다.
         ...(process.env.SCREENSHOTS === '1'
-          ? [{ name: 'screenshots', testMatch: /readme\.screenshots\.ts/, use: { ...devices['Desktop Chrome'] } }]
+          ? [
+              {
+                name: 'screenshots',
+                testMatch: /readme\.screenshots\.ts/,
+                // 화면마다 고정 대기와 3D 인트로가 있어 기본 30초로는 부하가 클 때 모자랍니다.
+                timeout: 180_000,
+                use: { ...devices['Desktop Chrome'] },
+              },
+            ]
           : []),
       ],
   // 쇼핑몰과 어드민(/admin)을 함께 띄웁니다. 쇼핑몰은 ADMIN_ORIGIN=http://localhost:3102로 빌드해야 합니다.

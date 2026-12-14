@@ -50,7 +50,7 @@
     "@vitest/browser": "5.1.1",
     "@vitest/browser-playwright": "5.1.1",
     "jsdom": "^31.0.1",
-    "msw": "^3.0.7",
+    "msw": "^3.0.8",
     "playwright": "1.65.1",
     "steiger": "^0.10.0",
     "storybook": "^10.6.8",

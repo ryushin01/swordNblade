@@ -73,6 +73,7 @@ test('주문 확인을 인쇄하면 머리글·바닥글·버튼 없이 영수�
 
 // 공유하기 버튼: 공유 시트가 없는 브라우저에서는 주소를 복사합니다.
 test('상세의 공유하기: 공유 시트가 없으면 도검 주소를 복사하고 알린다', async ({ page, context, browserName }) => {
+  // 클립보드 읽기·쓰기 권한(grantPermissions)은 Chromium만 받아 주고 Firefox·WebKit은 오류가 나므로, 그 밖의 브라우저에서는 건너뜁니다.
   test.skip(browserName !== 'chromium', '클립보드 권한은 Chromium에서만');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   // 공유 시트가 없는 브라우저로 만듭니다(데스크톱 Chrome 등).

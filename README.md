@@ -149,6 +149,7 @@ docs/          문서와 스크린샷
 | [개발 가이드](docs/DEVELOPMENT.md) | 구조, FSD 규칙, Mock API, 서버 렌더링, 성능, 테스트, 접근성 점검 |
 | [디자인](docs/design.md) | 참고 사이트, 글꼴, 팔레트와 대비, 부조 일러스트 원리, 언어·모바일 화면 |
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
+| [배포 가이드](docs/DEPLOYMENT.md) | 배포처·병합 관문·운영 장애 때 되돌리는 방법 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Pages 정적 배포(되돌리는 방법 포함), 배포 후 검사, Dependabot |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | Mock API 시작(서비스 워커·페이지 안 모드), 쇼핑몰·어드민 데이터 공유, 관세 미리 계산과 주문(금액 변경·품절), 주문 확인과 비회원 조회, 회원 로그인과 내 주문, 어드민의 주문 상태 변경 이력과 기간별 매출 |
 | [아키텍처](docs/ARCHITECTURE.md) | 구성, FSD 구조, 데이터 흐름, multi-zones |

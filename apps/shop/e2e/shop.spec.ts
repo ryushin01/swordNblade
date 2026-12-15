@@ -145,6 +145,7 @@ test('쪽 이동과 형태 거르기: 조건이 주소에 남는다', async ({ p
 
 // 접근성: 키보드의 첫 Tab이 '본문 바로가기' 링크로 가는지 봅니다.
 test('본문 바로가기 링크가 첫 초점을 받는다', async ({ page, isMobile }) => {
+  // 모바일 프로젝트(Pixel 7)는 터치 기기라 실제 키보드가 없고 Tab 초점 이동이 데스크톱과 달라 이 검사를 건너뜁니다. 데스크톱 프로젝트에서는 늘 돕니다.
   test.skip(isMobile, '키보드 검사는 데스크톱에서만');
   await page.goto('/');
   await page.keyboard.press('Tab');

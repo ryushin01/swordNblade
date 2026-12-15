@@ -257,3 +257,26 @@ jobs:
           include-hidden-files: true
           path: apps/shop/.lighthouseci/
           retention-days: 7
+
+  # 필수 검사용 E2E 모음(2026-12-16 코드 제로 무인 순환 자격 점검): 행렬 작업은 건너뛸 때 이름이 펼쳐지지 않아
+  # 필수 검사로 걸 수 없으므로, 쇼핑몰·어드민 E2E 결과를 하나로 모음. 해당 앱이 바뀌었는데 성공이 아니면 불통과,
+  # 바뀌지 않아 건너뛴 것은 통과(문서만 바뀐 PR도 막히지 않음)
+  e2e-result:
+    name: E2E 결과
+    needs: [changes, e2e-shop, e2e-admin]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: E2E 결과 확인
+        env:
+          SHOP_CHANGED: ${{ needs.changes.outputs.shop == 'true' || needs.changes.outputs.admin == 'true' }}
+          ADMIN_CHANGED: ${{ needs.changes.outputs.admin == 'true' }}
+          SHOP: ${{ needs.e2e-shop.result }}
+          ADMIN: ${{ needs.e2e-admin.result }}
+          CHANGES: ${{ needs.changes.result }}
+        run: |
+          echo "바뀐 파일 분류=$CHANGES 쇼핑몰=$SHOP 어드민=$ADMIN"
+          # 바뀐 파일 분류가 실패하면 판단할 수 없으므로 불통과
+          [ "$CHANGES" = "success" ] || exit 1
+          if [ "$SHOP_CHANGED" = "true" ] && [ "$SHOP" != "success" ]; then exit 1; fi
+          if [ "$ADMIN_CHANGED" = "true" ] && [ "$ADMIN" != "success" ]; then exit 1; fi

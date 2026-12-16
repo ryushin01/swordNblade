@@ -19,7 +19,7 @@
   "dependencies": {
     "@snb/domain": "workspace:*",
     "axios": "^1.21.1",
-    "msw": "^3.0.7"
+    "msw": "^3.0.8"
   },
   "devDependencies": {
     "jsdom": "^31.0.1"

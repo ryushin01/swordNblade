@@ -212,7 +212,6 @@ export function IntroStage({ onEnter, modelUrl }: { onEnter: () => void; modelUr
             </span>
             <span className="text-[0.6875rem] text-[#b5b5b5]">{t('by')}</span>
           </h1>
-          <p className="text-[0.6875rem] text-[#b5b5b5]">{t('caption')}</p>
         </div>
         {/* 세 칸: 왼쪽 확대·회전 버튼, 가운데 입장 버튼, 오른쪽 자동 회전 버튼. */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">

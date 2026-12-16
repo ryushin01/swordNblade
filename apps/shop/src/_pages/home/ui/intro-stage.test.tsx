@@ -46,6 +46,12 @@ describe('IntroStage', () => {
     await user.click(screen.getByRole('button', { name: '쇼핑몰 입장하기' }));
     expect(onEnter).toHaveBeenCalledOnce();
   });
+
+  it('로고 아래에 "진열대로" 안내 문구를 보여 주지 않는다', () => {
+    renderWithProviders(<IntroStage onEnter={() => {}} />);
+    // 이슈 #111에 따라 지운 캡션 문구가 다시 나타나지 않는지 확인합니다.
+    expect(screen.queryByText('마음에 드는 한 자루를 고르세요. 그리고 진열대로.')).not.toBeInTheDocument();
+  });
 });
 
 describe('IntroGate', () => {

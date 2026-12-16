@@ -1,8 +1,7 @@
 name: CI
 
+# main 병합 뒤에는 다시 돌리지 않음: 같은 코드를 PR에서 이미 검사했고, 배포는 deploy.yml이 따로 함(2026-12-16 코드 제로 단계 시간 단축 H)
 on:
-  push:
-    branches: [main]
   pull_request:
   # 시각 회귀 기준 이미지를 Linux에서 새로 만들 때 손으로 돌립니다(결과물 visual-baseline을 받아 커밋).
   workflow_dispatch:

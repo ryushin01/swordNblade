@@ -52,6 +52,14 @@ describe('IntroStage', () => {
     // 이슈 #111에 따라 지운 캡션 문구가 다시 나타나지 않는지 확인합니다.
     expect(screen.queryByText('마음에 드는 한 자루를 고르세요. 그리고 진열대로.')).not.toBeInTheDocument();
   });
+
+  it('영어(/en) 인트로에도 짝이 되는 영어 안내 문구를 보여 주지 않는다', () => {
+    renderWithProviders(<IntroStage onEnter={() => {}} />, { locale: 'en' });
+    // 인트로가 영어로 그려졌는지 입장 버튼으로 먼저 확인합니다(빈 화면이라 통과하는 일을 막습니다).
+    expect(screen.getByRole('button', { name: 'Enter the shop' })).toBeInTheDocument();
+    // 이슈 #111에 따라 영어 캡션도 함께 지웠으므로 나타나지 않아야 합니다.
+    expect(screen.queryByText('Pick the one that calls to you. Then step up to the case.')).not.toBeInTheDocument();
+  });
 });
 
 describe('IntroGate', () => {

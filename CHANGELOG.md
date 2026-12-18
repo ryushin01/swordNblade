@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.22.2 - 2026-12-18
+
+의존성을 갱신했습니다. 화면과 기능은 그대로이고, 주 버전 올림은 없습니다.
+
+- 운영 의존성: MSW 3.0.8(두 앱의 `mockServiceWorker.js`도 다시 만듦), next-intl 4.16.2, @sentry/browser 11.20.0, lucide-react 1.84.0
+- 개발 의존성: Vitest 5.1.2(@vitest/browser·browser-playwright·coverage-v8 포함), Storybook 10.6.9(addon-a11y·addon-vitest·nextjs-vite 포함), Vite 8.4.0, @types/react 19.3.3, @axe-core/playwright 4.14.1, eslint-config-prettier 10.1.9, lint-staged 17.6.3
+- Dependabot PR #99·#100과 같은 버전으로 다시 만듦(잠금 파일도 그 버전에 맞춤)
+
 ## 1.22.1 - 2026-12-16
 
 첫 화면 인트로의 로고 아래 안내 문구를 지웠습니다(이슈 #111). 한국어·영어 모두 지우고, 새 의존성과 빌드 설정 변경은 없습니다.

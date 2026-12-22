@@ -275,7 +275,8 @@
     "guard": "코등이 확대",
     "bladeBase": "칼날 밑동 확대",
     "mid": "칼날 중간 확대",
-    "sleeve": "덧쇠 확대"
+    "sleeve": "덧쇠 확대",
+    "photoAlt": "{name} 상품 사진 {n}"
   },
   "Auth": {
     "loginTitle": "로그인",

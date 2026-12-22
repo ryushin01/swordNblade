@@ -7,8 +7,9 @@ import { SwordGallery } from './sword-gallery';
 // 스토리 타입입니다.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-// 첫 번째 시드 도검입니다.
-const sword = SEED_SWORDS[0]!;
+// 부조로 보여 주는 도검(두 번째 시드 도검)과, 상품 사진으로 보여 주는 도검(첫 번째, 쌍수도)입니다.
+const sword = SEED_SWORDS[1]!;
+const photoSword = SEED_SWORDS[0]!;
 
 const meta = {
   title: 'pages/sword/SwordGallery',
@@ -30,3 +31,6 @@ type Story = StoryObj<typeof meta>;
 
 // 부조 그림 시점들(전체·손잡이·칼끝 등)을 넘겨 볼 수 있습니다.
 export const ReliefViews: Story = {};
+
+// 상품 사진이 있는 도검은 부조 대신 사진 다섯 장을 넘겨 봅니다.
+export const ProductPhotos: Story = { args: { sword: photoSword } };

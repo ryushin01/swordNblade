@@ -198,7 +198,28 @@ FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
 
 ## 도검별 공유 이미지
 
-`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.
+`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 한 점만 다시 만들 때는 `--only=<slug>`를 붙입니다. 사진이 있는 도검은 갤러리 첫 사진이 들어갑니다. 파일이 빠지면 단위 테스트가 실패합니다.
+
+## 상품 사진 (1.23.0)
+
+도검은 사진이 있으면 사진으로, 없으면 부조로 보여 줍니다. 사진은 두 곳에서 옵니다: 저장소 폴더에 넣은 **폴더 사진**과 어드민 상품 수정에서 올린 **올린 사진**(`sword.images`). 폴더 사진이 앞에 옵니다.
+
+**폴더에 사진 넣기(코드 수정 없음)**
+
+1. `sword-photos/폴더이름.csv`에서 도검의 폴더 이름(slug)을 찾습니다(예: 쌍수도 → `ssangsudo`).
+2. `sword-photos/<slug>/`에 `1.png`, `2.png`…를 넣습니다. png·jpg·webp를 받고, 이름의 숫자 순서대로 보입니다. 바탕이 투명한 PNG가 칸에 가장 잘 어울립니다.
+3. `pnpm photos`를 실행합니다(`pnpm dev`도 시작할 때 한 번 실행). 개발 서버가 켜져 있으면 바로 반영됩니다.
+4. 공유 이미지를 사진으로 바꾸려면 프로덕션 서버를 띄우고 `apps/shop`에서 `node scripts/generate-og.mjs http://localhost:3101 --only=<slug>`를 실행합니다.
+5. 사진을 빼려면 파일이나 폴더를 지우고 `pnpm photos`를 다시 실행합니다(결과 파일도 지워지고 부조로 돌아감).
+
+- 스크립트(`scripts/sync-photos.mjs`)가 만드는 것: `apps/shop/public/photos/swords/<slug>/<n>.webp`(긴 변 1600px 안)와 `<n>-sm.webp`(480px 안), `apps/admin/public/photos/swords/<slug>/<n>-sm.webp`, 목록 `packages/sword-art/src/photos.generated.ts`(사진마다 원본 해시와 크기, 대표 사진 순번). 원본·결과 파일·목록을 모두 커밋합니다. 원본이 그대로면(해시 비교) 다시 만들지 않습니다.
+- 대표 사진(목록 카드·장바구니·어드민 표)은 폴더 사진 가운데 가로 4 : 세로 5 칸에 비율이 가장 가까운 한 장을 자동으로 고릅니다. 직접 정하려면 폴더에 `cover.png`(jpg·webp)를 넣습니다(대표로만 쓰고 갤러리에는 넣지 않음, 결과 파일 `cover.webp`·`cover-sm.webp`). 폴더 사진이 없으면 올린 사진의 첫 장입니다.
+- 화면 코드는 `@snb/sword-art`의 `swordPhotos(sword, base)`·`swordCoverPhoto(sword, base)`·`folderPhotos(slug, base)`를 씁니다. `base`는 앱의 주소 앞부분입니다(쇼핑몰 `''`, 어드민 `SITE.basePath`).
+- 쓰이는 곳: 쇼핑몰 상세 갤러리, 목록 카드, 장바구니, 공유 이미지(갤러리 첫 장), 어드민 상품 목록과 상품 수정의 사진 칸. 도검 비교는 같은 축척으로 길이를 견주므로 부조를 씁니다.
+- 폴더 사진의 대체 텍스트는 "쌍수도 상품 사진 1"처럼 이름과 순번입니다. 카드·장바구니·어드민 표의 그림은 옆의 이름이 같은 내용을 전하므로 장식(`alt=""`)입니다.
+- `next/image`는 쇼핑몰 JS를 약 37 kB 늘려 예산을 넘기므로 `<picture>`와 `<img>`를 씁니다.
+- 검사: 폴더와 목록이 다르거나(사진을 넣고 `pnpm photos`를 잊음), 결과 파일이 빠지거나, 폴더 이름이 시드의 slug가 아니면 단위 테스트(`apps/shop/src/entities/sword/model/photo-folder.test.ts`)가 실패합니다. 도검을 더하면 `pnpm --filter @snb/shop exec vitest run src/entities/sword/model/photo-folder.test.ts -u`로 안내 표(`폴더이름.csv`)를 다시 만듭니다.
+- 새 사진을 넣으면 README 출처 표에 저작자·라이선스를 적습니다.
 
 ## 성능 (Lighthouse, 모바일)
 

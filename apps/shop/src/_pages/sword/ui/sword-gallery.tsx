@@ -8,10 +8,10 @@ import { useLocale, useTranslations } from 'next-intl';
 // 이전·다음 화살표 아이콘입니다.
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// 부조 SVG와, 확대해서 볼 부분(시점)의 타입입니다.
-import { type ReliefFocus, SwordRelief } from '@snb/sword-art';
+// 부조 SVG와 확대해서 볼 부분(시점)의 타입, 도검의 사진을 찾는 함수입니다.
+import { type ReliefFocus, swordPhotos, SwordRelief } from '@snb/sword-art';
 
-// 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
+// 카드와 상세의 그림을 잇는 화면 전환 이름입니다.
 import { swordTransitionName } from '@/entities/sword';
 // 클래스 이름을 합치는 도우미입니다.
 import { cn } from '@/shared/lib';
@@ -19,12 +19,14 @@ import { cn } from '@/shared/lib';
 // 타입만 가져옵니다.
 import type { Locale, Sword } from '@snb/domain';
 
-// 갤러리의 한 장입니다. 부조(코드로 그린 그림)이거나 사진(어드민에서 올림)입니다. kind로 둘을 구분합니다.
+// 갤러리의 한 장입니다. 부조(코드로 그린 그림)이거나 사진입니다. kind로 둘을 구분합니다.
+// 사진의 fit은 썸네일에 맞추는 방법입니다(폴더 사진은 바탕이 투명한 상품 사진이라 잘리지 않게 안에 맞춤).
 type GalleryItem =
-  { kind: 'relief'; focus: ReliefFocus; label: string } | { kind: 'photo'; url: string; alt: string; label: string };
+  | { kind: 'relief'; focus: ReliefFocus; label: string }
+  | { kind: 'photo'; url: string; thumb: string; fit: 'contain' | 'cover'; alt: string; label: string };
 
 /**
- * 상품 이미지 갤러리입니다: 부조 그림 다섯 시점 뒤에 어드민에서 올린 사진을 이어 붙입니다.
+ * 상품 이미지 갤러리입니다: 사진(폴더에 넣은 사진 + 어드민에서 올린 사진)이 있으면 사진을, 없으면 부조 그림 다섯 시점을 보여 줍니다.
  * 이전·다음 버튼과 썸네일 버튼으로 넘기고, 위치를 화면 낭독기에 알립니다. 자동으로 넘기지 않습니다(움직임을 멈출 수 없으면 접근성 문제).
  */
 export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel: string }) {
@@ -34,8 +36,10 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
   // 지금 보는 그림의 순번입니다(0부터).
   const [index, setIndex] = useState(0);
 
-  // 보여 줄 그림 목록입니다. state가 아니라 렌더할 때마다 도검 정보에서 계산합니다.
-  const items: GalleryItem[] = [
+  // 도검의 사진입니다(폴더 사진 뒤에 올린 사진). 한 장이라도 있으면 부조 대신 사진을 보여 줍니다.
+  const photos = swordPhotos(sword);
+  // 부조 다섯 시점입니다. 사진이 있는 도검에서는 쓰지 않습니다.
+  const reliefs: GalleryItem[] = [
     // 전체, 손잡이, 칼끝입니다.
     { kind: 'relief', focus: 'full', label: t('full') },
     { kind: 'relief', focus: 'hilt', label: t('hilt') },
@@ -50,15 +54,21 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
     sword.art.blade.sleeve
       ? { kind: 'relief', focus: 'sleeve', label: t('sleeve') }
       : { kind: 'relief', focus: 'mid', label: t('mid') },
-    // 어드민에서 올린 사진을 뒤에 잇습니다. 사진이 없으면(undefined) 빈 배열로 봅니다.
-    ...(sword.images ?? []).map((image, n) => ({
-      kind: 'photo' as const,
-      url: image.url,
-      // 영어 화면이고 영어 대체 텍스트가 있으면 그것을, 아니면 한국어 것을 씁니다.
-      alt: (locale === 'en' && image.altEn) || image.alt,
-      label: t('photo', { n: n + 1 }),
-    })),
   ];
+  // 보여 줄 그림 목록입니다. state가 아니라 렌더할 때마다 도검 정보에서 계산합니다.
+  const items: GalleryItem[] =
+    photos.length > 0
+      ? photos.map((photo, n) => ({
+          kind: 'photo' as const,
+          url: photo.src,
+          thumb: photo.thumb,
+          // 크기를 아는 사진은 폴더 사진입니다.
+          fit: photo.width ? ('contain' as const) : ('cover' as const),
+          // 올린 사진은 어드민이 적은 대체 텍스트를(영어 화면이면 영어 것을 먼저), 폴더 사진은 '쌍수도 상품 사진 1'처럼 붙입니다.
+          alt: (locale === 'en' && photo.altEn) || photo.alt || t('photoAlt', { name: sword.name, n: n + 1 }),
+          label: t('photo', { n: n + 1 }),
+        }))
+      : reliefs;
   // 사진이 줄어도(어드민에서 지운 뒤 다시 불러올 때) 위치가 범위를 넘지 않게 맞춥니다.
   const active = Math.min(index, items.length - 1);
   // 지금 보여 줄 그림입니다.
@@ -108,13 +118,20 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
             />
           </ViewTransition>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- Mock API가 브라우저에서 돌려주는 사진이라 next/image 최적화를 쓸 수 없습니다.
-          <img
-            // 사진에는 어드민이 적은 대체 텍스트를 붙입니다.
-            src={current.url}
-            alt={current.alt}
-            className="relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
-          />
+          // 첫 장은 목록 카드의 사진과 같은 이름을 붙여, 부조처럼 카드에서 이어져 들어오게 합니다.
+          <ViewTransition
+            name={active === 0 ? swordTransitionName(sword.slug) : undefined}
+            share="sword-morph"
+            default="none"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Mock API가 브라우저에서 돌려주는 사진이라 next/image 최적화를 쓸 수 없습니다. */}
+            <img
+              // 사진에는 대체 텍스트를 붙입니다(폴더 사진은 이름과 순번, 올린 사진은 어드민이 적은 글).
+              src={current.url}
+              alt={current.alt}
+              className="relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
+            />
+          </ViewTransition>
         )}
       </div>
 
@@ -151,7 +168,12 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
                   <SwordRelief art={sword.art} focus={item.focus} pigment={0.8} className="size-full" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- 위와 같은 이유
-                  <img src={item.url} alt="" className="size-full object-cover" />
+                  <img
+                    // 작은 판을 씁니다(올린 사진은 큰 것과 같음).
+                    src={item.thumb}
+                    alt=""
+                    className={cn('size-full', item.fit === 'contain' ? 'object-contain' : 'object-cover')}
+                  />
                 )}
               </button>
             </li>

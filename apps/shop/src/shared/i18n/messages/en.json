@@ -275,7 +275,8 @@
     "guard": "Guard close-up",
     "bladeBase": "Blade base close-up",
     "mid": "Mid-blade close-up",
-    "sleeve": "Blade sleeve close-up"
+    "sleeve": "Blade sleeve close-up",
+    "photoAlt": "Product photo {n} of the {name}"
   },
   "Auth": {
     "loginTitle": "Log in",

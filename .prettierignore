@@ -24,3 +24,6 @@ pnpm-lock.yaml
 apps/shop/src/_app/styles/fonts/
 apps/shop/public/fonts/
 apps/shop/scripts/fonts/ko-slices.json
+
+# pnpm photos로 만드는 상품 사진 목록(직접 고치지 않음)
+packages/sword-art/src/photos.generated.ts

@@ -24,8 +24,8 @@ import {
   SWORD_CATEGORIES,
   SWORD_KINDS,
 } from '@snb/domain';
-// 도검 부조 SVG입니다.
-import { SwordRelief } from '@snb/sword-art';
+// 대표 사진을 찾는 함수와 도검 부조 SVG입니다.
+import { swordCoverPhoto, SwordRelief } from '@snb/sword-art';
 
 // 상품 삭제·목록 훅입니다.
 import { useDeleteSword, useSwords } from '@/entities/sword';
@@ -126,7 +126,17 @@ export function ProductsPage() {
               key: 'art',
               width: 72,
               // 작은 부조 그림입니다.
-              render: (_, sword) => <SwordRelief art={sword.art} pigment={0.8} className="admin-thumb" />,
+              // 사진(폴더 사진이나 올린 사진)이 있으면 대표 사진을, 없으면 부조를 보여 줍니다. 옆 칸의 이름이 같은 내용을 전하므로 장식입니다.
+              render: (_, sword) => {
+                const cover = swordCoverPhoto(sword, SITE.basePath);
+                return cover ? (
+                  <picture className="admin-thumb">
+                    <img src={cover.thumb} alt="" className="admin-thumb__photo" />
+                  </picture>
+                ) : (
+                  <SwordRelief art={sword.art} pigment={0.8} className="admin-thumb" />
+                );
+              },
             },
             {
               title: '이름',

@@ -45,9 +45,24 @@ export function swordPhotos(sword: PhotoSource, base = ''): SwordPhoto[] {
   ];
 }
 
-/** 목록 카드·장바구니·어드민 표에 쓸 대표 사진입니다. 폴더 사진이 있으면 칸 비율에 가장 가까운 한 장, 없으면 올린 사진의 첫 장입니다. */
+/**
+ * 목록 카드·장바구니·어드민 표에 쓸 대표 사진입니다.
+ * 폴더에 cover.*를 넣었으면 그 사진, 아니면 폴더 사진 가운데 칸 비율에 가장 가까운 한 장, 폴더 사진이 없으면 올린 사진의 첫 장입니다.
+ */
 export function swordCoverPhoto(sword: PhotoSource, base = ''): SwordPhoto | undefined {
   const folder = folderPhotos(sword.slug, base);
-  if (folder.length > 0) return folder[SWORD_PHOTO_MANIFEST[sword.slug]?.cover ?? 0] ?? folder[0];
+  if (folder.length > 0) {
+    const entry = SWORD_PHOTO_MANIFEST[sword.slug];
+    // 직접 정한 대표 사진은 갤러리 사진과 따로 cover.webp로 저장돼 있습니다.
+    if (entry?.coverPhoto) {
+      return {
+        src: `${base}/photos/swords/${sword.slug}/cover.webp`,
+        thumb: `${base}/photos/swords/${sword.slug}/cover-sm.webp`,
+        width: entry.coverPhoto.width,
+        height: entry.coverPhoto.height,
+      };
+    }
+    return folder[entry?.cover ?? 0] ?? folder[0];
+  }
   return swordPhotos(sword, base)[0];
 }

@@ -17,7 +17,8 @@ describe('상품 사진 폴더(sword-photos)', () => {
   const folders = readdirSync(SOURCE).filter((name) => statSync(join(SOURCE, name)).isDirectory());
   const imagesOf = (slug: string) =>
     readdirSync(join(SOURCE, slug))
-      .filter((name) => /\.(png|jpe?g|webp)$/i.test(name))
+      // cover.*는 직접 정한 대표 사진이라 갤러리 순서에 넣지 않습니다.
+      .filter((name) => /\.(png|jpe?g|webp)$/i.test(name) && !/^cover\./i.test(name))
       .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 
   it('폴더 이름은 모두 시드 도검의 slug다', () => {

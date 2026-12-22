@@ -213,7 +213,7 @@ FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
 5. 사진을 빼려면 파일이나 폴더를 지우고 `pnpm photos`를 다시 실행합니다(결과 파일도 지워지고 부조로 돌아감).
 
 - 스크립트(`scripts/sync-photos.mjs`)가 만드는 것: `apps/shop/public/photos/swords/<slug>/<n>.webp`(긴 변 1600px 안)와 `<n>-sm.webp`(480px 안), `apps/admin/public/photos/swords/<slug>/<n>-sm.webp`, 목록 `packages/sword-art/src/photos.generated.ts`(사진마다 원본 해시와 크기, 대표 사진 순번). 원본·결과 파일·목록을 모두 커밋합니다. 원본이 그대로면(해시 비교) 다시 만들지 않습니다.
-- 대표 사진(목록 카드·장바구니·어드민 표)은 폴더 사진 가운데 가로 4 : 세로 5 칸에 비율이 가장 가까운 한 장입니다. 폴더 사진이 없으면 올린 사진의 첫 장입니다.
+- 대표 사진(목록 카드·장바구니·어드민 표)은 폴더 사진 가운데 가로 4 : 세로 5 칸에 비율이 가장 가까운 한 장을 자동으로 고릅니다. 직접 정하려면 폴더에 `cover.png`(jpg·webp)를 넣습니다(대표로만 쓰고 갤러리에는 넣지 않음, 결과 파일 `cover.webp`·`cover-sm.webp`). 폴더 사진이 없으면 올린 사진의 첫 장입니다.
 - 화면 코드는 `@snb/sword-art`의 `swordPhotos(sword, base)`·`swordCoverPhoto(sword, base)`·`folderPhotos(slug, base)`를 씁니다. `base`는 앱의 주소 앞부분입니다(쇼핑몰 `''`, 어드민 `SITE.basePath`).
 - 쓰이는 곳: 쇼핑몰 상세 갤러리, 목록 카드, 장바구니, 공유 이미지(갤러리 첫 장), 어드민 상품 목록과 상품 수정의 사진 칸. 도검 비교는 같은 축척으로 길이를 견주므로 부조를 씁니다.
 - 폴더 사진의 대체 텍스트는 "쌍수도 상품 사진 1"처럼 이름과 순번입니다. 카드·장바구니·어드민 표의 그림은 옆의 이름이 같은 내용을 전하므로 장식(`alt=""`)입니다.

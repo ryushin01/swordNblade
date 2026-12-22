@@ -30,3 +30,6 @@ apps/shop/public/models/**/*.gltf
 
 # pnpm photos로 만드는 상품 사진 목록(직접 고치지 않음)
 packages/sword-art/src/photos.generated.ts
+
+# 로컬 도구(impeccable) 캐시: 저장소에 커밋하지 않는 파일이라 서식 검사에서 뺌
+.impeccable/

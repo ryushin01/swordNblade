@@ -183,6 +183,19 @@ test('상품: 칼날 무늬·술·전해지는 이야기를 고쳐 저장한다'
   await expect(page.getByRole('button', { name: '술 색 없애기' })).toHaveCount(0);
 });
 
+test('상품 사진: 폴더 사진을 알려 주고, 파일 고르기는 버튼으로만 보인다', async ({ page }) => {
+  await page.goto('/admin/products/sw-001');
+  await expect(page.getByRole('heading', { level: 1, name: '쌍수도 수정' })).toBeVisible();
+  // 저장소 폴더에 넣은 사진 다섯 장을 알려 주고 작은 그림으로 보여 줍니다.
+  await expect(page.getByText('폴더 사진 5장이 먼저 보입니다.')).toBeVisible();
+  const first = page.getByRole('img', { name: '폴더 사진 1', exact: true });
+  await expect(first).toBeVisible();
+  await expect.poll(() => first.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // 실제 파일 입력은 숨기고 '사진 올리기' 버튼이 대신 엽니다(입력이 그대로 보이면 조작부가 둘로 겹칩니다).
+  await expect(page.getByRole('button', { name: '사진 올리기' })).toBeVisible();
+  await expect(page.locator('input[type="file"]')).toBeHidden();
+});
+
 test('상품: 이름으로 찾으면 목록과 개수가 바뀐다', async ({ page }) => {
   await page.goto('/admin/products');
   await expect(page.getByRole('link', { name: '환도 수정' })).toBeVisible();

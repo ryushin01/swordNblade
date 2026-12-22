@@ -136,6 +136,8 @@ export function ImagesField() {
             // 여러 장을 한 번에 고를 수 있습니다.
             multiple
             hidden
+            // Ant Design 폼이 파일 입력을 display: block으로 그려 hidden 속성만으로는 보입니다. 인라인 스타일로 확실히 숨깁니다.
+            style={{ display: 'none' }}
             aria-hidden="true"
             tabIndex={-1}
             // 파일을 고르면 실행됩니다.

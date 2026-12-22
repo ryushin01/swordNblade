@@ -90,13 +90,13 @@ test.describe('인트로', () => {
 // 상세 화면의 모든 구역이 오프라인에서 뜨는지 봅니다.
 test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 볼 도검, 전설 금속 상세, 없는 도검', async ({ page }) => {
   await openAndCheck(page, '/swords/ssangsudo', '쌍수도');
-  await expect(page.getByRole('img', { name: /쌍수도 부조 일러스트/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /쌍수도 상품 사진/ })).toBeVisible();
 
   const gallery = page.getByRole('region', { name: '이미지' });
   await expect(gallery.getByText('1 / 5: 전체 모습')).toBeVisible();
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
-  await expect(gallery.getByText('2 / 5: 손잡이 확대')).toBeVisible();
-  await gallery.getByRole('button', { name: '이미지 3: 칼끝 확대' }).click();
+  await expect(gallery.getByText('2 / 5: 칼집과 함께')).toBeVisible();
+  await gallery.getByRole('button', { name: '이미지 5: 칼끝 확대' }).click();
   await expect(gallery.getByRole('img', { name: /칼끝 확대/ })).toBeVisible();
 
   await page.getByLabel('배송 국가').selectOption('US');
@@ -334,7 +334,7 @@ test('오프라인: Mock API를 켜지 못해도 서버가 그린 목록·상세
     timeout: 20_000,
   });
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /쌍수도 부조 일러스트/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /쌍수도 상품 사진/ })).toBeVisible();
   await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible();
   await expectNoA11yViolations(page);
 });

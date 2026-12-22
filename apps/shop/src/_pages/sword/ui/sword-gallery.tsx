@@ -11,20 +11,22 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 // 부조 SVG와, 확대해서 볼 부분(시점)의 타입입니다.
 import { type ReliefFocus, SwordRelief } from '@snb/sword-art';
 
-// 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
-import { swordTransitionName } from '@/entities/sword';
+// 부조 대신 보여 줄 사진 목록과, 카드와 상세의 그림을 잇는 화면 전환 이름입니다.
+import { swordPhotos, swordTransitionName } from '@/entities/sword';
 // 클래스 이름을 합치는 도우미입니다.
 import { cn } from '@/shared/lib';
 
 // 타입만 가져옵니다.
 import type { Locale, Sword } from '@snb/domain';
 
-// 갤러리의 한 장입니다. 부조(코드로 그린 그림)이거나 사진(어드민에서 올림)입니다. kind로 둘을 구분합니다.
+// 갤러리의 한 장입니다. 부조(코드로 그린 그림)이거나 사진입니다. kind로 둘을 구분합니다.
+// 사진의 thumb은 저장소에 넣어 둔 상품 사진에만 있는 작은 판입니다(어드민에서 올린 사진에는 없음).
 type GalleryItem =
-  { kind: 'relief'; focus: ReliefFocus; label: string } | { kind: 'photo'; url: string; alt: string; label: string };
+  | { kind: 'relief'; focus: ReliefFocus; label: string }
+  | { kind: 'photo'; url: string; thumb?: string; alt: string; label: string };
 
 /**
- * 상품 이미지 갤러리입니다: 부조 그림 다섯 시점 뒤에 어드민에서 올린 사진을 이어 붙입니다.
+ * 상품 이미지 갤러리입니다: 부조 그림 다섯 시점(상품 사진이 있는 도검은 그 사진들) 뒤에 어드민에서 올린 사진을 이어 붙입니다.
  * 이전·다음 버튼과 썸네일 버튼으로 넘기고, 위치를 화면 낭독기에 알립니다. 자동으로 넘기지 않습니다(움직임을 멈출 수 없으면 접근성 문제).
  */
 export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel: string }) {
@@ -34,8 +36,10 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
   // 지금 보는 그림의 순번입니다(0부터).
   const [index, setIndex] = useState(0);
 
-  // 보여 줄 그림 목록입니다. state가 아니라 렌더할 때마다 도검 정보에서 계산합니다.
-  const items: GalleryItem[] = [
+  // 저장소에 넣어 둔 상품 사진입니다. 있으면 부조 대신 이 사진들을 보여 줍니다.
+  const photos = swordPhotos(sword.slug);
+  // 부조 다섯 시점입니다. 사진이 있는 도검에서는 쓰지 않습니다.
+  const reliefs: GalleryItem[] = [
     // 전체, 손잡이, 칼끝입니다.
     { kind: 'relief', focus: 'full', label: t('full') },
     { kind: 'relief', focus: 'hilt', label: t('hilt') },
@@ -50,6 +54,19 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
     sword.art.blade.sleeve
       ? { kind: 'relief', focus: 'sleeve', label: t('sleeve') }
       : { kind: 'relief', focus: 'mid', label: t('mid') },
+  ];
+  // 보여 줄 그림 목록입니다. state가 아니라 렌더할 때마다 도검 정보에서 계산합니다.
+  const items: GalleryItem[] = [
+    ...(photos
+      ? photos.map((photo) => ({
+          kind: 'photo' as const,
+          url: photo.src,
+          thumb: photo.thumb,
+          // '쌍수도 상품 사진 (손잡이 확대)'처럼 무엇의 어느 장면인지 적습니다.
+          alt: t('photoAlt', { name: sword.name, label: t(photo.view) }),
+          label: t(photo.view),
+        }))
+      : reliefs),
     // 어드민에서 올린 사진을 뒤에 잇습니다. 사진이 없으면(undefined) 빈 배열로 봅니다.
     ...(sword.images ?? []).map((image, n) => ({
       kind: 'photo' as const,
@@ -108,13 +125,20 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
             />
           </ViewTransition>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- Mock API가 브라우저에서 돌려주는 사진이라 next/image 최적화를 쓸 수 없습니다.
-          <img
-            // 사진에는 어드민이 적은 대체 텍스트를 붙입니다.
-            src={current.url}
-            alt={current.alt}
-            className="relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
-          />
+          // 상품 사진의 첫 장은 목록 카드의 사진과 같은 이름을 붙여, 부조처럼 카드에서 이어져 들어오게 합니다.
+          <ViewTransition
+            name={photos && active === 0 ? swordTransitionName(sword.slug) : undefined}
+            share="sword-morph"
+            default="none"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Mock API가 브라우저에서 돌려주는 사진이라 next/image 최적화를 쓸 수 없습니다. */}
+            <img
+              // 사진에는 대체 텍스트를 붙입니다(상품 사진은 장면 이름, 어드민이 올린 사진은 어드민이 적은 글).
+              src={current.url}
+              alt={current.alt}
+              className="relative mx-auto aspect-square h-full max-h-[calc(100dvh-12rem)] w-full max-w-full object-contain"
+            />
+          </ViewTransition>
         )}
       </div>
 
@@ -151,7 +175,12 @@ export function SwordGallery({ sword, reliefLabel }: { sword: Sword; reliefLabel
                   <SwordRelief art={sword.art} focus={item.focus} pigment={0.8} className="size-full" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- 위와 같은 이유
-                  <img src={item.url} alt="" className="size-full object-cover" />
+                  <img
+                    // 작은 판이 있으면 그것을 씁니다. 바탕이 투명한 상품 사진은 잘리지 않게 칸 안에 맞춥니다.
+                    src={item.thumb ?? item.url}
+                    alt=""
+                    className={cn('size-full', item.thumb ? 'object-contain' : 'object-cover')}
+                  />
                 )}
               </button>
             </li>

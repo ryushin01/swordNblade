@@ -275,7 +275,10 @@
     "guard": "코등이 확대",
     "bladeBase": "칼날 밑동 확대",
     "mid": "칼날 중간 확대",
-    "sleeve": "덧쇠 확대"
+    "sleeve": "덧쇠 확대",
+    "withScabbard": "칼집과 함께",
+    "upright": "세운 모습",
+    "photoAlt": "{name} 상품 사진 ({label})"
   },
   "Auth": {
     "loginTitle": "로그인",

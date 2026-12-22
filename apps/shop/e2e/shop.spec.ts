@@ -160,7 +160,7 @@ test('본문 바로가기 링크가 첫 초점을 받는다', async ({ page, isM
 test('상세: 쌍수도의 제원, 허가 안내, 관세 예상을 보여 준다', async ({ page }) => {
   await page.goto('/swords/ssangsudo');
   await expect(page.getByRole('heading', { level: 1, name: '쌍수도' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /쌍수도 부조 일러스트/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /쌍수도 상품 사진/ })).toBeVisible();
   await expect(page.getByText('소지허가 대상')).toBeVisible();
 
   await page.getByLabel('배송 국가').selectOption('US');
@@ -357,9 +357,9 @@ test('어드민에서 아주 긴 이름을 붙여도 상세 화면이 가로로 
   await expectNoHorizontalOverflow(page);
 });
 
-// 갤러리 조작과 위치 알림입니다.
+// 갤러리 조작과 위치 알림입니다. 부조 다섯 시점을 보는 도검(와키자시)으로 확인합니다.
 test('상세 갤러리: 이전·다음 버튼과 썸네일로 넘기고 위치를 알린다', async ({ page }) => {
-  await page.goto('/swords/ssangsudo');
+  await page.goto('/swords/wakizashi');
   const gallery = page.getByRole('region', { name: '이미지' });
   await expect(gallery.getByText('1 / 5: 전체 모습')).toBeVisible();
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
@@ -371,7 +371,7 @@ test('상세 갤러리: 이전·다음 버튼과 썸네일로 넘기고 위치�
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
   await expect(gallery.getByText('4 / 5: 코등이 확대')).toBeVisible();
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
-  await expect(gallery.getByText('5 / 5: 덧쇠 확대')).toBeVisible();
+  await expect(gallery.getByText('5 / 5: 칼날 중간 확대')).toBeVisible();
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
   await expect(gallery.getByText('1 / 5: 전체 모습')).toBeVisible();
   await expectNoA11yViolations(page);
@@ -594,7 +594,8 @@ test.describe('화면 전환', () => {
     await trackTransition(page);
     await card.click();
     await expect(page).toHaveURL(new RegExp(`/swords/${slug}$`));
-    await expect(page.locator('main svg[role="img"]').first()).toBeVisible();
+    // 상세의 큰 그림입니다(부조면 SVG, 상품 사진이면 <img>).
+    await expect(page.locator('main .relief-stage :is(svg[role="img"], img)').first()).toBeVisible();
     await waitForPageTransition(page);
     return slug;
   }

@@ -275,7 +275,10 @@
     "guard": "Guard close-up",
     "bladeBase": "Blade base close-up",
     "mid": "Mid-blade close-up",
-    "sleeve": "Blade sleeve close-up"
+    "sleeve": "Blade sleeve close-up",
+    "withScabbard": "With scabbard",
+    "upright": "Upright view",
+    "photoAlt": "Product photo of the {name} ({label})"
   },
   "Auth": {
     "loginTitle": "Log in",

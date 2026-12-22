@@ -13,6 +13,8 @@ import { cn } from '@/shared/lib';
 
 // 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
 import { swordTransitionName } from '../lib/transition-name';
+// 부조 대신 쓸 대표 사진을 찾는 함수입니다.
+import { swordCoverPhoto } from '../model/photos';
 // 지금 시각의 판매가입니다.
 import { SwordPrice } from './sword-price';
 
@@ -49,8 +51,25 @@ export function SwordTile({
   const locale = useLocale() as Locale;
   // 재고가 0 이하면 품절입니다.
   const soldOut = sword.stock <= 0;
-  // 부조 그림입니다. 아래에서 화면 전환 이름을 붙이거나 그대로 씁니다.
-  const relief = (
+  // 사진으로 보여 주는 도검이면 대표 사진을, 아니면 부조를 그립니다.
+  const cover = swordCoverPhoto(sword.slug);
+  // 칸의 그림입니다. 아래에서 화면 전환 이름을 붙이거나 그대로 씁니다.
+  const relief = cover ? (
+    // 저장소에 넣어 둔 WebP를 그대로 씁니다. next/image는 번들을 약 37 kB 키워 쓰지 않고, 좁은 화면에는 작은 판을 고릅니다.
+    <picture className="block size-full">
+      <source media="(max-width: 40rem)" srcSet={cover.thumb} />
+      <img
+        src={cover.src}
+        // 이름·가격 글자가 링크 이름이 되므로 그림은 장식입니다(부조도 같음).
+        alt=""
+        // 원본 크기를 적어 두면 사진이 뜨기 전에도 비율을 알 수 있습니다.
+        width={cover.width}
+        height={cover.height}
+        // 사진 비율을 지킨 채 칸 안에 맞추고, 부조와 같이 마우스·초점에서 살짝 커집니다.
+        className="size-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+      />
+    </picture>
+  ) : (
     <SwordRelief
       // 도검의 생김새 값입니다(칼날 길이·휨·손잡이 등).
       art={sword.art}

@@ -4,11 +4,13 @@
 // 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 
-// 국가 이름·금액 형식·소지 허가 안내 함수입니다.
-import { countryName, formatKRW, type Locale, permitNote } from '@snb/domain';
+// 국가 이름·금액 형식·소지 허가 안내 함수와 도검 타입입니다.
+import { countryName, formatKRW, type Locale, permitNote, type Sword } from '@snb/domain';
 // 도검 부조 SVG입니다.
 import { SwordRelief } from '@snb/sword-art';
 
+// 부조 대신 쓸 대표 사진을 찾는 함수입니다.
+import { swordCoverPhoto } from '@/entities/sword';
 // 관세·부가세 예상액 표입니다.
 import { CustomsBreakdown } from '@/entities/tariff';
 // 장바구니 견적(품목·관세·재고 문제)을 계산하는 훅입니다.
@@ -120,8 +122,8 @@ export function CartView() {
                 {/* scope="row": 이 칸(도검 이름)이 가로줄(행)의 머리글입니다. */}
                 <th scope="row" className="py-3 pr-2 font-normal">
                   <span className="flex items-center gap-3">
-                    {/* 작은 부조 그림입니다. 좁은 화면에서는 숨깁니다. */}
-                    <SwordRelief art={sword.art} className="hidden size-16 shrink-0 sm:block" pigment={0.7} />
+                    {/* 작은 그림입니다(상품 사진이 있으면 사진, 없으면 부조). 좁은 화면에서는 숨깁니다. */}
+                    <LineFigure sword={sword} />
                     <span className="grid">
                       {/* 도검 상세로 가는 링크입니다. */}
                       <Link href={`/swords/${sword.slug}`} className="text-lg underline-offset-4 hover:underline">
@@ -188,5 +190,19 @@ export function CartView() {
         )}
       </section>
     </div>
+  );
+}
+
+/** 장바구니 줄의 작은 그림입니다. 상품 사진이 있는 도검은 사진을, 없으면 부조를 그립니다. */
+function LineFigure({ sword }: { sword: Pick<Sword, 'slug' | 'art'> }) {
+  const cover = swordCoverPhoto(sword.slug);
+  return cover ? (
+    // 옆의 도검 이름이 같은 내용을 전하므로 장식(대체 텍스트 없음)입니다.
+    // 저장소에 넣어 둔 작은 WebP를 그대로 씁니다(next/image는 번들을 키워 쓰지 않음).
+    <picture className="hidden size-16 shrink-0 sm:block">
+      <img src={cover.thumb} alt="" width={64} height={64} className="size-full object-contain" />
+    </picture>
+  ) : (
+    <SwordRelief art={sword.art} className="hidden size-16 shrink-0 sm:block" pigment={0.7} />
   );
 }

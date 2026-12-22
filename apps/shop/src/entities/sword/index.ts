@@ -16,6 +16,8 @@ export {
   toSwordKind,
   toSwordSort,
 } from './model/filter';
+// 부조 대신 사진으로 보여 줄 도검의 사진 목록입니다.
+export { swordCoverPhoto, type SwordPhoto, swordPhotos } from './model/photos';
 // 함께 볼 도검을 고르는 함수입니다.
 export { relatedSwords } from './model/related';
 // 지금 시각의 판매가를 보여 주는 컴포넌트입니다.

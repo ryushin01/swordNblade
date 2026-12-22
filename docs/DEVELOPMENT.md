@@ -198,7 +198,16 @@ FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
 
 ## 도검별 공유 이미지
 
-`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 파일이 빠지면 단위 테스트가 실패합니다.
+`apps/shop/public/og/swords/<slug>.jpg`(1200×630)는 부조 그림의 SVG 필터 때문에 실제 브라우저로 그려 저장합니다. 바탕은 목록의 상품 칸과 같은 연한 회색(`#ebebeb`), 글자는 본문색(`#111`)입니다(1.19.1에서 개편 전 석고색 `#dddcd7`에서 바꿔 374장을 다시 만듦). 시드 도검이 바뀌면 프로덕션 서버를 띄우고 `node scripts/generate-og.mjs http://localhost:3101`을 `apps/shop`에서 실행합니다. 새로 더한 도검만 만들 때는 `--missing`을 붙입니다(이미 있는 이미지는 그대로). 한 점만 다시 만들 때는 `--only=<slug>`를 붙입니다. 상품 사진을 쓰는 도검은 갤러리 첫 사진이 들어갑니다. 파일이 빠지면 단위 테스트가 실패합니다.
+
+## 상품 사진 (1.23.0)
+
+부조 그림 대신 사진으로 보여 줄 도검은 `apps/shop/src/entities/sword/model/photos.ts`의 `PHOTOS`에 slug별로 적습니다(지금은 쌍수도 한 점, 교체 테스트). 여기에 없는 도검은 지금까지처럼 부조를 그립니다.
+
+- 파일: `apps/shop/public/photos/swords/<slug>/<장면>.webp`(큰 것)와 `<장면>-sm.webp`(작은 것, 갤러리 썸네일·장바구니). 바탕이 투명한 PNG를 `cwebp -q 82 -alpha_q 90`으로 바꾸고, 작은 것은 `-resize 480 0`(세로 사진은 `-resize 0 640`)으로 만듭니다. 저장소 파일이라 오프라인에서도 뜹니다.
+- 쓰이는 곳: 상세 갤러리(`gallery` 순서대로, 부조 다섯 시점 대신), 목록 카드·장바구니(`cover` 한 장, 장식이라 대체 텍스트 없음), 공유 이미지(갤러리 첫 장). 도검 비교는 같은 축척으로 길이를 견주므로 부조를 씁니다.
+- Mock DB에 넣지 않고 코드에 둡니다. 브라우저에 이미 저장된 데이터(`snb-db-v1`)를 옮기지 않아도 바로 반영되고, 어드민에서 올린 사진(`sword.images`)은 그 뒤에 이어 붙습니다.
+- 사진을 더하면: `PHOTOS`에 적고(원본 크기 포함), 새 장면이면 `Gallery` 번역 키를 두 언어에 더하고, `node scripts/generate-og.mjs http://localhost:3101 --only=<slug>`로 공유 이미지를 다시 만들고, README 출처 표에 저작자·라이선스를 적습니다. 파일이 빠지면 단위 테스트(`photos.test.ts`)가 실패합니다.
 
 ## 성능 (Lighthouse, 모바일)
 

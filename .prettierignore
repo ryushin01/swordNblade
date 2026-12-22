@@ -25,5 +25,8 @@ apps/shop/src/_app/styles/fonts/
 apps/shop/public/fonts/
 apps/shop/scripts/fonts/ko-slices.json
 
+# 인트로 3D 검 모델(.gltf는 JSON이지만 받은 그대로 둠, docs/3d-models.md). 폴더에 넣기만 해도 서식 검사가 실패하지 않게 뺍니다
+apps/shop/public/models/**/*.gltf
+
 # pnpm photos로 만드는 상품 사진 목록(직접 고치지 않음)
 packages/sword-art/src/photos.generated.ts

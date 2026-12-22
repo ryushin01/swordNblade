@@ -30,7 +30,7 @@ apps/shop/public/models/custom/
 
 1. 파일을 `apps/shop/public/models/custom/`에 넣습니다.
 2. 개발 중(`pnpm dev`)이면 첫 화면을 새로고침하면 바로 바뀝니다(재시작 필요 없음). 인트로는 이번 세션에 입장하기 전에만 보이므로, 이미 입장했다면 쿠키를 지우거나 시크릿 창으로 엽니다.
-3. 배포는 정적 내보내기라 **빌드할 때** 폴더를 읽습니다. 모델 파일을 커밋해 PR로 병합하면 `deploy.yml`이 다시 빌드해 반영합니다. 손 배포(`pnpm deploy:cf`)도 다시 빌드하므로 그대로 됩니다.
+3. 배포는 정적 내보내기라 **빌드할 때** 폴더를 읽습니다. 모델 파일을 커밋해 PR로 병합하면 `deploy.yml`이 다시 빌드해 반영합니다. 손 배포(`pnpm deploy:cf`)도 다시 빌드하므로 그대로 됩니다. `.gltf`는 JSON이지만 받은 그대로 두도록 Prettier 검사에서 뺐으므로(`.prettierignore`의 `apps/shop/public/models/**/*.gltf`) 서식을 맞추지 않아도 CI가 통과합니다.
 4. 출처 표기를 바꿉니다(아래 6절).
 
 어디서 찾는지는 `apps/shop/src/_pages/home/model/custom-model.ts`(`findCustomSwordModel`), 불러오는 순서는 `model/sword-model.ts`(`loadSwordModel`)에 있습니다. 첫 화면 서버 컴포넌트(`home-page.tsx`)가 폴더를 읽어 모델 주소를 인트로에 넘깁니다.

@@ -120,6 +120,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 규칙은 3계층입니다. 1층 전역(`~/.claude/CLAUDE.md`, OpenCode는 `~/.config/opencode/AGENTS.md`로 같은 파일) → 2층 ryushin01 공통(`~/Documents/GitHub/CLAUDE.md`, Claude Code만 읽음) → 3층 이 파일. 충돌하면 이 파일이 우선합니다. 2층을 읽지 못하는 도구를 위해 핵심을 아래에 요약합니다.
 
 - 답변·커밋·PR·문서·코드 주석은 한국어로 씁니다.
+- 작업은 병합·배포로 끝나지 않습니다. 화면이 바뀌면 README 스크린샷을 다시 찍고, 바뀐 내용을 README·`docs/`·ROADMAP·CHANGELOG·이 파일에 모두 반영한 뒤에 끝났다고 보고합니다(전역 규칙 2절 '작업 완료 기준', 2026-12-22).
 - 묻지 않고 끝까지 진행하고 결과를 한 번에 보고합니다. 비용이 드는 일, 새 비밀값, 디자인 결정, 되돌릴 수 없는 공개 행동은 하지 않고 보고합니다.
 - 사용자의 진행 중인 작업(커밋하지 않은 변경, 원격에 없는 브랜치)을 건드리지 말고 `git worktree add /tmp/<이름> -b <브랜치> origin/main`에서 작업한 뒤 worktree를 지웁니다.
 - 다른 세션에 공지할 때는 Paseo ryushin01 그룹 세션에만 보냅니다.

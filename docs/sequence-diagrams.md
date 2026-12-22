@@ -183,3 +183,35 @@ sequenceDiagram
     대시보드-->>운영자: 차트(그림 이름에 기간·합계) + 같은 값을 담은 표
 ```
 
+## 7. 상품 사진: 폴더에서 화면까지
+
+```mermaid
+sequenceDiagram
+    actor 유신
+    participant 폴더 as sword-photos/<slug>/
+    participant 스크립트 as pnpm photos<br/>(scripts/sync-photos.mjs)
+    participant 목록 as photos.generated.ts<br/>(@snb/sword-art)
+    participant 쇼핑몰 as 쇼핑몰 화면
+    participant 어드민 as 어드민 화면
+
+    유신->>폴더: 1.png, 2.png … (대표를 정하려면 cover.png)
+    유신->>스크립트: pnpm photos (pnpm dev도 시작할 때 실행)
+    스크립트->>폴더: 사진을 이름의 숫자 순서로 읽고 해시를 계산
+    alt 원본 해시가 지난번과 같고 결과 파일이 있음
+        스크립트->>스크립트: 변환을 건너뜀 (변환 도구를 불러오지 않음)
+    else 새 사진이거나 내용이 바뀜
+        스크립트->>쇼핑몰: public/photos/swords/<slug>/<n>.webp, <n>-sm.webp
+        스크립트->>어드민: public/photos/swords/<slug>/<n>-sm.webp
+    end
+    스크립트->>목록: slug별 사진 수·크기·해시·대표 사진 순번을 씀<br/>(폴더에서 사라진 사진의 결과 파일은 지움)
+
+    쇼핑몰->>목록: swordPhotos(sword) · swordCoverPhoto(sword)
+    alt 폴더 사진이나 어드민에서 올린 사진이 있음
+        쇼핑몰-->>유신: 상세 갤러리는 사진(폴더 사진 → 올린 사진 순),<br/>목록 카드·장바구니는 대표 사진
+    else 사진이 없음
+        쇼핑몰-->>유신: 지금까지처럼 부조 다섯 시점
+    end
+    어드민->>목록: swordCoverPhoto(sword, '/admin') · folderPhotos(slug, '/admin')
+    어드민-->>유신: 상품 목록의 작은 그림, 상품 수정의 사진 칸에 폴더 사진
+```
+

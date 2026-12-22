@@ -74,4 +74,5 @@ E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev pnpm --filter @snb/admin e2
 - npm: 매주 월요일, 같은 메이저 안의 패치·마이너만, 출시 후 14일이 지난 버전만 제안합니다. 운영·개발 의존성을 나눠 PR 하나씩 엽니다.
 - TypeScript는 6.1 이상, `@types/node`는 23 이상을 제안하지 않습니다.
 - Playwright(`@playwright/test`·`playwright`)를 올릴 때는 `.github/workflows/ci.yml`의 시각 회귀 컨테이너 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`)도 같은 버전으로 올립니다. 맞지 않으면 컨테이너에 그 버전의 브라우저가 없어 시각 회귀가 실패합니다.
+- 의존성을 올릴 때 잠금 파일을 처음부터 다시 풀지 않습니다. `@playwright/test`(범위 지정)와 `playwright`(고정)가 서로 다른 버전으로 풀리면 E2E가 "Playwright Test did not expect test() to be called here"로 모두 실패합니다(1.23.1에서 겪음). Dependabot PR의 잠금 파일을 바탕으로 `pnpm install`하고, 잠금 파일에 Playwright 버전이 하나인지 확인합니다.
 - GitHub Actions: 매월, 메이저 제외.

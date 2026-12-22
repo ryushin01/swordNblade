@@ -3,8 +3,8 @@ import { ViewTransition } from 'react';
 // 언어와 번역을 읽는 훅입니다.
 import { useLocale, useTranslations } from 'next-intl';
 
-// 도검 부조를 SVG로 그리는 컴포넌트입니다. 이미지 파일 없이 코드로 그립니다.
-import { SwordRelief } from '@snb/sword-art';
+// 대표 사진을 찾는 함수와, 도검 부조를 SVG로 그리는 컴포넌트입니다(사진이 없는 도검은 코드로 그린 부조를 씀).
+import { swordCoverPhoto, SwordRelief } from '@snb/sword-art';
 
 // 언어 경로를 붙여 주는 Link입니다.
 import { Link } from '@/shared/i18n';
@@ -13,8 +13,6 @@ import { cn } from '@/shared/lib';
 
 // 카드와 상세의 부조를 잇는 화면 전환 이름입니다.
 import { swordTransitionName } from '../lib/transition-name';
-// 부조 대신 쓸 대표 사진을 찾는 함수입니다.
-import { swordCoverPhoto } from '../model/photos';
 // 지금 시각의 판매가입니다.
 import { SwordPrice } from './sword-price';
 
@@ -27,7 +25,8 @@ import type { Locale, Sword } from '@snb/domain';
  */
 export type SwordTileData = Pick<
   Sword,
-  'id' | 'slug' | 'name' | 'nameEn' | 'nameOriginal' | 'price' | 'discount' | 'stock' | 'art'
+  // images는 어드민에서 올린 사진입니다(없을 수 있음). 폴더 사진이 없을 때 첫 장을 대표 사진으로 씁니다.
+  'id' | 'slug' | 'name' | 'nameEn' | 'nameOriginal' | 'price' | 'discount' | 'stock' | 'art' | 'images'
 >;
 
 /**
@@ -51,11 +50,11 @@ export function SwordTile({
   const locale = useLocale() as Locale;
   // 재고가 0 이하면 품절입니다.
   const soldOut = sword.stock <= 0;
-  // 사진으로 보여 주는 도검이면 대표 사진을, 아니면 부조를 그립니다.
-  const cover = swordCoverPhoto(sword.slug);
+  // 사진이 있는 도검이면 대표 사진을, 없으면 부조를 그립니다.
+  const cover = swordCoverPhoto(sword);
   // 칸의 그림입니다. 아래에서 화면 전환 이름을 붙이거나 그대로 씁니다.
   const relief = cover ? (
-    // 저장소에 넣어 둔 WebP를 그대로 씁니다. next/image는 번들을 약 37 kB 키워 쓰지 않고, 좁은 화면에는 작은 판을 고릅니다.
+    // 사진 파일을 그대로 씁니다. next/image는 번들을 약 37 kB 키워 쓰지 않고, 좁은 화면에는 작은 판을 고릅니다.
     <picture className="block size-full">
       <source media="(max-width: 40rem)" srcSet={cover.thumb} />
       <img

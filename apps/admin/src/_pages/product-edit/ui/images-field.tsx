@@ -8,8 +8,13 @@ import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, PictureOutlined } f
 // Ant Design의 알림 띠·전역 알림·버튼·격자·폼·입력·글자입니다.
 import { Alert, App, Button, Col, Flex, Form, Input, Row, Typography } from 'antd';
 
+// 저장소 폴더에 넣어 둔 사진(폴더 사진)을 찾는 함수입니다.
+import { folderPhotos } from '@snb/sword-art';
+
 // 사진 한 장을 Mock API에 올리는 함수입니다.
 import { uploadSwordImage } from '@/entities/sword';
+// 어드민 주소 앞부분(basePath)이 든 설정입니다.
+import { SITE } from '@/shared/config';
 // 사진을 브라우저에서 줄이는 함수입니다.
 import { resizeImage } from '@/shared/lib';
 
@@ -28,6 +33,9 @@ export function ImagesField() {
   const [uploading, setUploading] = useState(false);
   // 전역 알림 기능입니다.
   const { message } = App.useApp();
+  // 지금 폼의 주소(slug) 값을 지켜봅니다. 그 slug의 폴더 사진이 있으면 함께 보여 줍니다.
+  const slug = Form.useWatch<string | undefined>('slug', Form.useFormInstance());
+  const folder = slug ? folderPhotos(slug, SITE.basePath) : [];
 
   return (
     // Form.List: 개수가 변하는 칸 묶음(배열)을 다룹니다. fields는 지금 칸들, add·remove·move는 더하기·빼기·순서 바꾸기입니다.
@@ -36,9 +44,25 @@ export function ImagesField() {
       {(fields, { add, remove, move }) => (
         <Flex vertical gap={12}>
           <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-            상세 화면에서 부조 그림 다섯 시점(전체·손잡이·칼끝·코등이·칼날 중간 또는 덧쇠) 뒤에 이 순서로 보입니다. 최대{' '}
-            {MAX_IMAGES}장, 긴 변 1600px로 줄여 저장합니다.
+            사진이 한 장이라도 있으면 쇼핑몰은 부조 그림 대신 사진을 보여 줍니다(목록 칸은 첫 장, 상세는 이 순서대로).
+            최대 {MAX_IMAGES}장, 긴 변 1600px로 줄여 저장합니다.
           </Typography.Paragraph>
+          {/* 폴더 사진은 저장소 파일이라 여기서 고치지 못합니다. 무엇이 먼저 보이는지만 알려 줍니다. */}
+          {folder.length > 0 ? (
+            <Flex vertical gap={8}>
+              <Typography.Text>
+                폴더 사진 {folder.length}장이 먼저 보입니다. 저장소의 sword-photos/{slug}/ 폴더에서 바꿉니다.
+              </Typography.Text>
+              <Flex gap={8} wrap>
+                {folder.map((photo, index) => (
+                  // 위 문장이 장수를 알리므로 그림마다 '폴더 사진 1'처럼 짧게 이름을 붙입니다.
+                  <picture key={photo.thumb} className="admin-thumb">
+                    <img src={photo.thumb} alt={`폴더 사진 ${index + 1}`} className="admin-thumb__photo" />
+                  </picture>
+                ))}
+              </Flex>
+            </Flex>
+          ) : null}
           {/* 사진이 없으면 안내를 보여 줍니다. */}
           {fields.length === 0 ? <Alert type="info" showIcon title="올린 사진이 없습니다." /> : null}
           {/* 사진마다 한 줄을 그립니다: 미리보기, 대체 텍스트 칸, 순서·지우기 버튼. */}

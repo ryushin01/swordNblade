@@ -16,29 +16,43 @@ const photoSword = SEED_SWORDS[0]!;
 const reliefSword = SEED_SWORDS[1]!;
 
 describe('SwordGallery', () => {
-  it('상품 사진이 있는 도검은 부조 대신 사진 다섯 장을 보여 준다', async () => {
+  it('폴더 사진이 있는 도검은 부조 대신 사진 다섯 장을 보여 준다', async () => {
     const user = userEvent.setup();
     renderWithProviders(<SwordGallery sword={photoSword} reliefLabel="쌍수도 부조 일러스트" />);
-    // 첫 장은 전체 모습 사진이고, 부조(같은 이름의 그림)는 없습니다.
-    expect(screen.getByRole('img', { name: '쌍수도 상품 사진 (전체 모습)' })).toHaveAttribute(
+    // 첫 장은 폴더의 첫 사진이고, 부조(같은 이름의 그림)는 없습니다.
+    expect(screen.getByRole('img', { name: '쌍수도 상품 사진 1' })).toHaveAttribute(
       'src',
-      '/photos/swords/ssangsudo/full.webp',
+      '/photos/swords/ssangsudo/1.webp',
     );
     expect(screen.queryByRole('img', { name: /부조 일러스트/ })).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('1 / 5: 전체 모습');
+    expect(screen.getByRole('status')).toHaveTextContent('1 / 5: 사진 1');
 
     // 썸네일을 누르면 그 사진으로 바뀌고 위치를 알립니다.
-    await user.click(screen.getByRole('button', { name: '이미지 4: 손잡이 확대' }));
-    expect(screen.getByRole('img', { name: '쌍수도 상품 사진 (손잡이 확대)' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('4 / 5: 손잡이 확대');
+    await user.click(screen.getByRole('button', { name: '이미지 4: 사진 4' }));
+    expect(screen.getByRole('img', { name: '쌍수도 상품 사진 4' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('4 / 5: 사진 4');
 
     // 마지막 장에서 다음을 누르면 처음으로 돌아갑니다.
-    await user.click(screen.getByRole('button', { name: '이미지 5: 칼끝 확대' }));
+    await user.click(screen.getByRole('button', { name: '이미지 5: 사진 5' }));
     await user.click(screen.getByRole('button', { name: '다음 이미지' }));
-    expect(screen.getByRole('status')).toHaveTextContent('1 / 5: 전체 모습');
+    expect(screen.getByRole('status')).toHaveTextContent('1 / 5: 사진 1');
   });
 
-  it('상품 사진이 없는 도검은 부조 다섯 시점을 그대로 보여 준다', () => {
+  it('어드민에서 올린 사진은 폴더 사진 뒤에 붙고, 폴더 사진이 없는 도검에서는 그 사진만 보여 준다', () => {
+    const images = [{ url: '/api/images/a', alt: '칼날을 가까이 찍은 사진' }];
+    const { unmount } = renderWithProviders(
+      <SwordGallery sword={{ ...photoSword, images }} reliefLabel="쌍수도 부조 일러스트" />,
+    );
+    expect(screen.getByRole('button', { name: '이미지 6: 사진 6' })).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<SwordGallery sword={{ ...reliefSword, images }} reliefLabel="부조 일러스트" />);
+    // 부조 다섯 시점 대신 올린 사진 한 장만 있고, 어드민이 적은 대체 텍스트를 씁니다.
+    expect(screen.getByRole('img', { name: '칼날을 가까이 찍은 사진' })).toHaveAttribute('src', '/api/images/a');
+    expect(screen.getByRole('status')).toHaveTextContent('1 / 1: 사진 1');
+  });
+
+  it('사진이 없는 도검은 부조 다섯 시점을 그대로 보여 준다', () => {
     renderWithProviders(<SwordGallery sword={reliefSword} reliefLabel="부조 일러스트" />);
     expect(screen.getByRole('img', { name: '부조 일러스트 (전체 모습)' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('1 / 5: 전체 모습');

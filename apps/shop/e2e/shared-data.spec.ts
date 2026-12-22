@@ -133,7 +133,7 @@ const PNG = Buffer.from(
 );
 
 // 어드민 → 쇼핑몰: 사진 올리기와 대체 텍스트입니다.
-test('어드민에서 올린 사진이 쇼핑몰 상세 갤러리에 대체 텍스트와 함께 보인다', async ({ page }) => {
+test('어드민에서 올린 사진이 쇼핑몰 상세 갤러리에 부조 대신 대체 텍스트와 함께 보인다', async ({ page }) => {
   await page.goto('/admin/products/sw-004');
   await expect(page.getByRole('heading', { level: 1, name: '우치가타나 수정' })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: 'katana.png', mimeType: 'image/png', buffer: PNG });
@@ -143,7 +143,9 @@ test('어드민에서 올린 사진이 쇼핑몰 상세 갤러리에 대체 텍�
 
   await page.goto('/swords/uchigatana');
   const gallery = page.getByRole('region', { name: '이미지' });
-  await gallery.getByRole('button', { name: '이미지 6: 사진 1' }).click();
+  // 사진이 있으면 부조 다섯 시점 대신 사진만 보입니다.
+  await expect(gallery.getByText('1 / 1: 사진 1')).toBeVisible();
+  await expect(gallery.getByRole('button', { name: /^이미지 \d/ })).toHaveCount(1);
   const photo = gallery.getByRole('img', { name: '칼날을 따라 흐르는 하몬 무늬를 가까이 찍은 사진' });
   await expect(photo).toBeVisible();
   // Mock API(서비스 워커)가 실제 이미지를 돌려줬는지 확인합니다.

@@ -32,8 +32,8 @@ describe('SwordTile', () => {
 
   it('상품 사진이 있는 도검은 부조 대신 사진을 장식으로 보여 준다', () => {
     const { container } = renderWithProviders(<SwordTile sword={sword} />);
-    // 대표 사진(세운 모습)을 쓰고 부조는 그리지 않습니다.
-    expect(container.querySelector('img')).toHaveAttribute('src', '/photos/swords/ssangsudo/upright.webp');
+    // 대표 사진(세로로 긴 칸에 가장 가까운 세 번째 사진)을 쓰고 부조는 그리지 않습니다.
+    expect(container.querySelector('img')).toHaveAttribute('src', '/photos/swords/ssangsudo/3.webp');
     expect(container.querySelector('svg')).toBeNull();
     // 대체 텍스트가 빈 그림은 화면 낭독기가 읽지 않으므로, 이미지 역할로는 찾아지지 않습니다.
     expect(screen.queryByRole('img')).toBeNull();
@@ -55,6 +55,14 @@ describe('SwordTile', () => {
     expect(
       screen.getByRole('link', { name: /쌍수도.*정가 17,600,000원.*할인가 15,840,000원.*10% 할인/ }),
     ).toBeInTheDocument();
+  });
+
+  it('폴더 사진이 없어도 어드민에서 올린 사진이 있으면 그 첫 장을 보여 준다', () => {
+    const { container } = renderWithProviders(
+      <SwordTile sword={{ ...reliefSword, images: [{ url: '/api/images/a', alt: '칼날' }] }} />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute('src', '/api/images/a');
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it('재고가 없으면 품절로 보인다', () => {

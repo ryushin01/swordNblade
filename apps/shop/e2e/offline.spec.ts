@@ -93,11 +93,14 @@ test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 �
   await expect(page.getByRole('img', { name: /쌍수도 상품 사진/ })).toBeVisible();
 
   const gallery = page.getByRole('region', { name: '이미지' });
-  await expect(gallery.getByText('1 / 5: 전체 모습')).toBeVisible();
+  // 쌍수도는 폴더 사진 다섯 장을 보여 줍니다(저장소 파일이라 오프라인에서도 뜸).
+  await expect(gallery.getByText('1 / 5: 사진 1')).toBeVisible();
   await gallery.getByRole('button', { name: '다음 이미지' }).click();
-  await expect(gallery.getByText('2 / 5: 칼집과 함께')).toBeVisible();
-  await gallery.getByRole('button', { name: '이미지 5: 칼끝 확대' }).click();
-  await expect(gallery.getByRole('img', { name: /칼끝 확대/ })).toBeVisible();
+  await expect(gallery.getByText('2 / 5: 사진 2')).toBeVisible();
+  await gallery.getByRole('button', { name: '이미지 5: 사진 5' }).click();
+  const fifth = gallery.getByRole('img', { name: '쌍수도 상품 사진 5' });
+  await expect(fifth).toBeVisible();
+  await expect.poll(() => fifth.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
   await page.getByLabel('배송 국가').selectOption('US');
   await expect(page.getByText('대한민국 → 미국')).toBeVisible();

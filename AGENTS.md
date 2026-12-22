@@ -20,7 +20,7 @@ packages/api        Mock API 계약(zod 스키마 + Zodios makeApi), axios 클�
 packages/domain     타입, 관세 계산 estimateCustoms, 표시 형식
 packages/mocks      시드 데이터, Mock DB, MSW 핸들러
 packages/react-kit  두 앱이 함께 쓰는 React 훅(주소에서 번호 읽기, 분 단위 시계, 저장소 변경 듣기, 중복 제출 잠금)
-packages/sword-art  도검 부조 SVG 렌더러, 칼날 로고
+packages/sword-art  도검 부조 SVG 렌더러, 칼날 로고, 사진 목록(sword-photos/ 폴더에서 생성)
 ```
 
 - 패키지는 빌드하지 않고 TS 소스를 그대로 내보내며, 앱이 `transpilePackages`로 읽습니다.
@@ -107,7 +107,7 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 - Mock 인증(회원 SHA-256 해시, 어드민 데모 토큰)은 브라우저 안에만 있어 실제 보안이 아닙니다. 주문 금액은 Mock 서버가 다시 계산하고, 주문 확인은 주문 키·회원·어드민만 엽니다. 이 보호를 약하게 만들지 않습니다.
 - 보안 헤더(CSP `frame-ancestors 'self'` 등)를 유지합니다. 서버 모드는 `next.config.ts`, 정적 배포는 `scripts/build-static.mjs`가 만드는 `_headers`가 붙이고 값이 같아야 합니다. E2E가 운영에서도 확인합니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼은 모으지 않습니다.
-- 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그립니다. 예외로 쌍수도는 상품 사진(AI 생성 이미지, `apps/shop/public/photos/swords/`)으로 보여 줍니다(1.23.0 교체 테스트). 사진을 쓰는 도검은 `entities/sword/model/photos.ts`에 적습니다(`docs/DEVELOPMENT.md` '상품 사진'). 게임·작품 속 검은 원작 이름 그대로 본뜬 비공식 팬 재현품으로 적고, 생김새는 문서 그림을 보고 맞춥니다.
+- 도검 일러스트는 이미지 파일 없이 코드(SVG)로 그립니다. 사진이 있는 도검은 부조 대신 사진으로 보여 줍니다(1.23.0): `sword-photos/<slug>/`에 사진을 넣고 `pnpm photos`(폴더 이름은 `sword-photos/폴더이름.csv`), 또는 어드민에서 올림. 원본·결과 파일·목록(`photos.generated.ts`)을 함께 커밋합니다(`docs/DEVELOPMENT.md` '상품 사진'). 게임·작품 속 검은 원작 이름 그대로 본뜬 비공식 팬 재현품으로 적고, 생김새는 문서 그림을 보고 맞춥니다.
 - 글꼴은 SIL OFL 1.1 판만 씁니다. KoPub바탕은 예약 이름 때문에 줄인 파일을 SnbBatang으로 부릅니다. 새 자료를 넣으면 README 출처 표에 저작자·라이선스·원본을 적습니다.
 - 화면 전환은 React `<ViewTransition>`입니다(1.18.0에서 SSGOI와 그 패치를 지움). 한 화면에 같은 전환 이름(`swordTransitionName`)이 둘이면 전환이 통째로 건너뛰어지므로, 같은 도검 카드가 두 번 나올 수 있는 목록은 `SwordTile`의 `heroSource={false}`를 씁니다.
 - Dependabot: TypeScript 6.1 이상, `@types/node` 23 이상은 받지 않습니다.
@@ -131,4 +131,4 @@ pnpm dev   # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/
 
 ### 결정
 
-- 2026-12-22: 쌍수도를 부조 대신 상품 사진으로 교체(상세 갤러리·목록 카드·장바구니·공유 이미지). 도검 비교는 부조 유지. 사진은 AI 생성 이미지
+- 2026-12-22: 사진이 있으면 사진, 없으면 부조. 사진은 `sword-photos/<slug>/` 폴더(모든 도검, 코드 수정 없음)와 어드민 업로드 두 곳에서 오고, 쇼핑몰·어드민 모두 적용. 도검 비교는 부조 유지. 첫 적용은 쌍수도(AI 생성 이미지)

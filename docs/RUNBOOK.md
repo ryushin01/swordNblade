@@ -49,6 +49,9 @@ curl -s https://swordnblade-admin-ryushin01.pages.dev/admin/version.txt
 | 번들 크기 검사 실패 | 화면 코드가 `@snb/mocks` 묶음을 값으로 불러왔는지 확인합니다(`import type` 또는 `@snb/mocks/admin-account` 같은 하위 경로). 예산(JS 540 kB, CSS 12 kB)은 올리지 않습니다. |
 | 시각 회귀 실패 | 기준 이미지는 Linux 기준입니다. 로컬은 `pnpm visual:docker`, 일부러 바꾼 화면이면 `pnpm visual:docker --update`로 기준 이미지를 다시 만들어 커밋합니다. |
 | 도검 공유 이미지 파일 누락으로 단위 테스트 실패 | `apps/shop`에서 `node scripts/generate-og.mjs http://localhost:3101 --missing`으로 만듭니다. |
+| 폴더에 넣은 상품 사진이 화면에 안 나옴 | `pnpm photos`를 실행했는지 확인합니다(`pnpm dev`는 시작할 때 한 번만 실행). 폴더 이름이 `sword-photos/폴더이름.csv`의 slug와 같아야 하고, 원본(`sword-photos/`)·결과 파일(`apps/*/public/photos/swords/`)·목록(`packages/sword-art/src/photos.generated.ts`)을 함께 커밋해야 배포본에 나옵니다. |
+| 상품 사진 검사(`photo-folder.test.ts`)가 실패 | 폴더와 목록이 다르면 `pnpm photos`, 안내 표가 낡았으면(도검을 더함) `pnpm --filter @snb/shop exec vitest run src/entities/sword/model/photo-folder.test.ts -u`로 다시 만듭니다. |
+| 의존성을 올린 뒤 E2E가 전부 "did not expect test() to be called here"로 실패 | 잠금 파일에 Playwright가 두 버전으로 풀린 것입니다. `docs/ci-deploy.md`의 Playwright 주의점을 봅니다. |
 | 배포가 막힘 | Deploy 워크플로가 실패했으면 `gh run view <실행 번호> --log-failed`로 까닭을 보고, 시크릿(`CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`)이 없으면 건너뛴 것입니다. Cloudflare Pages 무료 한도(월 빌드 500회)는 `wrangler pages deploy`로 올리는 직접 업로드(워크플로·이 Mac 모두)에는 해당하지 않습니다. 이 Mac에서 올릴 때 로그인이 풀렸으면 `wrangler login`을 다시 합니다. Vercel 팀이 풀리면(2027-01-05 이후) `docs/ci-deploy.md`의 '되돌리는 방법'을 봅니다. |
 | 커밋이 `lint-staged`에서 멈춤 | 스테이징한 파일의 ESLint·Stylelint·Prettier 오류를 고칩니다. `--no-verify`로 우회하지 않습니다. |
 

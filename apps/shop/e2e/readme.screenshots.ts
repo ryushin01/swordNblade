@@ -143,6 +143,17 @@ test.describe('데스크톱', () => {
     await expect(page.getByRole('heading', { level: 1, name: /수정$/ })).toBeVisible();
     await expect(page.getByRole('textbox').first()).not.toHaveValue('');
     await page.screenshot({ path: `${OUT}/admin-product-edit.jpg`, type: 'jpeg', quality: 82 });
+    // 같은 화면의 사진 칸입니다. 폴더에 넣은 상품 사진이 작은 그림으로 보이는 곳까지 내려서 찍습니다.
+    const folderNote = page.getByText('폴더 사진 5장이 먼저 보입니다.');
+    await folderNote.scrollIntoViewIfNeeded();
+    const firstPhoto = page.getByRole('img', { name: '폴더 사진 1', exact: true });
+    await expect.poll(() => firstPhoto.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await page.screenshot({ path: `${OUT}/admin-product-photos.jpg`, type: 'jpeg', quality: 82 });
+    // 상품 목록입니다. 사진이 있는 도검(쌍수도)은 작은 그림이 사진으로, 나머지는 부조로 보입니다.
+    await page.goto('/admin/products');
+    await expect(page.getByRole('link', { name: '환도 수정' })).toBeVisible();
+    await waitForMotion(page);
+    await page.screenshot({ path: `${OUT}/admin-products.jpg`, type: 'jpeg', quality: 82 });
   });
 });
 

@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.23.1 - 2026-12-22
+
+의존성을 갱신했습니다. 화면과 기능은 그대로이고, 주 버전 올림은 없습니다.
+
+- 운영 의존성: Next.js 16.5(잠금 16.5.3), MSW 3.0.9 이상(잠금 3.0.13, 두 앱의 `mockServiceWorker.js`도 다시 만듦), @tanstack/react-query 5.108.6, axios 1.22.0, next-intl 4.16.3, @sentry/browser 11.23.0, lucide-react 1.88.0, radix-ui 1.8.3, tailwind-merge 3.7.3
+- 개발 의존성: Playwright 1.65.2(시각 회귀의 Docker 이미지도 `v1.65.2-noble`로 맞춤), Storybook 10.6.10(addon-a11y·addon-vitest·nextjs-vite 포함), eslint-config-next 16.5.1, Vite 8.4.1, @vitejs/plugin-react 6.3.1, turbo 2.11.14, lint-staged 17.7.0, Prettier 3.10.2, sharp 0.35.6, subset-font 2.10.0, @testing-library/user-event 14.6.14
+- Dependabot PR #115·#118과 같은 버전 지정으로 다시 만듦(잠금 파일은 설치 시점의 최신 수 버전)
+
 ## 1.23.0 - 2026-12-22
 
 도검을 부조 그림 대신 사진으로 보여 줄 수 있게 했습니다(사용자 요청). 저장소의 `sword-photos/<slug>/` 폴더에 사진 파일을 넣으면 코드를 고치지 않고 그 도검이 사진으로 바뀌고, 어드민에서 올린 사진도 부조를 대신합니다. 규칙은 하나입니다: 사진이 있으면 사진, 없으면 부조. 첫 적용으로 쌍수도에 사진 다섯 장을 넣었고, 나머지 373점은 부조 그대로입니다.

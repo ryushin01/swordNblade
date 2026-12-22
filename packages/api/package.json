@@ -15,12 +15,12 @@
   "dependencies": {
     "@snb/domain": "workspace:*",
     "@zodios/core": "^10.9.6",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@snb/mocks": "workspace:*",
     "jsdom": "^31.0.1",
-    "msw": "^3.0.8"
+    "msw": "^3.0.9"
   }
 }

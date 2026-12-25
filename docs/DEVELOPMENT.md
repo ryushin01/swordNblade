@@ -23,7 +23,7 @@
 
 ## FSD 구조
 
-두 앱 모두 Feature-Sliced Design v2.1을 따릅니다.
+두 앱 모두 Feature-Sliced Design v2.1을 따릅니다(층 순서와 전체 구성은 [아키텍처](ARCHITECTURE.md)).
 
 - Next.js 규칙에 맞춰 계층 이름을 `_app`, `_pages`로 씁니다. `src/app/`의 라우트 파일은 `_pages`와 `_app`을 다시 내보내기만 합니다.
 - 슬라이스는 자기보다 아래 계층만, 공개 API(`index.ts`)로만 가져옵니다.
@@ -32,16 +32,26 @@
 
 ## Mock API
 
-- 브라우저: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`). 앱은 `fetch` 대신 `@snb/api`의 Zodios 클라이언트(`api.getSwords()` 등, axios XHR)로 요청하고, MSW 서비스 워커가 XHR 요청도 가로챕니다. 응답은 계약의 zod 스키마로 검사하고(요청 본문 검사는 Mock 서버가 함), 실패 응답은 `ApiRequestError`로 던집니다. 3D 모델처럼 계약 밖의 파일은 같은 axios 인스턴스(`http`)로 받습니다. 시드 JSON은 Mock API를 켜기 전에 받아야 하므로 `@snb/mocks`의 `seed-loader.ts`가 Mock 대기 플러그인이 없는 axios 인스턴스로 받습니다(`@snb/api`는 테스트에서 `@snb/mocks`를 써서, 순환을 피하려고 axios만 씀). 앱 코드에는 Fetch API 직접 호출이 없습니다. 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
-- 서비스 워커를 쓸 수 없을 때(1.16.1): 쿠키 차단 등으로 워커 등록이 거부되거나 제한 시간 안에 켜지지 않으면, `startMockApi`가 같은 핸들러를 페이지 안에서 돌리는 함수(`InPageFetch`, `in-page-fetch.ts`, MSW `getResponse`)를 돌려줍니다. `@snb/api` 클라이언트는 그 요청을 axios의 fetch 어댑터(`env.fetch`)로 그 함수에 넘겨 네트워크로 보내지 않습니다. 상태 검사·오류 변환은 같으므로 화면은 그대로 뜹니다. 이 모드에서는 XHR로 보내는 API만 답하므로 어드민에서 올린 사진(`<img src="/api/images/…">`)은 보이지 않습니다. 서비스 워커 API가 아예 없는 브라우저는 MSW가 스스로 페이지 안 가로채기(fallback mode)로 바꿉니다.
+- 시작: 첫 API 요청 전에 `startMockApi`가 시드 JSON(쇼핑몰 `/mock-seed.json`, 어드민 `/admin/mock-seed.json`)을 받아 DB를 만들고 MSW 워커를 켭니다(`shared/api/client.ts`).
+- 요청: 앱은 `fetch` 대신 `@snb/api`의 Zodios 클라이언트(`api.getSwords()` 등, axios XHR)로 요청하고, MSW 서비스 워커가 XHR도 가로챕니다. 응답은 계약의 zod 스키마로 검사하고(요청 본문 검사는 Mock 서버가 함), 실패 응답은 `ApiRequestError`로 던집니다. 3D 모델처럼 계약 밖의 파일은 같은 axios 인스턴스(`http`)로 받습니다. 앱 코드에는 Fetch API 직접 호출이 없습니다.
+- 시드 JSON은 Mock API를 켜기 전에 받아야 하므로 `@snb/mocks`의 `seed-loader.ts`가 Mock 대기 플러그인이 없는 axios 인스턴스로 받습니다(`@snb/api`는 테스트에서 `@snb/mocks`를 써서, 순환을 피하려고 axios만 씀).
+- 저장: 두 앱이 같은 워커(`/mockServiceWorker.js`)와 같은 localStorage 키(`snb-db-v1`)를 써서 데이터를 함께 씁니다. 새로고침해도 남고, 저장소를 못 쓰는 환경에서는 메모리로만 동작합니다.
+- 서비스 워커를 쓸 수 없을 때(1.16.1): 쿠키 차단 등으로 워커 등록이 거부되거나 제한 시간 안에 켜지지 않으면, `startMockApi`가 같은 핸들러를 페이지 안에서 돌리는 함수(`InPageFetch`, `in-page-fetch.ts`, MSW `getResponse`)를 돌려주고, `@snb/api` 클라이언트가 요청을 axios의 fetch 어댑터(`env.fetch`)로 그 함수에 넘깁니다(네트워크로 보내지 않음, 상태 검사·오류 변환은 같음). 이 모드는 XHR로 보내는 API만 답하므로 어드민에서 올린 사진(`<img src="/api/images/…">`)은 보이지 않습니다. 서비스 워커 API가 아예 없는 브라우저는 MSW가 스스로 페이지 안 가로채기(fallback mode)로 바꿉니다.
 - Mock API를 아예 켜지 못하면(시드 JSON을 받지 못함) 서버가 시드로 먼저 그린 목록·상세를 지우지 않고, 위에 '불러오지 못했습니다'와 다시 시도 버튼을 보여 줍니다(1.16.1, 상세 `sword-detail.tsx`).
 - 시드 JSON은 정적 라우트(`src/app/mock-seed.json/route.ts`)가 빌드할 때 `SEED_BUNDLE`(시드 버전·도검·주문·도검이 들어온 버전 표)로 만듭니다. 그래서 도검 목록이 화면 자바스크립트에 들어가지 않고, 도검을 더해도 화면 JS가 커지지 않습니다(1.4.0). 서버 렌더링·Node Mock 서버·테스트는 모듈에서 바로 읽습니다.
 - 화면 코드(클라이언트 컴포넌트와 그것이 불러오는 모듈)는 `@snb/mocks` 묶음을 값으로 불러오지 않습니다(도검 목록 전체가 따라 들어옴). 타입만 불러오거나(`import type`), `@snb/mocks/admin-account`처럼 하위 경로를 씁니다. 다시 들어오면 번들 크기 검사(540 kB)가 실패합니다.
 - Mock DB는 읽고 쓸 때마다 저장소를 다시 읽어, 다른 앱이 바꾼 값을 바로 봅니다. 저장된 값이 없으면 지금 메모리 상태를 유지합니다(시드로 되돌리지 않음).
-- 시드 버전 11(1.1.0)에서 도검 34점(단검·대검 보충, 게임 속 검의 실제 원형, 판타지·게임 분류)을 더했습니다. 예전 데이터에는 뒤에 붙이고, 이미 있는 도검의 판매 정보(이름·가격·재고·할인)는 그대로 둡니다. 새로 더한 id는 `catalog/index.ts`의 `CATALOG_V11_IDS`이고, `db.ts`가 이를 버전 11에 들어온 도검으로 적습니다.
-- 시드 버전 12(1.2.0)에서 게임·작품 속 검 10점(`CATALOG_V12_IDS`, 원작 이름 그대로 본뜬 비공식 팬 재현품)을 더하고, 원작의 합체검으로 바꾼 창작품 삼합 대검을 뺐습니다(`REMOVED_SEED_IDS`, 예전 데이터에서도 지움).
-- 시드 버전 13(1.3.0)에서 Fate 시리즈 12점과 다른 작품의 검 15점(`CATALOG_V13_IDS`)을 더했습니다. 게임·작품 속 검은 작품별 파일(`catalog/fiction*.ts`)에 두고 `fiction-kit.ts`의 `fiction()`으로 적습니다.
-- 시드 버전 14(1.5.0)에서 「가공의 도검」 3단계 1차 16점(`CATALOG_V14_IDS`, `catalog/fiction-works-2.ts`)을 더했습니다. 남은 작품도 묶음마다 시드 버전을 하나씩 올리고 새 id를 그 버전에 등록합니다(`seed-bundle.ts`의 `ADDED_IN`). 시드 버전 15(1.6.0)는 사용자가 고른 2차 30점(`CATALOG_V15_IDS`, `fiction-works-3.ts`)입니다. 작품 속 검의 생김새는 나무위키 문서의 그림을 받아 보고 맞춥니다(글에는 생김새가 거의 없음). 시드 버전 16(1.7.0)은 새 도검 없이 1.2.0~1.5.0 게임·작품 속 검 21점의 그림을 원작 그림대로 고친 것으로, 예전 데이터의 그림도 바뀝니다.
+- 도검을 더할 때마다 시드 버전을 하나 올리고 새 id를 그 버전에 등록합니다(`seed-bundle.ts`의 `ADDED_IN`). 예전 데이터에는 새 도검을 뒤에 붙이고, 이미 있는 도검의 판매 정보(이름·가격·재고·할인)는 그대로 둡니다. 게임·작품 속 검은 원작 이름 그대로 본뜬 비공식 팬 재현품으로, 작품별 파일(`catalog/fiction*.ts`)에 두고 `fiction-kit.ts`의 `fiction()`으로 적습니다. 생김새는 나무위키 문서의 그림을 받아 보고 맞춥니다(글에는 생김새가 거의 없음).
+
+  | 시드 버전 | 앱 버전 | 내용 | id 목록 |
+  |---|---|---|---|
+  | 11 | 1.1.0 | 34점(단검·대검 보충, 게임 속 검의 실제 원형, 판타지·게임 분류) | `catalog/index.ts`의 `CATALOG_V11_IDS`(`db.ts`가 버전 11에 들어온 도검으로 적음) |
+  | 12 | 1.2.0 | 게임·작품 속 검 10점. 원작의 합체검으로 바꾼 창작품 삼합 대검은 뺌(`REMOVED_SEED_IDS`, 예전 데이터에서도 지움) | `CATALOG_V12_IDS` |
+  | 13 | 1.3.0 | Fate 시리즈 12점과 다른 작품의 검 15점 | `CATALOG_V13_IDS` |
+  | 14 | 1.5.0 | 「가공의 도검」 3단계 1차 16점(`catalog/fiction-works-2.ts`) | `CATALOG_V14_IDS` |
+  | 15 | 1.6.0 | 사용자가 고른 2차 30점(`fiction-works-3.ts`) | `CATALOG_V15_IDS` |
+  | 16 | 1.7.0 | 새 도검 없이 1.2.0\~1.5.0 게임·작품 속 검 21점의 그림을 원작 그림대로 고침(예전 데이터의 그림도 바뀜) | - |
+
 - 어드민만 따로 열리면 루트에 워커가 없으므로 `/admin/mockServiceWorker.js`를 `/admin` 범위로 등록합니다(`Service-Worker-Allowed` 헤더). 이때는 데이터가 쇼핑몰과 공유되지 않습니다.
 - 테스트: `NEXT_PUBLIC_API_MOCKING=off`로 브라우저 워커를 끄고 `createMockServer()`(MSW Node)를 씁니다.
 - 주문 금액은 클라이언트가 보낸 값을 쓰지 않고 Mock 서버가 주문 시각의 판매가(할인 적용)와 `estimateCustoms`로 다시 계산합니다. 재고 부족(409), 입력 오류(422)도 서버에서 판단합니다.
@@ -68,13 +78,13 @@
 | POST | `/api/admin/login`, `/api/admin/logout` | 어드민 데모 로그인 |
 | GET | `/api/users` | 어드민 회원 목록(회원별 주문 수, 비밀번호 해시 제외) |
 
-어드민은 로그인 화면에 공개한 데모 계정으로 들어가며, 브라우저의 Mock API가 어드민 전용 API에 토큰을 요구합니다(단위 테스트는 `requireAdmin` 없이 돌립니다). 토큰과 데이터가 모두 브라우저 안에 있어 실제 보안은 아닙니다. 실제 서비스라면 서버에서 권한을 확인해야 합니다.
+어드민은 로그인 화면에 공개한 데모 계정으로 들어가며, 브라우저의 Mock API가 어드민 전용 API에 토큰을 요구합니다(단위 테스트는 `requireAdmin` 없이 돌립니다). 토큰과 데이터가 모두 브라우저 안에 있어 실제 보안은 아닙니다(보안 기준은 [SECURITY.md](../SECURITY.md)).
 
 주문번호(`SNB-날짜-순번`)는 짐작하기 쉬워 그것만으로는 주문 확인(받는 분 이름·주소·연락처)을 열지 않습니다. 주문할 때 응답에만 실리는 주문 키를 그 기기에 남겨(`snb-order-keys-v1`, 최근 30개, 저장소를 쓸 수 없으면 새로고침 전까지 메모리) 주문 확인을 열 때 보내고, 주문한 회원과 어드민은 키 없이 엽니다. 다른 기기에서는 비회원 주문 조회(`/orders/lookup`)로 주문번호와 이메일을 넣어 키를 받습니다. 주문 키가 생기기 전 주문은 예전처럼 엽니다(비회원 주문 조회로 찾아도 키를 붙이지 않아, 그 주문을 열던 기기가 막히지 않음). 다른 응답(목록·내 주문·상태 변경)에는 키를 싣지 않습니다.
 
 로그인 세션은 회원 30일, 어드민 1일이 지나면 무효이고, 새로 로그인할 때 만료된 세션을 지웁니다. 만료를 두기 전에 저장된 어드민 토큰(문자열)은 무효라 한 번 다시 로그인합니다.
 
-회원 비밀번호는 Mock DB에 SHA-256 해시로만 두고, 로그인 실패는 어느 칸이 틀렸는지 밝히지 않습니다. 실제 서비스라면 서버에서 느린 해시(bcrypt·Argon2)와 HttpOnly 쿠키 세션을 써야 합니다. 로그인 뒤 돌아갈 주소(`?next=`)는 `/`로 시작하는 사이트 안 주소만 따릅니다.
+회원 비밀번호는 Mock DB에 SHA-256 해시로만 두고, 로그인 실패는 어느 칸이 틀렸는지 밝히지 않습니다. 로그인 뒤 돌아갈 주소(`?next=`)는 `/`로 시작하는 사이트 안 주소만 따릅니다.
 
 ## 어드민 매출 차트 (1.19.0)
 
@@ -116,7 +126,12 @@
 
 E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel 7) 두 화면에서 실행합니다. 쇼핑몰은 3101, 어드민은 3102 포트를 씁니다(`E2E_PORT`로 바꿀 수 있음). `E2E_BASE_URL`을 주면 로컬 서버를 띄우지 않고 그 주소(배포된 사이트)를 검사합니다. 매 페이지에서 axe(WCAG 2.2 AA 태그)를 돌리고, 쇼핑몰은 가로 넘침도 검사합니다. 쇼핑몰 E2E는 어드민 서버도 함께 띄워 두 앱의 데이터 공유를 검사하므로, 쇼핑몰을 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해야 합니다.
 
-오프라인 검사(`apps/shop/e2e/offline.spec.ts`, `apps/admin/e2e/offline.spec.ts`)는 사이트 밖으로 나가는 요청을 모두 끊은 채 모든 화면과 주요 상태가 내용과 함께 뜨고 axe를 통과하는지, 바깥 요청이 하나도 없는지 봅니다. 쇼핑몰은 검의 회랑(분류·전설 금속·쪽 이동·찾기·빈 결과), 3D 진열장, 상세(부조 갤러리·관세 계산·후기·함께 볼 도검·없는 도검), 비교·연표·찜(빈 목록), 장바구니(빈 상태·관세)·주문서 오류·결제 완료·비회원 조회·없는 주문, 로그인·회원가입·내 계정, 한국어·영어 404, 영어 화면 전체이고, 어드민은 로그인·대시보드·상품(찾기·수정·등록)·주문·회원·설정·404입니다. 서비스 워커를 막은 브라우저(`serviceWorkers: 'block'`)와 시드 JSON을 받지 못한 경우도 봅니다(1.16.1). 운영 주소를 검사할 때(`E2E_BASE_URL`)는 그 주소만 열어 둡니다. 실행 중에 부르는 바깥 API·CDN은 없고(Sentry는 DSN이 있을 때만), 글꼴도 저장소 파일이라 빌드에도 인터넷이 필요 없습니다(설치 제외).
+오프라인 검사(`apps/shop/e2e/offline.spec.ts`, `apps/admin/e2e/offline.spec.ts`)는 사이트 밖으로 나가는 요청을 모두 끊은 채 모든 화면과 주요 상태가 내용과 함께 뜨고 axe를 통과하는지, 바깥 요청이 하나도 없는지 봅니다.
+
+- 쇼핑몰: 검의 회랑(분류·전설 금속·쪽 이동·찾기·빈 결과), 3D 진열장, 상세(부조 갤러리·관세 계산·후기·함께 볼 도검·없는 도검), 비교·연표·찜(빈 목록), 장바구니(빈 상태·관세)·주문서 오류·결제 완료·비회원 조회·없는 주문, 로그인·회원가입·내 계정, 한국어·영어 404, 영어 화면 전체
+- 어드민: 로그인·대시보드·상품(찾기·수정·등록)·주문·회원·설정·404
+- 서비스 워커를 막은 브라우저(`serviceWorkers: 'block'`)와 시드 JSON을 받지 못한 경우도 봅니다(1.16.1). 운영 주소를 검사할 때(`E2E_BASE_URL`)는 그 주소만 열어 둡니다.
+- 실행 중에 부르는 바깥 API·CDN은 없고(Sentry는 DSN이 있을 때만), 글꼴도 저장소 파일이라 빌드에도 인터넷이 필요 없습니다(설치 제외).
 
 스토리 테스트는 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 axe를 돌립니다. 접근성 위반이 하나라도 있으면 실패합니다(`a11y: { test: 'error' }`).
 
@@ -143,9 +158,7 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 | `lighthouse` | Lighthouse 기준(`--upload.target=filesystem`, 결과는 `.lighthouseci`) | Lighthouse |
 
 - 커버리지 표(`scripts/coverage-summary.mjs`): 패키지마다 vitest의 `coverage-summary.json`을 모아 CI 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다. 로직 계층(앱의 `shared/lib`(테스트 도우미 제외)·`*/model`·`*/api`, `@snb/api`)은 문장 80% 미만이면 실패합니다. 패키지별 하한(`vitest.config.ts`)은 그대로입니다.
-- 빌드 시간: 같은 브랜치의 이전 실행은 취소(`concurrency`), Markdown만 바뀌면 브라우저 검사를 건너뜀, PR은 Turborepo `--affected`로 바뀐 패키지만 린트·타입·테스트·스토리 검사, 쇼핑몰이 영향받지 않으면 쇼핑몰 E2E·Lighthouse를, 어드민이 영향받지 않으면 어드민 E2E를 건너뜀. 빌드는 한 번 하고 결과물(`build.tar`)을 E2E·시각 회귀·Lighthouse가 다시 씁니다. 쇼핑몰 E2E는 3조각으로 나눠 동시에 돌립니다.
-- 캐시(모두 GitHub 캐시, 토큰이 필요한 Turborepo 원격 캐시는 쓰지 않음): pnpm 저장소(`setup-node`), `.turbo/cache`(작업별, PR은 main의 캐시를 읽음), `.next/cache`, Playwright 브라우저(`~/.cache/ms-playwright`, 버전별. 캐시가 있으면 시스템 의존성만 설치).
-- 리포트: E2E·시각 회귀는 실패할 때만 HTML 리포트와 `test-results`(추적·차이 이미지)를, Lighthouse는 `.lighthouseci`를 올립니다(보관 7일).
+- CI의 작업 구성, 건너뛰는 조건, 캐시, 리포트는 [CI · 배포](ci-deploy.md#github-actions-githubworkflowsciyml)에 있습니다.
 
 ## 코드 스타일
 
@@ -153,7 +166,9 @@ E2E는 `next start`(프로덕션 빌드)를 띄워 데스크톱·모바일(Pixel
 - Prettier(`.prettierrc.json`): 작은따옴표, 한 줄 120자. 문서(`*.md`)는 표를 손으로 맞춰 두어 제외합니다.
 - husky: 커밋 전에 바뀐 파일에 ESLint·Prettier(lint-staged), 전체 타입 검사, 단위 테스트를 실행합니다.
 - TypeScript는 6.0으로 고정합니다. typescript-eslint가 아직 7.0을 지원하지 않습니다.
-- 주석(1.17.9~): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄 위에 `//`를 답니다. 기준(2026-12-08): 새 줄별 주석은 의미 있는 줄(왜·규칙·주의점·낯선 문법)에만 달고, 단순 대입·단순 import·이름만 봐도 아는 줄에는 달지 않습니다. 데이터·생성 파일(시드, JSON, 자동 생성물)은 파일 맨 위 설명만 둡니다. 이미 있는 주석은 그대로 두고 새로 쓰거나 고치는 코드에만 적용합니다. 코드를 고치면 주석도 함께 고칩니다. 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다. Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
+- 주석(1.17.9~, 기준 2026-12-08): 소스(`apps/*/src`, `packages/*/src`)에는 신입 개발자도 따라 읽을 수 있게 "무엇을, 왜"를 한국어 `~입니다` 문장으로 적습니다. 함수·타입 위에는 `/** */`로 역할을, 본문에는 까닭이 필요한 줄(왜·규칙·주의점·낯선 문법) 위에만 `//`를 답니다. 단순 대입·단순 import·이름만 봐도 아는 줄에는 달지 않고, 데이터·생성 파일(시드, JSON, 자동 생성물)은 파일 맨 위 설명만 둡니다. 이미 있는 주석은 그대로 두고 새로 쓰거나 고치는 코드에만 적용하며, 코드를 고치면 주석도 함께 고칩니다.
+  - 한글 웹 폰트 글자 수집(`scripts/build-fonts.mjs`)은 문자열·JSX 글자만 세므로 주석은 글꼴에 영향을 주지 않습니다.
+  - Tailwind는 소스를 글자 그대로 훑으므로 주석에 실제로 쓰지 않는 유틸리티 클래스 이름을 예시로 적지 않습니다(CSS가 늘어남).
 - React 19 문법: 이벤트 리스너처럼 "effect 안에서 부르지만 의존성으로 삼지 않을 함수"는 `useEffectEvent`(`packages/react-kit/src/use-storage-change.ts`), 마운트 때 한 번 DOM을 만지는 일은 ref 콜백(`recent-swords.tsx`의 초점 이동), 폼 오류 요약과 초점 이동은 `useFormErrors`(`shared/ui/error-summary.tsx`), 같은 요청을 두 번 보내지 않는 잠금은 `useSubmitLock`(`@snb/react-kit`)을 씁니다. 화면 전환은 React `<ViewTransition>`입니다(아래 '품질 예산'의 화면 전환).
 
 ## 언어 (next-intl)
@@ -233,7 +248,7 @@ FONTS_PYTHON=~/.venvs/snb-fonts/bin/python pnpm --filter @snb/shop fonts
 
 운영 주소(0.15.1, 당시 Vercel 서버 모드)에서 2026-11-16에 3회씩 잰 중앙값이고, 접근성·권장 사항·SEO는 모든 화면 100점입니다. 어드민은 검색 노출을 막아(noindex) SEO 점수가 낮은 것이 정상입니다.
 
-- 글꼴: 한글 KoPub바탕은 화면 글자 파일과 나머지 조각으로 나눠 받습니다(README '웹 폰트'). 예전에 한글 웹 글꼴(Noto Serif KR) 조각 10여 개(약 700 KB)를 그대로 받을 때는 성능 62\~70, FCP 4\~5초였습니다. 0.17.0에서 쓰지 않는 Spectral 700과 한국어 화면의 Pirata One 미리 받기를 빼, 한국어 화면이 받는 글꼴이 7개 261 KB → 5개 237.5 KB가 되었습니다(로컬 측정). 1.4.0에서 도검 설명·이야기에만 쓰인 글자를 상세 글자 파일(55.4 kB)로 나눠 화면 글자 파일이 155.5 → 117.7 kB가 되었고, 상세 글자 파일은 도검 상세만 받습니다(E2E로 확인).
+- 글꼴(지금 화면은 운영체제 한글 글꼴이라 아래는 KoPub바탕을 쓰던 때의 기록, README '웹 폰트'): 측정 당시 한글 KoPub바탕은 화면 글자 파일과 나머지 조각으로 나눠 받았습니다. 그 전에 한글 웹 글꼴(Noto Serif KR) 조각 10여 개(약 700 KB)를 그대로 받을 때는 성능 62\~70, FCP 4\~5초였습니다. 0.17.0에서 쓰지 않는 Spectral 700과 한국어 화면의 Pirata One 미리 받기를 빼 한국어 화면의 글꼴이 7개 261 KB → 5개 237.5 KB(로컬 측정), 1.4.0에서 도검 설명·이야기에만 쓰인 글자를 상세 글자 파일(55.4 kB)로 나눠 화면 글자 파일이 155.5 → 117.7 kB가 되었습니다(상세 글자 파일은 도검 상세만 받음, E2E로 확인).
 - 상호작용: 검의 회랑 카드 → 상세 hero 전환에서 가장 긴 프레임이 CPU 4배 감속 기준 1,437ms였다가, 0.17.0의 SSGOI 복제 패치로 146ms(동작 줄이기 1,404 → 180ms)가 되었습니다(1.18.0부터는 브라우저의 View Transitions가 부조를 사진으로 찍어 옮기므로 복제 자체가 없습니다). 긴 애니메이션 프레임(LoAF)과 CPU 프로파일로 잽니다.
 - 메모리: 벽↔상세 hero 왕복 22회, 연표↔상세 fade 10회, 동작 줄이기 10회 뒤 GC해도 DOM 노드·이벤트 리스너 수가 그대로였습니다(2026-11-16). 잴 때는 `waitForFunction`이 요소를 돌려받지 않게 합니다(돌려받은 핸들이 떠난 화면을 붙잡아 누수처럼 보임).
 - Mock DB: 저장한 뒤에는 요청마다 localStorage(약 270 KB)를 다시 읽지만 한 번에 1ms 안팎이라, 요청마다 일부러 둔 지연(250ms)보다 훨씬 작습니다.
@@ -275,7 +290,20 @@ VoiceOver로 직접 들어 보는 점검은 사람이 해야 합니다. 다음�
 
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 루트 `eslint.config.mjs`에서 이미 등록된 플러그인의 recommended 규칙을 모두 켭니다. 가로 스크롤용 `role="region"` + `tabIndex={0}`은 허용합니다.
 - **번들 분석:** `pnpm --filter @snb/shop analyze`·`pnpm --filter @snb/admin analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `--output`).
-- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 540 kB, CSS 12 kB(gzip)를 넘으면 실패합니다(1.16.5에서 zod 4 보안 갱신으로 520 → 540 kB, 사용자 결정). 기준은 `apps/shop/.size-limit.json`에 있습니다. 0.12.0에서 화면 전환(SSGOI, 약 31 kB)을 넣으며 520 kB에서, 1.1.0에서 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB)을 더하며 550 kB에서 575 kB로 올렸습니다. 1.4.0에서 시드를 화면 묶음 밖(시드 JSON)으로 옮겨 571 → 463 kB가 되었고, 도검 목록이 다시 화면 묶음에 들어오면 알 수 있게 490 kB로 낮췄습니다. 1.15.1에서 API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어(515.8 kB) 사용자 승인을 받아 520 kB로 올렸습니다(도검 목록 전체가 다시 들어오면 약 100 kB가 늘어 여전히 실패합니다). CSS는 1.16.2에서 화면에 쓰지 않던 SnbBatang `@font-face`(한글 글꼴의 unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 루트 레이아웃에서 빼 11.98 → 8.41 kB가 되었습니다(예산 12 kB 그대로). 화면 글꼴은 운영체제 산세리프라 그림은 같습니다. 글꼴 파일과 `pnpm fonts`는 Storybook 미리보기용으로 남아 있습니다. 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어가므로, 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다. 1.18.0에서 화면 전환을 SSGOI에서 React `<ViewTransition>`으로 바꿔 JS가 538.73 → 509.32 kB가 되었습니다(예산은 540 kB 그대로).
+- **번들 크기:** `pnpm --filter @snb/shop size`가 쇼핑몰 전체 JS 540 kB, CSS 12 kB(gzip)를 넘으면 실패합니다. 기준은 `apps/shop/.size-limit.json`에 있고, 예산은 올리지 않습니다.
+  - 슬라이스 공개 API(`index.ts`)로 내보낸 모듈은 그 슬라이스를 가져오는 화면 묶음마다 들어갑니다. 한 화면에서만 쓰는 컴포넌트는 그 페이지 슬라이스에 두고, 화면에 들어가는 공통 모듈에는 다른 곳에서만 쓰는 코드(예: 할인 입력 검증 `discount-validation.ts`)를 섞지 않습니다.
+  - 도검 목록 전체가 화면 묶음에 다시 들어오면 약 100 kB가 늘어 검사가 실패합니다(위 'Mock API').
+
+  | 버전 | JS 예산·실제 | 까닭 |
+  |---|---|---|
+  | 0.12.0 | 예산 520 → 550 kB | 화면 전환(SSGOI, 약 31 kB) |
+  | 1.1.0 | 예산 550 → 575 kB | 도검 34점(브라우저 Mock API가 쓰는 시드 데이터, 약 18 kB) |
+  | 1.4.0 | 실제 571 → 463 kB, 예산 490 kB | 시드를 화면 묶음 밖(시드 JSON)으로 옮김. 도검 목록이 다시 들어오면 알 수 있게 낮춤 |
+  | 1.15.1 | 실제 515.8 kB, 예산 520 kB | API 요청을 Zodios로 바꾸며 axios·zod 3이 함께 들어와 약 40 kB 늘어남(사용자 승인) |
+  | 1.16.2 | CSS 11.98 → 8.41 kB(예산 12 kB 그대로) | 화면에 쓰지 않던 SnbBatang `@font-face`(unicode-range 목록, gzip 약 3.5 kB)와 나머지 글자 조각 CSS 붙이기(`RestFonts`)를 루트 레이아웃에서 뺌. 화면 글꼴은 운영체제 산세리프라 그림은 같고, 글꼴 파일과 `pnpm --filter @snb/shop fonts`는 Storybook 미리보기용으로 남음 |
+  | 1.16.5 | 예산 520 → 540 kB | zod 4 보안 갱신(사용자 결정, 2026-12-05) |
+  | 1.18.0 | 실제 538.73 → 509.32 kB(예산 540 kB 그대로) | 화면 전환을 SSGOI에서 React `<ViewTransition>`으로 바꿈 |
+
 - **화면 전환(React `<ViewTransition>`, 1.18.0~):** 브라우저의 View Transitions API를 React가 감싼 것입니다. Next.js 16 App Router에서는 설정 없이 동작합니다(`next.config.ts`를 바꾸지 않음). 1.17.9까지 쓰던 SSGOI(`@ssgoi/react`)와 패치(`patches/@ssgoi__core@7.5.0.patch`)는 지웠습니다.
   - 화면 경계: `_app/transitions/route-boundary.tsx`의 `RouteBoundary`가 루트 레이아웃의 `main` 안에서 화면을 감쌉니다. 주소(경로)가 바뀌면 `key`가 바뀌어 떠나는 화면에는 exit, 새 화면에는 enter가 붙고, 모양은 `globals.css`의 `::view-transition-old(.page-fade)`·`::view-transition-new(.page-fade)`입니다(떠나는 화면 180ms, 새 화면 320ms). 검색 조건(`?category=` 등)만 바뀌면 전환하지 않습니다.
   - 경계에 Suspense를 두지 않습니다. 자바스크립트 없이 열어도 화면이 보여야 하고, 경계 안의 `notFound()`가 404로 응답해야 합니다. 404 화면도 경계 안에 둡니다.

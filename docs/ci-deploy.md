@@ -14,13 +14,13 @@
 | 시각 회귀 | 빌드 결과물을 받아 Playwright Docker 이미지 안에서 기준 이미지와 비교. 손으로 돌릴 때 `update-snapshots`를 켜면 기준 이미지를 결과물로 올림 | 빌드 |
 | Lighthouse | 빌드 결과물을 받아 쇼핑몰 `lhci` | 빌드 |
 
-작업마다 `pnpm check <단계>`(`scripts/check.mjs`)를 부르므로 로컬에서도 같은 명령으로 같은 검사를 돌립니다(`docs/DEVELOPMENT.md`의 'CI와 `pnpm check`'). 문서·기록만 바뀐 변경(바뀐 파일이 모두 Markdown)은 Storybook·E2E·시각 회귀·Lighthouse를 건너뜁니다. 코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사를 돕니다. `main`에는 브랜치 보호의 필수 상태 검사로 `Lint · Format · Typecheck · Test`와 `E2E 결과`(쇼핑몰·어드민 E2E를 모은 작업, 해당 앱이 바뀌었을 때만 E2E 성공이 필요)가 걸려 있고 관리자에게도 적용됩니다(2026-12-25 `gh api repos/ryushin01/swordNblade/branches/main/protection`으로 확인). 두 작업은 문서만 바뀐 PR에서도 돌므로 문서 PR이 막히지 않습니다. 작업 이름을 바꾸면 보호 규칙의 검사 이름도 함께 바꿔야 병합이 막히지 않습니다.
-
-CI는 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해, 쇼핑몰의 `/admin`이 로컬 어드민 서버로 넘어가게 합니다.
-
-실패하면 Playwright 보고서와 기록을 7일간 내려받을 수 있습니다.
-
-pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 설치를 실패로 끝냅니다. 빌드 스크립트가 필요한 의존성(지금은 `esbuild`)은 `pnpm approve-builds <패키지>`로 `pnpm-workspace.yaml`의 `allowBuilds`에 넣습니다.
+- 작업마다 `pnpm check <단계>`(`scripts/check.mjs`)를 부르므로 로컬에서도 같은 명령으로 같은 검사를 돌립니다([개발 가이드](DEVELOPMENT.md#ci와-pnpm-check-1162)).
+- `main` 브랜치 보호의 필수 상태 검사는 `Lint · Format · Typecheck · Test`와 `E2E 결과`(쇼핑몰·어드민 E2E를 모은 작업, 해당 앱이 바뀌었을 때만 E2E 성공이 필요)이고 관리자에게도 적용됩니다(2026-12-25 `gh api repos/ryushin01/swordNblade/branches/main/protection`으로 확인). 두 작업은 문서만 바뀐 PR에서도 돌므로 문서 PR이 막히지 않습니다. 작업 이름을 바꾸면 보호 규칙의 검사 이름도 함께 바꿔야 병합이 막히지 않습니다.
+- CI는 `ADMIN_ORIGIN=http://localhost:3102`로 빌드해, 쇼핑몰의 `/admin`이 로컬 어드민 서버로 넘어가게 합니다.
+- 빌드 시간: 같은 브랜치의 이전 실행은 취소(`concurrency`), 바뀐 파일이 모두 Markdown이면 브라우저 검사(Storybook·E2E·시각 회귀·Lighthouse)를 건너뜀(코드·설정·데이터·이미지가 하나라도 바뀌면 전체 검사), PR은 Turborepo `--affected`로 바뀐 패키지만 린트·타입·테스트·스토리 검사, 쇼핑몰이 영향받지 않으면 쇼핑몰 E2E·Lighthouse를, 어드민이 영향받지 않으면 어드민 E2E를 건너뜀. 빌드는 한 번 하고 결과물(`build.tar`)을 E2E·시각 회귀·Lighthouse가 다시 씁니다. 쇼핑몰 E2E는 3조각으로 나눠 동시에 돌립니다.
+- 캐시(모두 GitHub 캐시, 토큰이 필요한 Turborepo 원격 캐시는 쓰지 않음): pnpm 저장소(`setup-node`), `.turbo/cache`(작업별, PR은 main의 캐시를 읽음), `.next/cache`, Playwright 브라우저(`~/.cache/ms-playwright`, 버전별. 캐시가 있으면 시스템 의존성만 설치).
+- 리포트: E2E·시각 회귀는 실패할 때만 HTML 리포트와 `test-results`(추적·차이 이미지)를, Lighthouse는 `.lighthouseci`를 올립니다(보관 7일).
+- pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 설치를 실패로 끝냅니다. 빌드 스크립트가 필요한 의존성(지금은 `esbuild`)은 `pnpm approve-builds <패키지>`로 `pnpm-workspace.yaml`의 `allowBuilds`에 넣습니다.
 
 ## Cloudflare Pages (정적 배포)
 
@@ -33,7 +33,11 @@ pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 
 
 - 쇼핑몰과 어드민은 같은 출처에서 열려야 Mock 데이터·서비스 워커를 함께 쓰므로, 쇼핑몰 프로젝트가 어드민 파일을 `/admin` 아래에 함께 올립니다(예전 multi-zones `rewrites` 대신). 어드민 단독 주소는 출처가 달라 쇼핑몰과 데이터를 공유하지 않습니다.
 - `pnpm build:static`(`scripts/build-static.mjs`)이 Storybook과 두 앱을 `STATIC_EXPORT=1`로 빌드해 `dist/`를 만듭니다. `STATIC_EXPORT`를 켜지 않은 `pnpm build`는 지금까지처럼 Next 서버(`next start`)용이라 CI·E2E가 그대로 씁니다.
-- 정적 호스팅에는 서버·미들웨어가 없어 다음과 같이 바꿨습니다. 한국어(`/`)는 빌드가 만든 `/ko` 파일을 루트로 옮겨 내고(영어는 `/en`), 검색 조건(`?category=&q=`·`?next=`·`?a=&b=`)과 입장 쿠키는 브라우저가 읽어 그립니다(`StaticHome` 등). 주문번호·상품 번호처럼 미리 알 수 없는 주소(`/orders/<번호>`, `/admin/products/<번호>`)는 자리표시 화면(`…/_`) 하나만 만들고 `_redirects`의 재작성(200)이 모든 번호를 그 화면으로 보내며, 화면이 주소에서 번호를 읽습니다(`useRouteId`). 없는 주소는 언어별 `404.html`로 답합니다.
+- 정적 호스팅에는 서버·미들웨어가 없어 다음과 같이 바꿨습니다.
+  - 한국어(`/`)는 빌드가 만든 `/ko` 파일을 루트로 옮겨 냅니다(영어는 `/en`).
+  - 검색 조건(`?category=&q=`·`?next=`·`?a=&b=`)과 입장 쿠키는 브라우저가 읽어 그립니다(`StaticHome` 등).
+  - 미리 알 수 없는 주소(`/orders/<번호>`, `/admin/products/<번호>`)는 자리표시 화면(`…/_`) 하나만 만들고 `_redirects`의 재작성(200)이 모든 번호를 그 화면으로 보내며, 화면이 주소에서 번호를 읽습니다(`useRouteId`).
+  - 없는 주소는 언어별 `404.html`로 답합니다.
 - 헤더·재작성 규칙은 `scripts/build-static.mjs`가 `_headers`·`_redirects`로 씁니다. 보안 헤더는 `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy`(`frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`), `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔)로 `next.config.ts`와 같습니다. CSP의 `script-src`는 Next 인라인 스크립트 때문에 두지 않습니다. 어드민의 서비스 워커에는 `Service-Worker-Allowed: /admin`을 붙입니다.
 - 어드민은 `robots: noindex`로 검색 노출을 막습니다. 환경 변수·비밀값은 없습니다(`NEXT_TELEMETRY_DISABLED=1`뿐).
 
@@ -57,7 +61,7 @@ pnpm deploy:cf   # = pnpm build:static && pnpm deploy:cf:shop && pnpm deploy:cf:
 
 ## 배포 후 검사 (`.github/workflows/live-check.yml`)
 
-배포(`deploy.yml`)가 끝나기를 기다리지 않으므로 `main` 푸시로는 돌지 않습니다. 배포가 끝난 뒤(`gh run list -w deploy.yml`로 확인) Actions에서 **Run workflow**를 눌러 실제 사이트에 같은 E2E를 돌립니다.
+`deploy.yml`은 올린 뒤 `/version.txt`만 확인하고, 이 워크플로가 실제 사이트에 E2E까지 돌립니다. 배포가 끝나기를 기다리지 않으므로 `main` 푸시로는 돌지 않습니다. 배포가 끝난 뒤(`gh run list -w deploy.yml`로 확인) Actions에서 **Run workflow**를 눌러 실제 사이트에 같은 E2E를 돌립니다.
 
 1. 두 앱의 `/version.txt`(빌드한 커밋, `GIT_COMMIT_SHA`)가 실행한 커밋과 같은지 확인합니다.
 2. `E2E_BASE_URL=https://swordnblade-ryushin01.pages.dev`로 쇼핑몰·어드민 E2E를 실행합니다.

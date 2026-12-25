@@ -6,7 +6,7 @@ swordNblade의 배포와 되돌리는 방법을 짧게 정리한 문서입니다
 
 - **배포처**: Cloudflare Pages 정적 배포. 프로젝트 `swordnblade-ryushin01`(쇼핑몰 + `/admin` 어드민 + Storybook), `swordnblade-admin-ryushin01`(어드민 단독)
 - **운영 주소**: https://swordnblade-ryushin01.pages.dev/ · 어드민 단독 https://swordnblade-admin-ryushin01.pages.dev/
-- **언제**: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(= `pnpm build:static` → `wrangler pages deploy`)로 올립니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`가 없으면 건너뜁니다.
+- **언제**: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(= `pnpm build:static` → `wrangler pages deploy`)로 올립니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`가 없으면 건너뛰고 경고를 남깁니다. 손 실행(Run workflow)도 `main`에서만 배포하고, 올린 뒤 쇼핑몰·어드민 `/version.txt`가 그 커밋인지 워크플로가 확인합니다.
 - **병합 관문**: `main` 필수 검사는 `Lint · Format · Typecheck · Test`와 `E2E 결과`(쇼핑몰·어드민 E2E를 모은 작업, 해당 앱이 바뀌었을 때만 E2E 성공이 필요)입니다.
 - **배포 뒤 확인**: 운영 주소가 200인지 보고, 필요하면 `live-check.yml`을 손으로 실행(Run workflow)합니다.
 

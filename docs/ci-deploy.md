@@ -43,7 +43,7 @@
 
 ### 배포 방법
 
-`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뛰며 경고(실행 요약에 "배포하지 않음")를 남깁니다. 올린 뒤에는 쇼핑몰·어드민 `/version.txt`가 그 커밋인지 2분 동안 확인하고, 아니면 실패합니다. 손으로 올릴 때는 Actions에서 Deploy를 `main`으로 실행하거나(다른 브랜치를 고르면 배포 작업이 건너뛰어짐), 이 Mac의 깨끗한 `main` 체크아웃에서 `wrangler login`(OAuth)으로:
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 무엇이 없는지 알리고 실패합니다. GitHub `production` 환경은 `main`에서만 쓸 수 있습니다. 올린 뒤에는 쇼핑몰·어드민 `/version.txt`가 그 커밋인지 2분 동안 확인하고, 아니면 실패합니다. 손으로 올릴 때는 Actions에서 Deploy를 `main`으로 실행하거나(다른 브랜치를 고르면 배포 작업이 건너뛰어짐), 이 Mac의 깨끗한 `main` 체크아웃에서 `wrangler login`(OAuth)으로:
 
 ```bash
 pnpm install --frozen-lockfile

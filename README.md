@@ -23,7 +23,7 @@
 
 ## 핵심 화면
 
-도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸습니다. 사진이 있는 도검은 부조 대신 사진으로 보여 줍니다(1.23.0, 지금은 쌍수도 한 점. `sword-photos/<slug>/` 폴더에 사진을 넣으면 바뀜, [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) '상품 사진').
+도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸고, 사진이 있는 도검(1.23.0~, 지금은 쌍수도 한 점)은 부조 대신 사진으로 보여 줍니다([상품 사진](docs/DEVELOPMENT.md#상품-사진-1230)).
 
 | 첫 화면 인트로 | 쌍수도 상세(상품 사진) |
 |---|---|
@@ -64,7 +64,7 @@
 | 검의 회랑 | 동양·서양·중동·아프리카·신대륙의 역사 도검 125점(백제 칠지도 포함), 신화·전설의 검 114점, 미스릴·오리하르콘·아다만트·다마스쿠스강·운철·히히이로카네·우루로 만든 전설 금속 도검 35점, 판타지 창작 도검 12점, 게임·작품 속 검 88점, 모두 374점. 같은 축척으로 그려 길이 차이가 보입니다. 지역·분류와 형태로 거르고, 이름(한글·원어·영문)으로 찾고, 가격·길이로 정렬하며 24점씩 나눠 봅니다. |
 | 석고 부조 일러스트 | 칼날·코등이·손잡이 감기·끝장식·술을 매개변수로 그리고 SVG 조명 필터로 부조처럼 보이게 합니다. 전설 금속은 금속마다 빛깔과 표면 무늬(미스릴의 은청색 광택, 오리하르콘의 붉은 금빛, 다마스쿠스의 물결무늬, 운철의 격자 등)를 따로 그립니다. |
 | 상세 갤러리 | 부조 그림 다섯 시점(전체·손잡이·칼끝·코등이·칼날 중간 또는 덧쇠)을 썸네일과 이전·다음 버튼으로 넘겨 봅니다. 사진이 있는 도검은 부조 대신 사진을 보여 줍니다(아래 '상품 사진'). 넓은 화면에서는 설명을 스크롤하는 동안 부조가 천천히 돌며 다가오고 빛이 부조를 훑습니다(CSS 스크롤 타임라인). |
-| 상품 사진 | 사진이 있으면 사진, 없으면 부조로 보여 줍니다. 저장소의 `sword-photos/<slug>/` 폴더에 `1.png`, `2.png`…를 넣고 `pnpm photos`를 실행하면 코드를 고치지 않고 그 도검의 상세 갤러리·목록 카드·장바구니 그림이 사진으로 바뀝니다(374점 모두 가능, 폴더 이름은 `sword-photos/폴더이름.csv`). 폴더에 `cover.png`를 넣으면 목록 카드의 대표 사진으로 쓰고, 어드민에서 올린 사진도 같은 규칙을 따릅니다. 지금은 쌍수도 한 점이 사진입니다. 도검 비교는 같은 축척으로 길이를 견주므로 부조를 씁니다. |
+| 상품 사진 | 사진이 있으면 사진, 없으면 부조입니다. `sword-photos/<slug>/`에 `1.png`, `2.png`…를 넣고 `pnpm photos`를 실행하면 코드 수정 없이 상세 갤러리·목록 카드·장바구니 그림이 사진으로 바뀝니다(374점 모두 가능, 폴더 이름은 `sword-photos/폴더이름.csv`, `cover.png`는 목록 카드의 대표 사진). 어드민에서 올린 사진도 같은 규칙입니다. 지금은 쌍수도 한 점이고, 도검 비교는 길이를 견주므로 부조를 씁니다. |
 | RSS 피드 | 새로 들어온 도검(시드 버전별로 묶음)과 버전별 변경 기록을 RSS 2.0으로 냅니다. 한국어 `/feed.xml`, 영어 `/en/feed.xml`이고 모든 쇼핑몰 화면 머리에 자동 발견 링크가 있습니다. 빌드할 때 한 번 만들어 정적으로 내보내므로 인터넷이 없어도 빌드·실행됩니다. |
 | 화면 전환 | 카드를 누르면 카드의 부조(사진이 있는 도검은 사진)가 상세 화면의 큰 그림으로 옮겨 가며 커지고, 나머지 이동은 옅어지며 바뀝니다(React `<ViewTransition>`, 브라우저 View Transitions API). 동작 줄이기를 켜거나 지원하지 않는 브라우저에서는 움직임 없이 바로 바뀝니다. |
 | 할인 | 상품마다 할인율과 기간(한국 시간 날짜)을 정합니다. 정가에 줄을 긋고 할인가·할인율을 함께 보여 주고, 할인 중인 도검만 거를 수 있습니다. 가격 정렬·장바구니·관세도 할인가로 계산합니다. |
@@ -114,7 +114,11 @@ pnpm install
 pnpm dev    # 쇼핑몰 http://localhost:3000 · 어드민 http://localhost:3000/admin
 ```
 
-`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값). 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 상품 사진과 글꼴은 저장소 파일이라 인터넷이 없어도 설치를 마친 뒤에는 `pnpm dev`와 `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`)으로 쇼핑몰과 어드민을 모두 볼 수 있습니다. 로컬(서버 모드) 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘깁니다. 바깥 주소는 링크와 공유 미리보기 주소뿐입니다. 서비스 워커를 쓸 수 없는 브라우저(쿠키 차단 등)에서는 Mock API가 페이지 안에서 답하고, Mock API를 켜지 못해도 서버가 그린 목록·상세는 그대로 보입니다. 오프라인 E2E(`apps/*/e2e/offline.spec.ts`)가 바깥 요청을 모두 끊고 모든 화면을 확인합니다.
+`.env`나 비밀값 없이 바로 실행됩니다(`NEXT_PUBLIC_SENTRY_DSN`은 오류 수집용 선택 값).
+
+- **프로덕션으로 보기:** `pnpm build` → `pnpm --filter @snb/shop start`·`pnpm --filter @snb/admin start`(쇼핑몰 http://localhost:3000, 어드민은 같은 주소의 `/admin`). 로컬(서버 모드) 빌드의 쇼핑몰은 `/admin`을 옆에서 띄운 어드민(3001)으로 넘깁니다.
+- **인터넷 없이 동작:** 도검 자료는 브라우저 Mock API(MSW)와 시드 JSON, 일러스트는 코드(SVG), 상품 사진과 글꼴은 저장소 파일이라 설치를 마친 뒤에는 인터넷이 없어도 됩니다. 바깥 주소는 링크와 공유 미리보기 주소뿐이고, 오프라인 E2E(`apps/*/e2e/offline.spec.ts`)가 바깥 요청을 모두 끊고 모든 화면을 확인합니다.
+- **서비스 워커를 쓸 수 없는 브라우저**(쿠키 차단 등)에서는 Mock API가 페이지 안에서 답하고, Mock API를 켜지 못해도 서버가 그린 목록·상세는 그대로 보입니다.
 
 | 명령 | 설명 |
 |---|---|
@@ -161,13 +165,15 @@ docs/          문서와 스크린샷
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Pages 정적 배포(되돌리는 방법 포함), 배포 후 검사, Dependabot |
 | [운영 매뉴얼](docs/RUNBOOK.md) | 배포 확인, 롤백, 자주 겪는 문제 |
 | [관세 계산](docs/customs.md) | 계산 규칙, 국가별 예시 값, 허가 안내 |
+| [3D 모델 교체](docs/3d-models.md) | 첫 화면 인트로의 검 모델을 폴더에 넣어 바꾸는 방법 |
 | [기술 결정 기록](docs/adr/001-monorepo-mock-api.md) | 모노레포와 브라우저 Mock API |
+| [결정 기록](docs/DECISIONS.md) · [WBS](docs/wbs/README.md) | 질문·답·결정 전문, 파트별 작업 분해 |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 진행 현황, 취약점 제보와 보안 기준 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트
 
-쇼핑몰 화면은 2.0.0 디자인 개편부터 한글을 운영체제 산세리프(Apple SD 산돌고딕 Neo, 맑은 고딕, Noto Sans CJK)로 그리고, 영문·숫자는 1.17.7부터 Spectral SC입니다. 1.16.2부터는 쓰지 않던 KoPub바탕(SnbBatang) 선언도 화면 CSS에서 뺐습니다. 아래 쇼핑몰 글꼴은 Storybook 미리보기와 다시 쓸 일을 위해 저장소에 남겨 둔 파일입니다. 어드민은 영문·숫자를 Lexend Deca로, 한글을 펴진고딕으로 그립니다.
+쇼핑몰은 한글을 운영체제 산세리프(1.13.0 디자인 개편~, Apple SD 산돌고딕 Neo, 맑은 고딕, Noto Sans CJK)로, 영문·숫자를 Spectral SC(1.17.7~)로 그립니다. 어드민은 영문·숫자 Lexend Deca, 한글 펴진고딕입니다. 표에서 "보관"인 글꼴은 화면에서 쓰지 않고 Storybook 미리보기와 다시 쓸 일을 위해 남겨 둔 파일입니다(KoPub바탕 선언은 1.16.2에서 화면 CSS에서 뺌).
 
 | 글꼴 | 쓰는 곳 | 굵기 |
 |---|---|---|
@@ -179,7 +185,9 @@ docs/          문서와 스크린샷
 | Lexend Deca | 어드민 영문·숫자 | 가변 100~900 |
 | 펴진고딕 | 어드민 한글(KS X 1001 서브셋) | 400·700 |
 
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 글꼴을 내려받지 않습니다. Spectral·Pirata One은 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)입니다. 쇼핑몰 Spectral SC와 어드민 Lexend Deca도 같은 Fontsource 판 라틴 글자 묶음(`apps/admin/src/_app/fonts`)이고, 한글은 기기 글꼴로 그립니다. KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 화면 글자 파일·상세 글자 파일·나머지 조각으로 줄여 둔 것이고(`pnpm --filter @snb/shop fonts`), 지금은 Storybook 미리보기에서만 받습니다. OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
+- 모든 글꼴은 저장소에 넣은 파일을 같은 사이트에서 제공하며, 빌드할 때도 내려받지 않습니다. 저작자·라이선스·원본은 아래 출처 표에 있습니다.
+- Spectral·Pirata One·Spectral SC(`apps/shop/src/_app/fonts`, 라이선스 `OFL-*.txt`)와 Lexend Deca(`apps/admin/src/_app/fonts`)는 Google Fonts의 라틴 글자 묶음을 그대로 담은 Fontsource 판 파일입니다.
+- KoPub바탕은 Google Fonts가 SIL OFL 1.1로 배포하는 판을 화면 글자 파일·상세 글자 파일·나머지 조각으로 줄인 것입니다(`pnpm --filter @snb/shop fonts`). OFL의 예약 이름 때문에 줄인 파일은 SnbBatang이라는 이름으로 씁니다.
 
 ## 출처
 
@@ -196,5 +204,3 @@ docs/          문서와 스크린샷
 | 쌍수도 상품 사진 5장 (원본 `sword-photos/ssangsudo/`, WebP로 바꾼 것 `apps/*/public/photos/swords/ssangsudo/`. 상세 갤러리·목록 카드·장바구니·공유 이미지·어드민에 씀) | ryushin01 (생성 도구로 만든 이미지, 배경 제거) | AI 생성 이미지(실물 사진이 아님) | 저장소 파일 |
 
 > This work is based on "Excalibur - Fate/Grand Order" (https://sketchfab.com/3d-models/excalibur-fategrand-order-21b24182fdbd46dc9d44ff3d1d00d660) by Beto Alarcon (https://sketchfab.com/betabel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-
-도검 일러스트는 이미지 파일 없이 코드(SVG)로 그렸습니다(쌍수도의 상품 사진은 위 표 참고).

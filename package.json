@@ -27,12 +27,12 @@
     "test:storybook": "turbo run test:storybook"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.1",
+    "@lhci/cli": "^0.17.0",
     "@size-limit/file": "^14.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",

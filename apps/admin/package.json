@@ -27,7 +27,7 @@
     "@snb/react-kit": "workspace:*",
     "@snb/sword-art": "workspace:*",
     "@tanstack/react-query": "^5.108.6",
-    "antd": "^6.7.2",
+    "antd": "^6.7.3",
     "dayjs": "^1.11.23",
     "next": "^16.5.0",
     "react": "^19.3.1",

@@ -352,7 +352,7 @@
   },
   "Compare": {
     "title": "도검 비교",
-    "intro": "도검을 세 점까지 골라 같은 축척으로 나란히 봅니다.",
+    "intro": "도검을 세 점까지 골라 같은 축척으로 나란히 보고, 윤곽을 겹쳐 봅니다.",
     "formLabel": "비교할 도검 고르기",
     "slot": "{n}번째 도검",
     "none": "고르지 않음",
@@ -377,7 +377,14 @@
     "navLink": "도검 비교",
     "loadError": "도검 목록을 불러오지 못했습니다.",
     "retry": "다시 불러오기",
-    "timelineLink": "도검 연표"
+    "timelineLink": "도검 연표",
+    "overlay": "겹쳐 보기",
+    "overlayLabel": "코등이에 맞춰 겹친 윤곽: {names}",
+    "overlayNote": "코등이를 한 점에 맞춰 겹쳤습니다. 눈금은 코등이에서 칼끝 쪽으로 잰 길이이고, 막대의 진한 쪽이 칼날, 연한 쪽이 손잡이입니다.",
+    "bladeTotal": "칼날 {blade}, 전체 {total}",
+    "mineRemove": "벼린 검 빼기",
+    "fromForge": "대장간",
+    "notForSale": "팔지 않음"
   },
   "Reviews": {
     "title": "구매 후기",
@@ -569,7 +576,8 @@
     "estimate": "칼날을 잘게 나눠 밀도로 더한 어림값이라 실제와 다를 수 있습니다. 실제로 만들거나 팔지 않습니다.",
     "nearest": "생김새가 가장 가까운 역사 도검",
     "reliefLabel": "{name}: {shape} 칼날 {length}의 부조",
-    "status": "전체 길이 {total}, 무게 약 {weight}, 균형점 {balance}"
+    "status": "전체 길이 {total}, 무게 약 {weight}, 균형점 {balance}",
+    "compare": "이 도검과 견주기"
   },
   "Tales": {
     "title": "검 이야기",

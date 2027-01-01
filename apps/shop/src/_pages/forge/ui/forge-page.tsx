@@ -2,9 +2,9 @@
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { DEFAULT_DESIGN } from '@/entities/forge';
 import { type AppLocale, languageAlternates } from '@/shared/i18n';
 
-import { DEFAULT_DESIGN } from '../model/forge';
 import { ForgeFromUrl, ForgeView } from './forge-view';
 
 import type { Metadata } from 'next';

@@ -8,11 +8,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatLength, formatWeight, type Locale } from '@snb/domain';
 import { SwordRelief } from '@snb/sword-art';
 
-import { localizeForLocale, useSwords } from '@/entities/sword';
-import { ShareButton } from '@/features/share-page';
-import { Link } from '@/shared/i18n';
-import { Button, OrnamentHeading, TextField } from '@/shared/ui';
-
 import {
   allowsMark,
   canCurve,
@@ -32,7 +27,11 @@ import {
   type RangeKey,
   RANGES,
   tidy,
-} from '../model/forge';
+} from '@/entities/forge';
+import { localizeForLocale, useSwords } from '@/entities/sword';
+import { ShareButton } from '@/features/share-page';
+import { Link } from '@/shared/i18n';
+import { Button, OrnamentHeading, TextField } from '@/shared/ui';
 
 /** 주소를 고치기 전에 기다리는 시간(ms)입니다. 막대를 끄는 동안 계속 고치면 사파리가 막습니다(30초에 100번). */
 const URL_DELAY = 300;
@@ -307,6 +306,13 @@ function Nearest({ design }: { design: ForgeDesign }) {
             className="inline-flex min-h-11 items-center underline underline-offset-4"
           >
             {localizeForLocale(sword, locale).name}
+          </Link>
+          {/* 벼린 설계를 통째로 넘겨, 비교 화면이 닮은 도검과 겹쳐 그립니다. */}
+          <Link
+            href={{ pathname: '/compare', query: { mine: designQuery(design), a: sword.slug } }}
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t('compare')}
           </Link>
         </>
       ) : null}

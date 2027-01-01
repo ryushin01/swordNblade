@@ -222,7 +222,7 @@ export function SwordRelief({
 /**
  * 손잡이의 외곽선입니다. 가운데가 살짝 불룩한 통 모양이고, Q는 "2차 베지어 곡선" 명령입니다.
  */
-function gripPath(layout: HiltLayout): string {
+export function gripPath(layout: HiltLayout): string {
   const { gripStart: y0, gripEnd: y1, gripWidth: w } = layout;
   const half = w / 2;
   const mid = (y0 + y1) / 2;
@@ -238,7 +238,7 @@ function gripPath(layout: HiltLayout): string {
 /**
  * 도검의 모든 부품을 한 층(높이 또는 채색)으로 그립니다. 뒤에 그린 것이 위에 놓이므로 순서가 곧 겹치는 순서입니다.
  */
-function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name: string) => string): ReactNode {
+export function renderParts(art: SwordArt, layout: HiltLayout, layer: Layer, id: (name: string) => string): ReactNode {
   const isHeight = layer === 'height';
   const material = art.blade.material ?? 'steel';
   const [pigmentColor, pigmentOpacity] = BLADE_PIGMENT[material];

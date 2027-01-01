@@ -352,7 +352,7 @@
   },
   "Compare": {
     "title": "Compare swords",
-    "intro": "Choose up to three swords and see them side by side at the same scale.",
+    "intro": "Choose up to three swords to see side by side at the same scale and overlaid.",
     "formLabel": "Choose swords to compare",
     "slot": "Sword {n}",
     "none": "None",
@@ -377,7 +377,14 @@
     "navLink": "Compare swords",
     "loadError": "We could not load the swords.",
     "retry": "Try again",
-    "timelineLink": "Sword timeline"
+    "timelineLink": "Sword timeline",
+    "overlay": "Overlay",
+    "overlayLabel": "Outlines lined up at the guard: {names}",
+    "overlayNote": "The swords are lined up at the guard. The ruler measures from the guard toward the tip. The dark part of each bar is the blade and the light part is the hilt.",
+    "bladeTotal": "blade {blade}, overall {total}",
+    "mineRemove": "Remove the forged sword",
+    "fromForge": "The forge",
+    "notForSale": "Not for sale"
   },
   "Reviews": {
     "title": "Customer reviews",
@@ -569,7 +576,8 @@
     "estimate": "These are estimates from slicing the blade and adding up density, and may differ from a real sword. Nothing here is made or sold.",
     "nearest": "Closest historical sword in shape",
     "reliefLabel": "{name}: relief of a {shape} blade, {length}",
-    "status": "Total length {total}, weight about {weight}, balance point {balance}"
+    "status": "Total length {total}, weight about {weight}, balance point {balance}",
+    "compare": "Compare with this sword"
   },
   "Tales": {
     "title": "Sword tales",

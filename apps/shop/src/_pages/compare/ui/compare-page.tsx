@@ -28,7 +28,7 @@ import type { Metadata } from 'next';
 // 주소의 [locale] 값과, 검색 조건(?a=&b=&c=)의 타입입니다.
 type Params = Promise<{ locale: string }>;
 type Param = string | string[];
-type SearchParams = Promise<{ a?: Param; b?: Param; c?: Param }>;
+type SearchParams = Promise<{ a?: Param; b?: Param; c?: Param; mine?: Param }>;
 
 /**
  * 이 화면의 <title>과 언어별 주소를 만듭니다.
@@ -63,12 +63,12 @@ export async function ComparePage({ params, searchParams }: { params: Params; se
     );
   } else {
     // 서버 모드: 검색 조건을 서버에서 읽습니다.
-    const { a, b, c } = await searchParams;
+    const { a, b, c, mine } = await searchParams;
     // 반복된 값은 첫 값만 쓰고, 빈 값과 중복을 없앱니다.
     const slugs = [...new Set([a, b, c].map(firstParam).filter((slug): slug is string => Boolean(slug)))];
     // 고른 도검만 추려 첫 화면에 실어 보냅니다.
     const initialSwords = localized.filter((sword) => slugs.includes(sword.slug));
-    view = <CompareView slugs={slugs} options={options} initialSwords={initialSwords} />;
+    view = <CompareView slugs={slugs} options={options} initialSwords={initialSwords} mine={firstParam(mine)} />;
   }
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 sm:px-8">

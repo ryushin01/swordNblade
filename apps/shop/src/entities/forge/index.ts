@@ -1,0 +1,22 @@
+// entities/forge(대장간에서 벼린 검)의 공개 API입니다. 대장간 화면과 비교 화면이 함께 씁니다.
+export {
+  allowsMark,
+  canCurve,
+  CHOICES,
+  DEFAULT_DESIGN,
+  designArt,
+  designQuery,
+  DYES,
+  type ForgeDesign,
+  isLegendary,
+  measure,
+  METALS,
+  NAME_MAX,
+  nearestSword,
+  parseDesign,
+  PRESET_KEYS,
+  PRESETS,
+  type RangeKey,
+  RANGES,
+  tidy,
+} from './model/forge';

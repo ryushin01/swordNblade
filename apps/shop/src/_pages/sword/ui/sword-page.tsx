@@ -8,6 +8,8 @@ import { SEED_SWORDS } from '@snb/mocks';
 
 // 도검을 화면 언어로 바꾸는 함수입니다.
 import { localizeForLocale } from '@/entities/sword';
+// 이 도검이 나오는 검 이야기를 찾는 함수입니다.
+import { taleOf } from '@/entities/tale';
 // 언어 타입과 언어별 주소 메타데이터 함수입니다.
 import { type AppLocale, languageAlternates } from '@/shared/i18n';
 // 정적 배포의 자리표시 글자입니다.
@@ -68,6 +70,8 @@ export async function SwordPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   // 서버에서는 시드로 먼저 그리고, 브라우저에서 Mock API 값(어드민에서 바꾼 값 포함)으로 바꿉니다.
   const initialSword = SEED_SWORDS.find((sword) => sword.slug === slug);
+  // 글 전체가 브라우저로 가지 않게 주소와 제목만 넘깁니다.
+  const tale = taleOf(slug);
   return (
     <>
       {/* 시드에 있는 도검이면 구조화 데이터(JSON-LD)를 함께 내보냅니다. */}
@@ -79,7 +83,11 @@ export async function SwordPage({ params }: { params: Params }) {
         />
       ) : null}
       {/* 상세 화면 본체에 서버가 찾은 도검을 처음 값으로 넘깁니다. */}
-      <SwordDetail slug={slug} initialSword={initialSword} />
+      <SwordDetail
+        slug={slug}
+        initialSword={initialSword}
+        tale={tale ? { slug: tale.slug, title: tale.title[locale as Locale] } : undefined}
+      />
     </>
   );
 }

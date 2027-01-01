@@ -78,6 +78,11 @@ test.describe('데스크톱', () => {
     await shoot(page, 'shop-compare', 1500);
   });
 
+  test('검 이야기', async ({ page }) => {
+    await page.goto('/tales/dacian-falx');
+    await shoot(page, 'shop-tale', 1500);
+  });
+
   test('대장간', async ({ page }) => {
     await page.goto(
       `/forge?${new URLSearchParams({ shape: 'curved', length: '710', width: '32', curve: '20', thickness: '7', mark: 'hamon', guard: 'disc', grip: '250', wrap: 'diamond', dye: 'navy', pommel: 'cap', name: '달 그림자' })}`,

@@ -570,5 +570,25 @@
     "nearest": "생김새가 가장 가까운 역사 도검",
     "reliefLabel": "{name}: {shape} 칼날 {length}의 부조",
     "status": "전체 길이 {total}, 무게 약 {weight}, 균형점 {balance}"
+  },
+  "Tales": {
+    "title": "검 이야기",
+    "navLink": "검 이야기",
+    "intro": "검 한 자루에 얽힌 싸움과 전설을 시대순으로 모았습니다. 기록에 남은 일과 전해 오는 이야기를 나눠 적었습니다.",
+    "record": "기록",
+    "mixed": "기록과 전설",
+    "legend": "전설",
+    "recordNote": "옛 기록에 남은 일입니다.",
+    "mixedNote": "기록에 남은 일에 뒷사람들의 이야기가 더해졌습니다.",
+    "legendNote": "입으로 전해 온 이야기입니다.",
+    "reliefLabel": "{name}의 부조",
+    "swords": "이야기에 나오는 도검",
+    "compare": "두 도검 나란히 비교하기",
+    "sources": "전하는 글",
+    "others": "다른 이야기",
+    "previous": "앞선 이야기",
+    "next": "다음 이야기",
+    "all": "검 이야기 모두 보기",
+    "swordLink": "이 검의 이야기: {title}"
   }
 }

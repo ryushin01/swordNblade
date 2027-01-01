@@ -59,21 +59,33 @@ function Loading() {
   );
 }
 
+/** 이 도검이 나오는 검 이야기의 주소 이름과 제목입니다. */
+interface TaleLink {
+  slug: string;
+  title: string;
+}
+
+interface SwordDetailProps {
+  slug: string;
+  initialSword?: Sword;
+  tale?: TaleLink;
+}
+
 /**
  * 상세 화면의 입구입니다. 어드민에서 만든 도검처럼 미리 만들어 두지 않은 주소는 자리표시 화면이 열려,
  * 주소에서 slug를 읽습니다(shared/lib의 useRouteId).
  */
-export function SwordDetail({ slug, initialSword }: { slug: string; initialSword?: Sword }) {
+export function SwordDetail({ slug, initialSword, tale }: SwordDetailProps) {
   // 실제 주소 이름입니다. 아직 모르면 빈 문자열입니다.
   const routeSlug = useRouteId(slug);
   // 알면 상세를, 모르면 불러오는 중을 그립니다.
-  return routeSlug ? <SwordView slug={routeSlug} initialSword={initialSword} /> : <Loading />;
+  return routeSlug ? <SwordView slug={routeSlug} initialSword={initialSword} tale={tale} /> : <Loading />;
 }
 
 /**
  * 도검을 받아 상태(오류·불러오는 중·정상)에 맞는 화면을 고릅니다.
  */
-function SwordView({ slug, initialSword }: { slug: string; initialSword?: Sword }) {
+function SwordView({ slug, initialSword, tale }: SwordDetailProps) {
   // 번역 묶음들입니다.
   const t = useTranslations('Sword');
   const common = useTranslations('Common');
@@ -119,7 +131,7 @@ function SwordView({ slug, initialSword }: { slug: string; initialSword?: Sword 
         </div>
       ) : null}
       {/* 도검 상세 본문입니다. */}
-      <SwordDetailView sword={sword} />
+      <SwordDetailView sword={sword} tale={tale} />
     </>
   );
 }
@@ -128,7 +140,8 @@ function SwordView({ slug, initialSword }: { slug: string; initialSword?: Sword 
  * 도검 상세 본문입니다: 왼쪽 갤러리(넓은 화면에서 고정), 오른쪽 이름·설명·제원·구매·관세·이야기, 아래 후기와 추천.
  */
 // `sword: source`: 받은 값을 source라는 이름으로 씁니다. 화면 언어로 바꾼 값을 sword라고 부르기 위해서입니다.
-function SwordDetailView({ sword: source }: { sword: Sword }) {
+function SwordDetailView({ sword: source, tale }: { sword: Sword; tale?: TaleLink }) {
+  const tales = useTranslations('Tales');
   // 번역과 화면 언어입니다.
   const t = useTranslations('Sword');
   const locale = useLocale() as Locale;
@@ -270,6 +283,16 @@ function SwordDetailView({ sword: source }: { sword: Sword }) {
                   </li>
                 ))}
               </ol>
+              {tale ? (
+                <p>
+                  <Link
+                    href={`/tales/${tale.slug}`}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
+                    {tales('swordLink', { title: tale.title })}
+                  </Link>
+                </p>
+              ) : null}
             </section>
           ) : null}
         </div>

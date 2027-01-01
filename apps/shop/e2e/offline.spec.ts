@@ -116,7 +116,7 @@ test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 �
 });
 
 // 비교·연표·대장간·찜 화면입니다.
-test('오프라인: 비교·연표·대장간·찜(빈 목록 포함)', async ({ page }) => {
+test('오프라인: 비교·연표·검 이야기·대장간·찜(빈 목록 포함)', async ({ page }) => {
   await openAndCheck(page, '/compare', '도검 비교');
   await expect(page.getByText('비교할 도검을 골라 주세요.')).toBeVisible();
 
@@ -129,6 +129,9 @@ test('오프라인: 비교·연표·대장간·찜(빈 목록 포함)', async ({
   await expect(
     page.getByRole('table', { name: '시대와 지역별 역사 도검' }).getByRole('link', { name: '쌍수도' }),
   ).toBeVisible();
+
+  await openAndCheck(page, '/tales', '검 이야기');
+  await openAndCheck(page, '/tales/mactan', '얕은 바다에서 멈춘 세계 일주');
 
   await openAndCheck(page, '/forge?shape=curved&name=Moon', '대장간');
   await expect(page.getByRole('img', { name: /^Moon/ })).toBeVisible();

@@ -78,6 +78,14 @@ test.describe('데스크톱', () => {
     await shoot(page, 'shop-compare', 1500);
   });
 
+  test('대장간', async ({ page }) => {
+    await page.goto(
+      `/forge?${new URLSearchParams({ shape: 'curved', length: '710', width: '32', curve: '20', thickness: '7', mark: 'hamon', guard: 'disc', grip: '250', wrap: 'diamond', dye: 'navy', pommel: 'cap', name: '달 그림자' })}`,
+    );
+    await expect(page.getByRole('img', { name: /^달 그림자/ })).toBeVisible();
+    await shoot(page, 'shop-forge', 1500);
+  });
+
   test('영어 상세', async ({ page }) => {
     await page.goto('/en/swords/ssangsudo');
     await shoot(page, 'shop-en-detail', 1500);

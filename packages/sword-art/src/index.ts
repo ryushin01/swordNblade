@@ -1,6 +1,14 @@
 // @snb/sword-art 패키지의 공개 API입니다. 도검 그림을 이미지 파일 없이 코드(SVG)로 그리고, 사진이 있는 도검의 사진을 찾아 줍니다.
 // 좌표 계산 함수들입니다(화면 영역, 손잡이 배치 등).
-export { CATALOG_SIDE, focusViewBox, hiltLayout, localBounds, type ReliefFocus, squareViewBox } from './geometry';
+export {
+  bladeWidthAt,
+  CATALOG_SIDE,
+  focusViewBox,
+  hiltLayout,
+  localBounds,
+  type ReliefFocus,
+  squareViewBox,
+} from './geometry';
 // 칼날 로고입니다.
 export { BladeMark, type BladeMarkProps } from './Logo';
 // 부조 대신 보여 줄 사진(폴더 사진·어드민에서 올린 사진)을 찾는 함수입니다.

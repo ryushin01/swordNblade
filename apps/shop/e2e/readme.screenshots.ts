@@ -75,6 +75,8 @@ test.describe('데스크톱', () => {
   test('비교', async ({ page }) => {
     await page.goto('/compare?a=ssangsudo&b=claymore&c=wakizashi');
     await expect(page.getByRole('table', { name: '고른 도검의 제원 비교' })).toBeVisible();
+    // 나란히 놓은 그림과 그 아래 겹쳐 보기가 한 화면에 들어오게 내린다.
+    await page.evaluate(() => window.scrollTo({ top: 420, behavior: 'instant' }));
     await shoot(page, 'shop-compare', 1500);
   });
 

@@ -8,10 +8,10 @@ import { SITE } from '@/shared/config';
 import { buildSitemap } from './sitemap';
 
 describe('buildSitemap', () => {
-  it('홈, 비교, 연표, 모든 도검을 두 언어로 싣는다', () => {
+  it('홈, 비교, 연표, 대장간, 모든 도검을 두 언어로 싣는다', () => {
     const entries = buildSitemap();
-    // (도검 수 + 홈·비교·연표 3개) × 두 언어입니다.
-    expect(entries).toHaveLength((SEED_SWORDS.length + 3) * 2);
+    // (도검 수 + 홈·비교·연표·대장간 4개) × 두 언어입니다.
+    expect(entries).toHaveLength((SEED_SWORDS.length + 4) * 2);
     // 영어 도검 주소가 들어 있는지 봅니다.
     expect(entries.map((entry) => entry.url)).toContain(`${SITE.url}/en/swords/ssangsudo`);
     // 항목마다 짝이 되는 언어 주소가 있어야 합니다.

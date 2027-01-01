@@ -115,8 +115,8 @@ test('오프라인: 상세 — 부조 갤러리·관세 계산·후기·함께 �
   await openAndCheck(page, '/swords/no-such-sword', '찾는 도검이 벽에 없습니다');
 });
 
-// 비교·연표·찜 화면입니다.
-test('오프라인: 비교·연표·찜(빈 목록 포함)', async ({ page }) => {
+// 비교·연표·대장간·찜 화면입니다.
+test('오프라인: 비교·연표·대장간·찜(빈 목록 포함)', async ({ page }) => {
   await openAndCheck(page, '/compare', '도검 비교');
   await expect(page.getByText('비교할 도검을 골라 주세요.')).toBeVisible();
 
@@ -129,6 +129,9 @@ test('오프라인: 비교·연표·찜(빈 목록 포함)', async ({ page }) =>
   await expect(
     page.getByRole('table', { name: '시대와 지역별 역사 도검' }).getByRole('link', { name: '쌍수도' }),
   ).toBeVisible();
+
+  await openAndCheck(page, '/forge?shape=curved&name=Moon', '대장간');
+  await expect(page.getByRole('img', { name: /^Moon/ })).toBeVisible();
 
   await openAndCheck(page, '/wishlist', '찜 목록');
   await expect(page.getByText('아직 찜한 도검이 없습니다.')).toBeVisible();

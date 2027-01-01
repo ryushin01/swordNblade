@@ -1,7 +1,7 @@
 # Sword & Blade - 검의 회랑
 
 [![CI](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/swordNblade/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.23.7-112b46)
+![version](https://img.shields.io/badge/version-1.24.0-112b46)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 동양 도검부터 신화 속 검까지, 석고 벽에 새긴 부조처럼 진열한 도검 쇼핑몰과 관리자 화면입니다. 배송 국가에 따라 관세·부가세를 미리 계산합니다.
@@ -36,6 +36,10 @@
 | 도검 비교 | 찜 목록 |
 |---|---|
 | ![쌍수도, 클레이모어, 와키자시를 같은 축척으로 나란히 놓은 비교 화면](docs/images/shop-compare.jpg) | ![찜한 도검 네 점(쌍수도는 세워 찍은 상품 사진, 나머지는 부조)과 칸마다 놓인 찜 해제 버튼, 오른쪽 위의 정렬 고르기](docs/images/shop-wishlist.jpg) |
+
+| 대장간 |
+|---|
+| ![남색 마름모 끈 손잡이의 휜 검 부조와 그 아래 이름·길이·무게·균형점, 오른쪽에 밑그림과 칼날·손잡이 부품을 고르는 버튼과 막대](docs/images/shop-forge.jpg) |
 
 | 전설 금속 | 칠지도 상세 |
 |---|---|
@@ -75,6 +79,7 @@
 | 회원 | 회원가입·로그인, 내 계정(회원 정보·내 주문, 출고 전 주문 취소). 로그인하면 주문서에 이름과 이메일이 채워집니다. |
 | 후기 | 구매한 회원만 별점과 글을 남기고, 프로필 사진이 원형으로 보입니다. |
 | 도검 연표 | 역사 도검을 시대와 지역 표로 펼쳐 봅니다. |
+| 대장간 | `/forge`에서 칼날 모양·치수·재질·장식과 코등이·손잡이·끝장식을 골라 나만의 검을 만듭니다. 고르는 대로 부조가 다시 그려지고, 무게·균형점을 어림해 보여 주며, 생김새가 가장 가까운 역사 도검으로 이어집니다. 설계와 이름은 주소에 담겨 공유됩니다. |
 | 찜·비교 | 도검을 찜해 모아 보고(로그인하면 계정에 저장, 찜한 순·가격·길이로 정렬), 최대 3점을 같은 축척과 제원 표로 비교하고 고른 조합을 주소로 공유합니다. 상세 아래에 같은 지역의 도검을 추천하고, 최근 본 도검(정렬·기록 지우기 가능)을 보여 줍니다. 상세에서 공유 시트나 주소 복사로 도검을 공유합니다. |
 
 **어드민** (`apps/admin`, Ant Design, 쇼핑몰 주소의 `/admin`)

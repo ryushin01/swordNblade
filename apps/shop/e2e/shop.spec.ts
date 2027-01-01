@@ -505,6 +505,41 @@ test('도검 연표: 시대와 지역 표로 역사 도검을 본다', async ({ 
   await expectNoHorizontalOverflow(page);
 });
 
+// 대장간입니다.
+test('대장간: 부품을 고르면 제원이 바뀌고, 주소를 다시 열면 같은 검이 나온다', async ({ page }) => {
+  await page.goto('/timeline');
+  await page.getByRole('button', { name: '메뉴 열기' }).click();
+  await page.getByRole('link', { name: '대장간' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '대장간' })).toBeVisible();
+  const result = page.getByRole('region', { name: '벼린 검' });
+  await expect(result.getByText('한 손에 쥐는 검', { exact: false })).toBeVisible();
+  // 양날 칼에는 휘어짐이 없습니다.
+  await expect(page.getByRole('slider', { name: '휘어짐' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: '휜 도' }).click();
+  await expect(page.getByRole('slider', { name: '휘어짐' })).toHaveValue('20');
+  await expect(result.getByText('두 손에 쥐는 검', { exact: false })).toBeVisible();
+  await expect(result.getByRole('link', { name: '우치가타나' })).toBeVisible();
+
+  // 라디오와 막대는 키보드로도 고릅니다.
+  const colors = page.getByRole('group', { name: '손잡이·보석 색' });
+  await colors.getByRole('radio', { name: '남색' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(colors.getByRole('radio', { name: '녹색' })).toBeChecked();
+  await page.getByRole('slider', { name: '칼날 길이' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('slider', { name: '칼날 길이' })).toHaveValue('720');
+  await page.getByRole('textbox', { name: '검 이름' }).fill('달 그림자');
+  await expect(page.getByRole('img', { name: /^달 그림자: 휜 외날 칼날 72 cm의 부조/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await expectNoHorizontalOverflow(page);
+
+  await expect(page).toHaveURL(/name=/);
+  await page.reload();
+  await expect(page.getByRole('img', { name: /^달 그림자/ })).toBeVisible();
+  await expect(colors.getByRole('radio', { name: '녹색' })).toBeChecked();
+});
+
 // 최근 본 도검입니다.
 test('최근 본 도검: 앞서 본 도검을 상세 아래에 보여 준다', async ({ page }) => {
   await page.goto('/swords/hwando');

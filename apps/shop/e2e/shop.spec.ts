@@ -447,6 +447,34 @@ test('도검 비교: 상세에서 넘어와 도검을 더 고르면 주소에 �
   expect(shared?.url).toMatch(/\/compare\?a=ssangsudo&b=wakizashi/);
 });
 
+// 겹쳐 보기는 두 점 이상일 때만 나오고, 대장간에서 벼린 검은 도검을 바꿔 골라도 남습니다.
+test('도검 비교: 윤곽을 겹쳐 보고, 대장간에서 벼린 검을 실제 도검과 견준다', async ({ page }) => {
+  await page.goto('/compare?a=ssangsudo');
+  await expect(page.getByRole('table', { name: '고른 도검의 제원 비교' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '겹쳐 보기' })).toHaveCount(0);
+
+  await page.goto('/forge?name=새벽&length=900&guard=disc&grip=250');
+  await page.getByRole('link', { name: '이 도검과 견주기' }).click();
+  await expect(page).toHaveURL(/\/compare\?mine=/);
+  const overlay = page.getByRole('region', { name: '겹쳐 보기' });
+  await expect(overlay.getByRole('img', { name: /코등이에 맞춰 겹친 윤곽: .+, 새벽/ })).toBeVisible();
+  await expect(overlay.getByRole('listitem').filter({ hasText: '새벽' })).toContainText('칼날 90 cm');
+
+  await page.getByLabel('2번째 도검').selectOption('claymore');
+  await page.getByRole('button', { name: '비교하기' }).click();
+  await expect(page).toHaveURL(/mine=.*b=claymore/);
+  const table = page.getByRole('table', { name: '고른 도검의 제원 비교' });
+  await expect(table.getByRole('columnheader')).toHaveCount(4);
+  await expect(table.getByRole('cell', { name: '팔지 않음' })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expectNoHorizontalOverflow(page);
+
+  await page.getByRole('link', { name: '벼린 검 빼기' }).click();
+  await expect(page).not.toHaveURL(/mine=/);
+  await expect(table.getByRole('columnheader')).toHaveCount(3);
+});
+
 test('전설 금속과 칠지도: 찜하고 비교할 수 있다', async ({ page }) => {
   await page.goto('/swords/mithril-rapier');
   await page.getByRole('button', { name: '찜하기' }).click();

@@ -19,5 +19,5 @@ export function CompareFromUrl({ options }: { options: SwordOption[] }) {
     ...new Set(['a', 'b', 'c'].map((key) => params.get(key)).filter((slug): slug is string => Boolean(slug))),
   ];
   // 서버가 준 도검이 없으므로 initialSwords는 비워 둡니다.
-  return <CompareView slugs={slugs} options={options} initialSwords={[]} />;
+  return <CompareView slugs={slugs} options={options} initialSwords={[]} mine={params.get('mine')} />;
 }

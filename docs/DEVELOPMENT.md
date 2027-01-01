@@ -8,7 +8,7 @@
 | `@snb/domain` | 타입(`Sword`, `Order`, `CustomsConfig`), 관세 계산 `estimateCustoms`, 소지허가 판단, 금액·길이 표시 형식 |
 | `@snb/mocks` | 374점 시드 데이터(`seed.ts`의 16점과 `catalog/`의 358점)와 시드 묶음(`/seed-bundle`), 메모리 DB(`createDbWithSeed`, 서버·테스트용 `createDb`), MSW 핸들러, 브라우저(`/browser`)·Node(`/node`) 진입점 |
 | `@snb/react-kit` | 두 앱이 함께 쓰는 React 훅(`useRouteId`, `useMinuteNow`, `useStorageChange`, `useSubmitLock`). 앱은 `shared/lib`에서 다시 내보내거나 바로 가져옴 |
-| `@snb/sword-art` | 도검 부조 `SwordRelief`, 칼날 로고 `BladeMark` |
+| `@snb/sword-art` | 도검 부조 `SwordRelief`, 겹쳐 보기 `SwordOverlay`, 칼날 로고 `BladeMark` |
 | `@snb/shop` | 쇼핑몰 (포트 3000) |
 | `@snb/admin` | 어드민 (포트 3001, `basePath: '/admin'`) |
 
@@ -103,11 +103,19 @@
 
 ## 대장간 (1.24.0)
 
-`apps/shop/src/_pages/forge`. 규칙은 모두 `model/forge.ts`(React 없음)에 있습니다.
+화면은 `apps/shop/src/_pages/forge`, 규칙은 모두 `entities/forge/model/forge.ts`(React 없음, 비교 화면과 함께 씀)에 있습니다.
 
 - 고른 설계의 원본은 화면 상태이고, 손을 멈추면 0.3초 뒤 주소(`?shape=…&length=…`)에 적습니다. 막대를 끄는 동안 계속 고치면 사파리가 `replaceState`를 막기 때문입니다. 주소의 값은 `parseDesign`이 목록·범위로 걸러 읽습니다.
 - 무게와 균형점은 칼날을 80조각으로 나눠 밀도 × 단면으로 더하고(끝으로 갈수록 얇아짐), 코등이·손잡이·끝장식의 어림 무게를 지렛대처럼 얹은 값입니다. 기본 한손검이 약 1.1kg, 코등이 앞 12cm로 실제 아밍 소드의 흔한 범위에 들고, 시험이 이 범위를 지킵니다. 미스릴·오리하르콘·아다만타이트의 밀도는 지어낸 값이라 화면에도 적습니다.
 - 부품을 더할 때는 `model/forge.ts`의 목록과 `Forge` 번역 키(`<묶음>_<값>`)를 한국어·영어에 함께 넣습니다.
+
+## 도검 비교의 겹쳐 보기 (1.26.0)
+
+`apps/shop/src/_pages/compare`. 그림은 `@snb/sword-art`의 `SwordOverlay`입니다.
+
+- 부조와 같은 부품을 그린 뒤 SVG 필터로 색을 버리고 윤곽만 남기므로, 부품을 더하거나 고치면 겹쳐 보기도 따라 바뀝니다.
+- 그림·눈금자·길이 막대는 `overlayFrame`이 준 같은 범위(mm)를 씁니다. 0은 코등이(칼날 밑동)입니다.
+- 대장간의 설계는 주소의 `?mine=`에 대장간 주소의 ?뒤 값을 그대로 담아 넘기고, `parseDesign`으로 다시 읽어 범위 밖 값을 바로잡습니다. 가격·시대·날처럼 벼린 검에 없는 값은 표에 비워 둡니다.
 
 ## 검 이야기 (1.25.0)
 

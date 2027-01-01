@@ -17,3 +17,5 @@ export { folderPhotos, swordCoverPhoto, type SwordPhoto, swordPhotos } from './p
 export { SWORD_PHOTO_MANIFEST } from './photos.generated';
 // 도검 부조(돋을새김) SVG 컴포넌트입니다.
 export { SwordRelief, type SwordReliefProps } from './SwordRelief';
+// 여러 도검의 윤곽을 코등이에 맞춰 겹쳐 그리는 SVG입니다(비교 화면).
+export { overlayFrame, SwordOverlay, type SwordOverlayProps } from './SwordOverlay';

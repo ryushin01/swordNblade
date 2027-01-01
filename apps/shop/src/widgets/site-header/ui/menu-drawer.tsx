@@ -32,6 +32,7 @@ export function MenuDrawer() {
   const compare = useTranslations('Compare');
   const footer = useTranslations('Footer');
   const forge = useTranslations('Forge');
+  const tales = useTranslations('Tales');
   // 지금 화면의 언어입니다.
   const locale = useLocale() as Locale;
   // 지금 주소입니다. 바뀌면 서랍을 닫습니다.
@@ -108,7 +109,7 @@ export function MenuDrawer() {
           </div>
           {/* 메뉴 링크들입니다. 묶음(section)마다 제목(h2)을 두고 aria-labelledby로 연결합니다. */}
           <nav aria-label={t('menuNav')} className="grid gap-8">
-            {/* 첫째 묶음: 쇼핑(전체·분류별·할인·연표·비교·대장간). */}
+            {/* 첫째 묶음: 쇼핑(전체·분류별·할인·연표·이야기·비교·대장간). */}
             <section aria-labelledby="menu-shop" className="grid gap-1">
               <h2 id="menu-shop" className="text-[0.6875rem] text-ink-muted uppercase">
                 {t('shopSection')}
@@ -135,6 +136,11 @@ export function MenuDrawer() {
                 <li>
                   <Link href="/timeline" className={itemClassName}>
                     {compare('timelineLink')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/tales" className={itemClassName}>
+                    {tales('navLink')}
                   </Link>
                 </li>
                 <li>

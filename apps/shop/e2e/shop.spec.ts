@@ -505,6 +505,31 @@ test('도검 연표: 시대와 지역 표로 역사 도검을 본다', async ({ 
   await expectNoHorizontalOverflow(page);
 });
 
+// 검 이야기입니다.
+test('검 이야기: 목록에서 한 편을 읽고, 도검과 서로 오간다', async ({ page }) => {
+  await page.goto('/tales');
+  await expect(page.getByRole('heading', { level: 1, name: '검 이야기' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(13);
+  await expectNoA11yViolations(page);
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('link', { name: /로마가 칼을 바꾸게 한 적/ }).click();
+  await expect(page).toHaveURL(/\/tales\/cannae$/);
+  await expect(page.getByRole('heading', { level: 1, name: '로마가 칼을 바꾸게 한 적' })).toBeVisible();
+  await expect(page.getByRole('region', { name: '전하는 글' })).toContainText('폴리비오스');
+  await expectNoA11yViolations(page);
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('link', { name: '팔카타' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '팔카타' })).toBeVisible();
+  await page.getByRole('link', { name: '이 검의 이야기: 로마가 칼을 바꾸게 한 적' }).click();
+  await expect(page).toHaveURL(/\/tales\/cannae$/);
+  // 시대순으로 앞뒤 이야기를 잇습니다.
+  await page
+    .getByRole('navigation', { name: '다른 이야기' })
+    .getByRole('link', { name: /다음 이야기/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: '투구를 고치게 한 낫칼' })).toBeVisible();
+});
+
 // 대장간입니다.
 test('대장간: 부품을 고르면 제원이 바뀌고, 주소를 다시 열면 같은 검이 나온다', async ({ page }) => {
   await page.goto('/timeline');

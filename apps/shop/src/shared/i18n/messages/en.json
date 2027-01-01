@@ -570,5 +570,25 @@
     "nearest": "Closest historical sword in shape",
     "reliefLabel": "{name}: relief of a {shape} blade, {length}",
     "status": "Total length {total}, weight about {weight}, balance point {balance}"
+  },
+  "Tales": {
+    "title": "Sword tales",
+    "navLink": "Sword tales",
+    "intro": "Battles and legends gathered around single swords, in order of time. What the records say is kept apart from what people later told.",
+    "record": "Record",
+    "mixed": "Record and legend",
+    "legend": "Legend",
+    "recordNote": "This comes from historical records.",
+    "mixedNote": "Later stories have grown around a recorded event.",
+    "legendNote": "A story passed down by word of mouth.",
+    "reliefLabel": "Relief of {name}",
+    "swords": "Swords in this tale",
+    "compare": "Compare these two swords",
+    "sources": "Sources",
+    "others": "More tales",
+    "previous": "Earlier tale",
+    "next": "Later tale",
+    "all": "All sword tales",
+    "swordLink": "A tale of this sword: {title}"
   }
 }

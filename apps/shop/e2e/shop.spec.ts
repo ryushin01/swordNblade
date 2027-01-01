@@ -272,6 +272,8 @@ test('찾기와 정렬: 주소에 남고 결과 수를 알려 준다', async ({ 
 
 // 할인 거르기와 가격 표시입니다.
 test('할인: 할인 중인 도검만 거르고, 상세에 정가·할인가·할인율을 보여 준다', async ({ page }) => {
+  // 시드 할인의 시작일(오오타치 2027-01-01)이 지나도 결과가 같게, 시작 전 시각으로 브라우저 시계를 고정합니다.
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00+09:00'));
   await page.goto('/');
   const search = page.getByRole('search', { name: '도검 찾기' });
   await search.getByLabel('할인 중인 도검만').check();

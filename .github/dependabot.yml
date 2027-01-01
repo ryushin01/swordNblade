@@ -41,7 +41,7 @@ updates:
   - package-ecosystem: github-actions # 워크플로의 액션(checkout, setup-node 등)
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
       timezone: Asia/Seoul
     cooldown:
       default-days: 14

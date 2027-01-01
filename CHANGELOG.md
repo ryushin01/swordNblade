@@ -1,5 +1,12 @@
 # 버전 기록
 
+## 1.23.7 - 2027-01-01
+
+의존성 묶음을 올렸습니다(Dependabot #136·#138을 ryushin01 커밋으로 다시 만듦). 화면과 기능은 그대로입니다.
+
+- 의존성: Playwright 1.66.1(CI 시각 회귀 이미지도 `v1.66.1-noble`), Storybook 10.6.11, jsdom 31.3.0, Vite 8.4.4, eslint-config-next 16.5.3, eslint-config-prettier 10.2.0, Prettier 3.10.3, Turbo 2.11.17, antd 6.7.4, next-intl 4.17.4
+- 제외: `@lhci/cli` 0.18.0은 Lighthouse SEO 점수가 0.83~0.85로 기준 0.9를 넘지 못해 0.16.1을 유지
+
 ## 1.23.6 - 2027-01-01
 
 하위 의존성의 보안 경고를 마저 정리했습니다. 화면과 기능은 그대로입니다.

@@ -9,9 +9,9 @@ export const SEED_TRANSLATIONS_EN: Record<string, SwordTranslation> = {
   'sw-001': {
     era: 'Late Joseon · 18th century',
     summary:
-      'A long two-handed sword of Joseon, with a copper sleeve over the blade root and a long grip wound tightly in red cord.',
+      'A long two-handed sword of Joseon, six and a half cheok overall, with a copper sleeve over the blade root and a long grip wound tightly in red cord.',
     description:
-      'Recreated from the ssangsudo recorded in the Muyedobotongji. The unfullered single-edged blade curves gently toward the tip, with a wave-shaped temper line along the edge. A riveted copper sleeve covers the blade root, followed by a thick, plain round brass guard with a cylindrical brass collar, a long grip wound tightly in red cord and a flat brass end cap.',
+      'Recreated to the measurements in the Muyedobotongji: a five-cheok blade (including one cheok of copper sleeve) and a grip of one and a half, six and a half cheok in all, weighing 2 geun 8 nyang. Lengths here take the cheok as the Zhou foot of about 20.8 cm; some scholars read it as the Ming foot, which would make the sword about 2 m long. The unfullered single-edged blade curves gently toward the tip, with a wave-shaped temper line along the edge. A riveted copper sleeve covers the blade root, followed by a thick, plain round brass guard with a cylindrical brass collar, a long grip wound tightly in red cord and a flat brass end cap.',
     material: 'High-carbon steel, copper sleeve, brass guard and cap, red cord',
     stories: [
       {
@@ -20,11 +20,11 @@ export const SEED_TRANSLATIONS_EN: Record<string, SwordTranslation> = {
       },
       {
         when: '1790',
-        text: 'The Muyedobotongji, compiled under King Jeongjo, records the ssangsudo with illustrated stances and movements.',
+        text: 'The Muyedobotongji, compiled under King Jeongjo, records the ssangsudo with its measurements and illustrated stances and movements.',
       },
       {
         when: 'Today',
-        text: 'The blade is forged again to the recorded proportions, and the grip is wound in red cord with no gaps.',
+        text: 'The blade is forged again to the recorded measurements, and the grip is wound in red cord with no gaps.',
       },
     ],
   },

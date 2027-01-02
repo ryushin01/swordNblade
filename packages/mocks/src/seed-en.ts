@@ -11,7 +11,7 @@ export const SEED_TRANSLATIONS_EN: Record<string, SwordTranslation> = {
     summary:
       'A long two-handed sword of Joseon, with a copper sleeve over the blade root and a long grip wound tightly in red cord.',
     description:
-      'Recreated to the measurements recorded in the Muyedobotongji. The unfullered single-edged blade curves gently toward the tip, with a wave-shaped temper line along the edge. A riveted copper sleeve covers the blade root, followed by a thick, plain round brass guard with a cylindrical brass collar, a long grip wound tightly in red cord and a flat brass end cap.',
+      'Recreated from the ssangsudo recorded in the Muyedobotongji. The unfullered single-edged blade curves gently toward the tip, with a wave-shaped temper line along the edge. A riveted copper sleeve covers the blade root, followed by a thick, plain round brass guard with a cylindrical brass collar, a long grip wound tightly in red cord and a flat brass end cap.',
     material: 'High-carbon steel, copper sleeve, brass guard and cap, red cord',
     stories: [
       {
@@ -20,11 +20,11 @@ export const SEED_TRANSLATIONS_EN: Record<string, SwordTranslation> = {
       },
       {
         when: '1790',
-        text: 'The Muyedobotongji, compiled under King Jeongjo, records the ssangsudo with illustrated stances and movements: a blade of five cheok (one of them copper sleeve), a grip of one and a half, and a weight of 2 geun 8 nyang. We take the cheok as the Zhou foot of about 20.8 cm; read as the Ming foot, the sword would be about 2 m long.',
+        text: 'The Muyedobotongji, compiled under King Jeongjo, records the ssangsudo with illustrated stances and movements.',
       },
       {
         when: 'Today',
-        text: 'The blade is forged again to the recorded measurements, and the grip is wound in red cord with no gaps.',
+        text: 'The blade is forged again to the recorded proportions, and the grip is wound in red cord with no gaps.',
       },
     ],
   },

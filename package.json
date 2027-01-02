@@ -27,7 +27,7 @@
     "test:storybook": "turbo run test:storybook"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.1",
+    "@lhci/cli": "^0.18.0",
     "@size-limit/file": "^14.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",

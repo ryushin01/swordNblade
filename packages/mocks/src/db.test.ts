@@ -181,6 +181,23 @@ describe('migrateSeed (시드 버전)', () => {
     expect(swords.find((sword) => sword.id === 'sw-kuruchi')).toMatchObject({ origin: 'IQ', nameEn: 'Kuruchi' });
   });
 
+  it('쌍수도의 제원은 무예도보통지의 치수(6척 5촌, 2근 8냥)이고, 예전 데이터도 그 값으로 바뀐다', () => {
+    const fresh = createDb({ storageKey: 'test-db' }).read();
+    const legacy = {
+      ...fresh,
+      seedVersion: 20,
+      swords: fresh.swords.map((sword) =>
+        sword.id === 'sw-001'
+          ? { ...sword, stock: 1, specs: { ...sword.specs, bladeLength: 960, totalLength: 1330, weight: 2100 } }
+          : sword,
+      ),
+    };
+    localStorage.setItem('test-db', JSON.stringify(legacy));
+    const sword = createDb({ storageKey: 'test-db' }).read().swords[0];
+    expect(sword?.specs).toMatchObject({ bladeLength: 1040, totalLength: 1350, weight: 1500 });
+    expect(sword?.stock).toBe(1);
+  });
+
   it('할인이 생기기 전 데이터에는 시드 할인을 채우고, 어드민에서 정한 할인은 둔다', () => {
     const fresh = createDb({ storageKey: 'test-db' }).read();
     const seeded = fresh.swords.find((sword) => sword.id === 'sw-006')?.discount;

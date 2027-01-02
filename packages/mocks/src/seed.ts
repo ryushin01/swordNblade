@@ -37,9 +37,9 @@ const SWORDS_KO: Sword[] = [
       { when: '오늘', text: '기록 속 비례에 맞춰 칼날을 다시 두드리고, 손잡이에 붉은 끈을 빈틈없이 감았습니다.' },
     ],
     specs: {
-      bladeLength: 960,
-      totalLength: 1330,
-      weight: 2100,
+      bladeLength: 1040,
+      totalLength: 1350,
+      weight: 1500,
       material: '고탄소강, 구리 덧쇠, 황동 코등이·끝마개, 홍색 끈',
       edge: 'sharp',
     },
@@ -47,7 +47,7 @@ const SWORDS_KO: Sword[] = [
     stock: 3,
     art: {
       blade: {
-        length: 960,
+        length: 1040,
         width: 36,
         curve: 20,
         edge: 'single',
@@ -506,7 +506,7 @@ const SWORDS_KO: Sword[] = [
  * 시드 내용(그림·설명·번역·도검 목록)이 바뀔 때마다 올립니다.
  * 브라우저에 저장된 Mock 데이터가 이 값보다 낮으면 db.ts의 migrateSeed가 새 시드에 맞춥니다.
  */
-export const SEED_VERSION = 20;
+export const SEED_VERSION = 21;
 
 // 처음 16점에는 영어 번역(seed-en.ts)을 id로 찾아 붙이고, 그 뒤에 카탈로그 도검을 잇습니다.
 /** 영어 번역을 붙인 시드 도검 */

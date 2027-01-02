@@ -274,12 +274,12 @@ export const TALES: Tale[] = [
     },
     body: [
       {
-        ko: '우에스기 가문의 무장 혼조 시게나가는 싸움터에서 이 칼에 투구가 갈라지고도 살아남아 상대를 이기고 칼을 차지했다고 합니다. 대장장이 마사무네의 작품으로 꼽히는 이 칼은 그의 이름을 얻었습니다.',
-        en: 'Honjō Shigenaga, a general of the Uesugi, is said to have survived this blade splitting his helmet, beaten its owner and taken the sword. Attributed to the smith Masamune, it has carried his name ever since.',
+        ko: '우에스기 가문의 무장 혼조 시게나가는 싸움터에서 이 칼에 투구가 갈라지고도 살아남아 상대를 이기고 칼을 차지했다고 합니다. 그 싸움의 해는 글마다 1561년과 1588년으로 다르게 전합니다. 대장장이 마사무네의 작품으로 꼽히는 이 칼은 그의 이름을 얻었습니다.',
+        en: 'Honjō Shigenaga, a general of the Uesugi, is said to have survived this blade splitting his helmet, beaten its owner and taken the sword. Accounts differ on the year, giving 1561 or 1588. Attributed to the smith Masamune, it has carried his name ever since.',
       },
       {
-        ko: '칼은 도요토미 가문을 거쳐 도쿠가와 쇼군 가문의 보물로 이어졌고, 1939년 일본의 국보가 되었습니다.',
-        en: 'It passed through the Toyotomi to become an heirloom of the Tokugawa shoguns, and was named a National Treasure in 1939.',
+        ko: '칼은 도요토미 가문을 거쳐 도쿠가와 쇼군 가문의 보물로 이어졌고, 1939년 당시 법에 따라 일본의 국보가 되었습니다.',
+        en: 'It passed through the Toyotomi to become an heirloom of the Tokugawa shoguns, and was named a National Treasure in 1939 under the law of the time.',
       },
       {
         ko: '1945년 겨울, 무기를 내놓으라는 점령군의 명령에 따라 도쿠가와 이에마사는 칼들을 도쿄 메지로의 경찰서에 맡겼습니다. 그 뒤 미군에게 넘어갔다고 하나, 받아 간 사람도 칼의 행방도 확인되지 않습니다.',
